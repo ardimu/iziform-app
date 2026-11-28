@@ -1071,14 +1071,13 @@ body[data-lang-theme="en"] .hero-preview { border-radius: 1.1rem; transform: non
 .hr-form-field { display: flex; flex-direction: column; gap: 0.35rem; }
 .hr-form-field > span { font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
 .hr-form-field input, .hr-form-field textarea { width: 100%; padding: 0.7rem 0.85rem; border-radius: 0.85rem; border: 1px solid var(--border-subtle); background: var(--surface-soft); color: var(--text-headline); font-family: inherit; font-size: 0.75rem; font-weight: 700; resize: vertical; }
-.hr-form-field select { width: 100%; padding: 0.7rem 0.85rem; border-radius: 0.85rem; border: 1px solid var(--border-subtle); background-color: var(--surface-soft); color: var(--text-headline); font-family: inherit; font-size: 0.75rem; font-weight: 700; line-height: 1.35; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.hr-form-field select { width: 100%; min-height: 2.75rem; padding: 0.65rem 2.5rem 0.65rem 0.85rem; border-radius: 0.85rem; border: 1px solid var(--border-subtle); background-color: var(--surface-soft); color: var(--text-headline); font-family: inherit; font-size: 0.8125rem; font-weight: 700; line-height: 1.4; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; background-size: 0.75rem; transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
 .hr-form-field select:hover { background-color: var(--surface-raised); border-color: var(--accent-ring); }
 .hr-form-field select:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 3px var(--accent-soft); }
-.hr-form-field select option { background-color: var(--surface-raised); color: var(--text-headline); font-family: inherit; font-size: 0.75rem; font-weight: 700; line-height: 1.35; }
-.hr-form-field select option:hover, .hr-form-field select option:focus { background-color: var(--accent-soft); color: var(--accent-color); }
+.hr-form-field select option { background-color: var(--surface-raised); color: var(--text-headline); font-family: inherit; font-size: 0.8125rem; font-weight: 600; line-height: 1.5; padding: 0.5rem; }
 .hr-form-field select option:checked { background-color: var(--accent-color); color: var(--accent-contrast, #ffffff); }
 body.theme-silicon .hr-form-field select, body.theme-terracotta .hr-form-field select { color-scheme: light; }
-body.theme-midnight .hr-form-field select, body.theme-cyber .hr-form-field select { color-scheme: dark; }
+body.theme-midnight .hr-form-field select, body.theme-cyber .hr-form-field select { color-scheme: dark; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); }
 .hr-form-wide { grid-column: 1 / -1; }
 .hr-logo-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
 .hr-logo-preview { width: 2.75rem; height: 2.75rem; border-radius: 0.85rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--accent-soft); border: 1px solid var(--accent-ring); color: var(--accent-color); font-size: 0.8125rem; font-weight: 900; }
@@ -2979,7 +2978,7 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-setup-readiness[data-state="ready"] .hr-setup-readiness-dot { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16); }
 .hr-setup-readiness b { font-size: 0.6875rem; font-weight: 900; color: var(--text-headline); }
 .hr-setup-readiness small { flex: 1 1 14rem; font-size: 0.5625rem; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
-.hr-sheet-accordion { margin: 0 0 1rem; }
+.hr-sheet-accordion { margin-top: 0.85rem; }
 .hr-sheet-integration-body { padding: 0.85rem; }
 .hr-sheet-integration-body.hr-accordion-body { gap: 0; }
 .hr-sheet-head { display: flex; flex-direction: column; gap: 0.25rem; }
