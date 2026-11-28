@@ -18,6 +18,7 @@ const state = {
   hrDriveFolderUrl: '',
   hrSheetTested: false,
   hrSheetTestNote: '',
+  hrSheetOutputLanguage: 'id',
   hrSharedConfigApplied: false,
   paymentMethod: 'idr',
   paymentMethodManuallySet: false,
@@ -1000,8 +1001,7 @@ const I18N = {
     'common.chooseFile': 'Choose File',
     'lang.label': 'Bahasa',
     'lang.aria': 'Pilih bahasa tampilan',
-    'lang.freeOnly': 'Bahasa Indonesia aktif • English tersedia di Pro/Business',
-    'lang.idEnReady': 'Bahasa Indonesia & English aktif',
+    'lang.allTiers': 'Bahasa sistem ID / EN / 中文 tersedia untuk semua tier & kedua sisi',
     'controls.display': 'Tampilan',
     'controls.displayAria': 'Buka pengaturan tampilan',
     'controls.theme': 'Aksen UI',
@@ -1130,8 +1130,8 @@ const I18N = {
     'hr.uiApplyPortal': 'Terapkan ke Sisi B',
     'hr.uiPreviewTagline': 'Tampilan portal kandidat mengikuti template yang dipilih.',
     'hr.capabilityFree': 'Free: form standar & dokumen dasar • tanpa auto-fill CV atau skor kecocokan • template dasar • Bahasa Indonesia',
-    'hr.capabilityPro': 'Pro: auto-fill CV ringkas • kecocokan Tinggi/Sedang/Rendah • rekap terstruktur • template Pro • ID/EN',
-    'hr.capabilityBusiness': 'Business: screening menyeluruh • seleksi lanjutan • semua template termasuk Veilo • ID/EN',
+    'hr.capabilityPro': 'Pro: auto-fill CV ringkas • kecocokan Tinggi/Sedang/Rendah • rekap terstruktur • template Pro • output bahasa Google Sheet pelamar (ID/EN/中文)',
+    'hr.capabilityBusiness': 'Business: screening menyeluruh • seleksi lanjutan • semua template termasuk Veilo • output bahasa Google Sheet pelamar (ID/EN/中文)',
     'hr.templateAccess': 'Akses template: {tier}',
     'hr.templateLocked': 'Template {tier} memerlukan paket {tier}. Pilih paket tersebut untuk membukanya.',
     'hr.templateLockedOption': 'Terkunci • {tier}',
@@ -1287,20 +1287,23 @@ const I18N = {
     'hr.finishingPortalLink': 'Link portal',
     'hr.cardboxAlignment': 'Cardbox mengikuti {plan} · {capability}',
     'hr.sheetIntegrationTitle': 'Kesiapan Google Sheet HR',
-    'hr.sheetIntegrationHint': 'Atur endpoint Apps Script dan akun Google HR. Link pelamar membawa pengaturan ini agar submission masuk ke Sheet Anda.',
+    'hr.sheetIntegrationHint': 'Atur endpoint Apps Script dan akun Google HR. Link pelamar membawa pengaturan ini agar submission masuk ke Sheet Anda. Untuk Pro/Business, pilih bahasa output Sheet pelamar (ID/EN/中文).',
     'hr.sheetEmailLabel': 'Email akun Google HR',
     'hr.sheetEndpointLabel': 'Web App URL / Sheet endpoint',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
     'hr.sheetDriveLabel': 'Folder Google Drive HR (opsional)',
+    'hr.sheetOutputLanguageLabel': 'Bahasa output Google Sheet pelamar',
+    'hr.sheetOutputLanguageHint': 'Fitur bahasa output Sheet pelamar (ID/EN/中文) tersedia di paket Pro & Business. Bahasa sistem tetap tersedia untuk semua tier & kedua sisi.',
+    'hr.sheetOutputLanguageLocked': 'Tersedia di Pro/Business',
     'hr.sheetTest': 'Tes Koneksi',
     'hr.sheetSave': 'Simpan Integrasi',
     'hr.sheetTabsTitle': 'Struktur tab Google Sheet',
-    'hr.sheetTabsHint': 'Kolom otomatis menyesuaikan paket aktif dan cardbox yang tampil.',
+    'hr.sheetTabsHint': 'Kolom otomatis menyesuaikan paket aktif dan cardbox yang tampil. Label output Sheet bisa memakai bahasa ID/EN/中文 pada paket Pro/Business.',
     'hr.sheetStatusIdle': 'Belum diuji. Endpoint kosong berarti mode simulasi.',
     'hr.sheetStatusReady': 'Tersambung · {message}',
     'hr.sheetStatusFailed': 'Endpoint tersimpan, tetapi tes gagal: {message}',
     'hr.finishingLinkLabel': 'Link portal pelamar (siap dibagikan)',
-    'hr.finishingLinkHint': 'Link ini membawa posisi, pertanyaan, bahasa, template, dan integrasi Sheet HR.',
+    'hr.finishingLinkHint': 'Link ini membawa posisi, pertanyaan, bahasa sistem, template, dan integrasi Sheet HR. Bahasa output Sheet pelamar mengikuti paket & pengaturan HR.',
     'hr.finishingCopyLink': 'Salin Link Pelamar',
     'hr.finishingOpenLink': 'Buka Link',
     'hr.finishingLinkReady': 'Link siap dipakai di tab atau perangkat lain.',
@@ -1372,10 +1375,10 @@ const I18N = {
     'hr.docCover': 'Surat lamaran',
     'hr.benefitPortal': 'Portal lamaran Sisi B aktif',
     'hr.benefitCv': 'Auto-fill PDF CV + kecocokan Tinggi/Sedang/Rendah',
-    'hr.benefitSheet': 'Rekap 1 Google Sheet HR',
+    'hr.benefitSheet': 'Rekap 1 Google Sheet HR + output bahasa pelamar (ID/EN/中文)',
     'hr.benefitMultiRole': 'Multi-posisi & tim HR',
     'hr.benefitBusinessTemplate': 'Template portal karier Business',
-    'hr.benefitFilter': 'Rekap & penyaringan kandidat lebih leluasa',
+    'hr.benefitFilter': 'Rekap & penyaringan kandidat + output bahasa Sheet pelamar (ID/EN/中文)',
     'hr.noCandidate': 'Belum ada kandidat masuk. Kirim link portal untuk mulai menerima lamaran.',
     'hr.colCandidate': 'Kandidat',
     'hr.colMatch': 'Kecocokan',
@@ -1460,7 +1463,7 @@ const I18N = {
     'showcase.surveyDesc': 'Rating, masukan, dan ringkasan otomatis.',
     'pricing.eyebrow': 'Harga',
     'pricing.title': 'Bayar sekali, langsung pakai.',
-    'pricing.desc': 'Fokus paket Sekali Pakai (Single Pass). Data tetap masuk ke Google Sheet akun Anda sendiri.',
+    'pricing.desc': 'Bahasa sistem ID/EN/中文 tersedia di semua paket & kedua sisi. Paket Pro/Business menambah output bahasa di Google Sheet pelamar. Data tetap masuk ke Google Sheet akun Anda sendiri.',
     'pricing.compactNote': 'Sekali pakai tanpa langganan · Free tetap tersedia',
     'pricing.singlePass': 'Sekali Pakai',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
@@ -1527,7 +1530,7 @@ const I18N = {
     'faq.q3': 'Bagaimana jika webhook belum diisi?',
     'faq.a3': 'Form tetap bisa dicoba. Submission akan berstatus simulasi lokal sampai Anda menyimpan webhook Google Sheet yang aktif.',
     'faq.q4': 'Bisakah mengganti tema dan bahasa?',
-    'faq.a4': 'Bisa. Gunakan kontrol di bagian atas halaman untuk mengganti aksen tema serta bahasa Indonesia; English tersedia pada paket Pro dan Business.',
+    'faq.a4': 'Bisa. Bahasa sistem ID/EN/中文 tersedia sejak awal untuk semua tier dan kedua sisi. Fitur bahasa output di Google Sheet pelamar (ID/EN/中文) tersedia pada paket Pro dan Business.',
     'faq.q5': 'Apa bedanya Pro dan Business?',
     'faq.a5': 'Pro fokus pada satu form atau satu batch. Business untuk tim serta kampanye/event besar, dengan multi-form, kolaborasi tim, dan kerapian operasional.',
     'faq.q6': 'Apakah Free benar-benar tetap tersedia?',
@@ -1629,7 +1632,7 @@ const I18N = {
     'toast.theme': 'Tema UI diubah: {name}',
     'toast.font': 'Font aktif: {name}',
     'toast.language': 'Bahasa diubah: {name}',
-    'toast.languageLocked': 'English tersedia pada paket Pro dan Business.',
+    'toast.languageLocked': 'Bahasa sistem ID/EN/中文 tersedia untuk semua tier.',
     'toast.copied': 'Link tersalin: {url}',
     'toast.link': 'Link: {url}',
     'toast.copyFailed': 'Salin otomatis tidak tersedia. Gunakan link yang ditampilkan.'
@@ -1654,8 +1657,7 @@ const I18N = {
     'common.chooseFile': 'Choose File',
     'lang.label': 'Language',
     'lang.aria': 'Choose display language',
-    'lang.freeOnly': 'Indonesian only • English is available on Pro/Business',
-    'lang.idEnReady': 'Indonesian & English are active',
+    'lang.allTiers': 'System languages ID / EN / 中文 are available for all tiers & both sides',
     'controls.display': 'Appearance',
     'controls.displayAria': 'Open appearance settings',
     'controls.theme': 'UI accent',
@@ -1784,8 +1786,8 @@ const I18N = {
     'hr.uiApplyPortal': 'Apply to candidate portal',
     'hr.uiPreviewTagline': 'The candidate portal follows the selected template.',
     'hr.capabilityFree': 'Free: standard form & basic documents • no CV autofill or match score • basic templates • Indonesian only',
-    'hr.capabilityPro': 'Pro: concise CV autofill • High/Medium/Low match • structured recap • Pro templates • ID/EN',
-    'hr.capabilityBusiness': 'Business: deeper screening • advanced selection • all templates including Veilo • ID/EN',
+    'hr.capabilityPro': 'Pro: concise CV autofill • High/Medium/Low match • structured recap • Pro templates • applicant Google Sheet language output (ID/EN/中文)',
+    'hr.capabilityBusiness': 'Business: deeper screening • advanced selection • all templates including Veilo • applicant Google Sheet language output (ID/EN/中文)',
     'hr.templateAccess': 'Template access: {tier}',
     'hr.templateLocked': 'The {tier} template requires the {tier} plan. Choose that plan to unlock it.',
     'hr.templateLockedOption': 'Locked • {tier}',
@@ -1941,20 +1943,23 @@ const I18N = {
     'hr.finishingPortalLink': 'Portal link',
     'hr.cardboxAlignment': 'Cardboxes follow {plan} · {capability}',
     'hr.sheetIntegrationTitle': 'HR Google Sheet readiness',
-    'hr.sheetIntegrationHint': 'Set the Apps Script endpoint and HR Google account. The applicant link carries this setup so submissions reach your Sheet.',
+    'hr.sheetIntegrationHint': 'Set the Apps Script endpoint and HR Google account. The applicant link carries this setup. For Pro/Business, choose applicant Sheet output language (ID/EN/中文).',
     'hr.sheetEmailLabel': 'HR Google account email',
     'hr.sheetEndpointLabel': 'Web App URL / Sheet endpoint',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
     'hr.sheetDriveLabel': 'HR Google Drive folder (optional)',
+    'hr.sheetOutputLanguageLabel': 'Applicant Google Sheet output language',
+    'hr.sheetOutputLanguageHint': 'Applicant Sheet output language (ID/EN/中文) is available on Pro & Business. System language remains available for all tiers & both sides.',
+    'hr.sheetOutputLanguageLocked': 'Available on Pro/Business',
     'hr.sheetTest': 'Test Connection',
     'hr.sheetSave': 'Save Integration',
     'hr.sheetTabsTitle': 'Google Sheet tab structure',
-    'hr.sheetTabsHint': 'Columns follow the active package and visible cardboxes automatically.',
+    'hr.sheetTabsHint': 'Columns follow the active package and visible cardboxes. Sheet output labels can use ID/EN/中文 on Pro/Business.',
     'hr.sheetStatusIdle': 'Not tested yet. An empty endpoint means simulation mode.',
     'hr.sheetStatusReady': 'Connected · {message}',
     'hr.sheetStatusFailed': 'Endpoint saved, but the test failed: {message}',
     'hr.finishingLinkLabel': 'Applicant portal link (ready to share)',
-    'hr.finishingLinkHint': 'This link carries the position, questions, language, template, and HR Sheet integration.',
+    'hr.finishingLinkHint': 'This link carries position, questions, system language, template, and HR Sheet integration. Applicant Sheet output language follows the package & HR setting.',
     'hr.finishingCopyLink': 'Copy Applicant Link',
     'hr.finishingOpenLink': 'Open Link',
     'hr.finishingLinkReady': 'The link is ready for another tab or device.',
@@ -2026,10 +2031,10 @@ const I18N = {
     'hr.docCover': 'Cover letter',
     'hr.benefitPortal': 'Sisi B application portal enabled',
     'hr.benefitCv': 'PDF CV auto-fill + High/Medium/Low match',
-    'hr.benefitSheet': 'Recap in 1 HR Google Sheet',
-    'hr.benefitMultiRole': 'Multiple roles & HR team support',
-    'hr.benefitBusinessTemplate': 'Business career portal templates',
-    'hr.benefitFilter': 'Flexible recap and candidate filtering',
+    'hr.benefitSheet': 'Recap in 1 HR Google Sheet + applicant language output (ID/EN/中文)',
+    'hr.benefitMultiRole': 'Multi-role & HR team',
+    'hr.benefitBusinessTemplate': 'Business career portal template',
+    'hr.benefitFilter': 'Flexible recap and filtering + applicant Sheet language output (ID/EN/中文)',
     'hr.noCandidate': 'No candidate yet. Share the portal link to start receiving applications.',
     'hr.colCandidate': 'Candidate',
     'hr.colMatch': 'Match',
@@ -2114,7 +2119,7 @@ const I18N = {
     'showcase.surveyDesc': 'Rating, feedback, and automatic summary.',
     'pricing.eyebrow': 'Pricing',
     'pricing.title': 'Pay once, use it right away.',
-    'pricing.desc': 'Focused on Single Pass packages. Your data still flows into your own Google Sheet account.',
+    'pricing.desc': 'System languages ID/EN/中文 are available on all plans & both sides. Pro/Business add applicant Google Sheet language output. Your data still flows into your own Google Sheet account.',
     'pricing.compactNote': 'Single pass, no subscription · Free stays available',
     'pricing.singlePass': 'Single Pass',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
@@ -2283,7 +2288,7 @@ const I18N = {
     'toast.theme': 'UI theme changed: {name}',
     'toast.font': 'Active font: {name}',
     'toast.language': 'Language changed: {name}',
-    'toast.languageLocked': 'English is available on the Pro and Business plans.',
+    'toast.languageLocked': 'System languages ID/EN/中文 are available for all tiers.',
     'toast.copied': 'Link copied: {url}',
     'toast.link': 'Link: {url}',
     'toast.copyFailed': 'Auto-copy is unavailable. Use the displayed link instead.'
@@ -2308,8 +2313,7 @@ const I18N = {
     'common.chooseFile': '选择文件',
     'lang.label': '语言',
     'lang.aria': '选择显示语言',
-    'lang.freeOnly': '仅印尼语 • English 适用于 Pro/Business',
-    'lang.idEnReady': '印尼语与 English 已启用',
+    'lang.allTiers': '系统语言 ID / EN / 中文 对所有套餐与双方开放',
     'controls.display': '外观',
     'controls.displayAria': '打开外观设置',
     'controls.theme': '界面配色',
@@ -2438,8 +2442,8 @@ const I18N = {
     'hr.uiApplyPortal': '应用到候选人端',
     'hr.uiPreviewTagline': '候选人门户将跟随所选模板。',
     'hr.capabilityFree': 'Free：标准表单与基础文档 • 无简历自动填充或匹配分数 • 基础模板 • 仅印尼语',
-    'hr.capabilityPro': 'Pro：简历自动填充 • 高/中/低匹配 • 结构化汇总 • Pro 模板 • ID/EN',
-    'hr.capabilityBusiness': 'Business：深度筛选 • 高级选拔 • 全部模板含 Veilo • ID/EN',
+    'hr.capabilityPro': 'Pro：简历自动填充 • 高/中/低匹配 • 结构化汇总 • Pro 模板 • 求职者 Google Sheet 语言输出（ID/EN/中文）',
+    'hr.capabilityBusiness': 'Business：深度筛选 • 高级选拔 • 全部模板含 Veilo • 求职者 Google Sheet 语言输出（ID/EN/中文）',
     'hr.templateAccess': '模板权限：{tier}',
     'hr.templateLocked': '{tier} 模板需要 {tier} 套餐。选择该套餐即可解锁。',
     'hr.templateLockedOption': '已锁定 • {tier}',
@@ -2595,20 +2599,23 @@ const I18N = {
     'hr.finishingPortalLink': '门户链接',
     'hr.cardboxAlignment': '卡片框跟随 {plan} · {capability}',
     'hr.sheetIntegrationTitle': 'HR Google Sheet 就绪状态',
-    'hr.sheetIntegrationHint': '设置 Apps Script 端点与 HR Google 账号。申请者链接会携带此配置，让提交数据进入您的 Sheet。',
+    'hr.sheetIntegrationHint': '设置 Apps Script 端点与 HR Google 账号。申请者链接会携带此配置。Pro/Business 可选择求职者 Sheet 输出语言（ID/EN/中文）。',
     'hr.sheetEmailLabel': 'HR Google 账号邮箱',
     'hr.sheetEndpointLabel': 'Web App URL / Sheet 端点',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
     'hr.sheetDriveLabel': 'HR Google Drive 文件夹（可选）',
+    'hr.sheetOutputLanguageLabel': '求职者 Google Sheet 输出语言',
+    'hr.sheetOutputLanguageHint': '求职者 Sheet 输出语言（ID/EN/中文）适用于 Pro 与 Business。系统语言对所有套餐与双方始终开放。',
+    'hr.sheetOutputLanguageLocked': 'Pro/Business 可用',
     'hr.sheetTest': '测试连接',
     'hr.sheetSave': '保存集成',
     'hr.sheetTabsTitle': 'Google Sheet 标签结构',
-    'hr.sheetTabsHint': '列会随当前套餐与显示的卡片框自动调整。',
+    'hr.sheetTabsHint': '列会随当前套餐与显示的卡片框自动调整。Pro/Business 可使用 ID/EN/中文 的 Sheet 输出标签。',
     'hr.sheetStatusIdle': '尚未测试。端点为空时进入模拟模式。',
     'hr.sheetStatusReady': '已连接 · {message}',
     'hr.sheetStatusFailed': '端点已保存，但测试失败：{message}',
     'hr.finishingLinkLabel': '申请者门户链接（可分享）',
-    'hr.finishingLinkHint': '此链接携带职位、问题、语言、模板与 HR Sheet 集成。',
+    'hr.finishingLinkHint': '此链接携带职位、问题、系统语言、模板与 HR Sheet 集成。求职者 Sheet 输出语言遵循套餐与 HR 设置。',
     'hr.finishingCopyLink': '复制申请者链接',
     'hr.finishingOpenLink': '打开链接',
     'hr.finishingLinkReady': '链接可在其他标签页或设备上使用。',
@@ -2680,10 +2687,10 @@ const I18N = {
     'hr.docCover': '求职信',
     'hr.benefitPortal': '启用 B 侧申请门户',
     'hr.benefitCv': 'PDF 简历自动填充 + 高/中/低匹配',
-    'hr.benefitSheet': '汇总至 1 个 HR Google Sheet',
+    'hr.benefitSheet': '汇总至 1 个 HR Google Sheet + 求职者语言输出（ID/EN/中文）',
     'hr.benefitMultiRole': '多职位与 HR 团队支持',
     'hr.benefitBusinessTemplate': 'Business 级招聘门户模板',
-    'hr.benefitFilter': '更灵活的汇总与候选人筛选',
+    'hr.benefitFilter': '更灵活的汇总与筛选 + 求职者 Sheet 语言输出（ID/EN/中文）',
     'hr.noCandidate': '暂无候选人。分享门户链接即可开始接收申请。',
     'hr.colCandidate': '候选人',
     'hr.colMatch': '匹配度',
@@ -2768,7 +2775,7 @@ const I18N = {
     'showcase.surveyDesc': '评分、反馈与自动汇总。',
     'pricing.eyebrow': '价格',
     'pricing.title': '一次付费，立即使用。',
-    'pricing.desc': '专注于一次性（Single Pass）套餐。数据仍会写入您自己的 Google Sheet 账号。',
+    'pricing.desc': '系统语言 ID/EN/中文 对所有套餐与双方开放。Pro/Business 增加求职者 Google Sheet 输出语言。数据仍会写入您自己的 Google Sheet 账号。',
     'pricing.compactNote': '一次性购买，无订阅 · 免费套餐仍可使用',
     'pricing.singlePass': '一次性',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
@@ -2835,7 +2842,7 @@ const I18N = {
     'faq.q3': '如果 Webhook 没填写怎么办？',
     'faq.a3': '表单仍可体验。在保存有效的 Google Sheet Webhook 之前，提交会标注为本地模拟。',
     'faq.q4': '可以更换主题和语言吗？',
-    'faq.a4': '可以。使用页面顶部的控件切换主题配色与印尼语；English 适用于 Pro 和 Business 套餐。',
+    'faq.a4': '可以。系统语言 ID/EN/中文 对所有套餐与双方从一开始就开放。求职者 Google Sheet 输出语言（ID/EN/中文）适用于 Pro 与 Business。',
     'faq.q5': 'Pro 和 Business 有什么区别？',
     'faq.a5': 'Pro 聚焦一个表单或一次批次。Business 面向团队与更大型活动，支持多表单、团队协作和整齐的运营管理。',
     'faq.q6': 'Free 真的仍然可用吗？',
@@ -2937,7 +2944,7 @@ const I18N = {
     'toast.theme': '界面主题已更改：{name}',
     'toast.font': '当前字体：{name}',
     'toast.language': '语言已更改：{name}',
-    'toast.languageLocked': 'English 适用于 Pro 和 Business 套餐。',
+    'toast.languageLocked': '系统语言 ID/EN/中文 对所有套餐开放。',
     'toast.copied': '链接已复制：{url}',
     'toast.link': '链接：{url}',
     'toast.copyFailed': '无法自动复制，请使用显示的链接。'
@@ -2964,7 +2971,7 @@ const FONT_I18N_KEYS = {
 const LANGUAGE_LABELS = {
   id: 'Bahasa Indonesia',
   en: 'English',
-  zh: '简体中文'
+  zh: '中文'
 };
 
 function t(key, vars) {
@@ -3079,22 +3086,21 @@ function applyTranslations() {
     element.setAttribute('title', t(element.getAttribute('data-i18n-title')));
   });
 
-  ['id', 'en'].forEach((lang) => {
+  ['id', 'en', 'zh'].forEach((lang) => {
     const button = document.getElementById(`lang-${lang}`);
     if (!button) return;
     const active = lang === state.currentLanguage;
-    const locked = lang === 'en' && !hasHrCapability('pro');
     button.classList.toggle('active', active);
-    button.classList.toggle('locked', locked);
-    button.disabled = locked;
+    button.classList.remove('locked');
+    button.disabled = false;
     button.setAttribute('aria-pressed', String(active));
-    button.title = locked ? t('toast.languageLocked') : '';
+    button.title = '';
   });
 
   const languageNote = document.getElementById('language-plan-note');
   if (languageNote) {
-    languageNote.textContent = hasHrCapability('pro') ? t('lang.idEnReady') : t('lang.freeOnly');
-    languageNote.classList.toggle('locked', !hasHrCapability('pro'));
+    languageNote.textContent = t('lang.allTiers');
+    languageNote.classList.remove('locked');
   }
 
   applyFontStack();
@@ -3120,10 +3126,6 @@ function setLanguage(lang, options = {}) {
   const preserveTemplate = options.preserveTemplate === true;
   const silent = options.silent === true;
   if (!I18N[lang]) return;
-  if (!canUseHrLanguage(lang)) {
-    if (!silent && lang !== state.currentLanguage) showToast(t('toast.languageLocked'));
-    return;
-  }
   const previousLanguage = state.currentLanguage;
   state.currentLanguage = lang;
   if (!state.paymentMethodManuallySet) state.paymentMethod = defaultPaymentMethodForLanguage(lang);
@@ -3145,19 +3147,16 @@ function setLanguage(lang, options = {}) {
   renderHrStatusList();
   renderHrRecapGuide();
   renderHrRecap();
-  if (!silent) showToast(t('toast.language', { name: LANGUAGE_LABELS[lang] }));
+  if (!silent) showToast(t('toast.language', { name: LANGUAGE_LABELS[lang] || lang.toUpperCase() }));
 }
 
 function enforceHrLanguagePlan() {
-  if (!canUseHrLanguage(state.currentLanguage)) {
-    setLanguage('id', { preserveTemplate: true, silent: true });
-    return;
-  }
+  if (!I18N[state.currentLanguage]) state.currentLanguage = 'id';
   applyTranslations();
   const languageNote = document.getElementById('language-plan-note');
   if (languageNote) {
-    languageNote.textContent = hasHrCapability('pro') ? t('lang.idEnReady') : t('lang.freeOnly');
-    languageNote.classList.toggle('locked', !hasHrCapability('pro'));
+    languageNote.textContent = t('lang.allTiers');
+    languageNote.classList.remove('locked');
   }
 }
 
@@ -3437,6 +3436,9 @@ function toggleViews() {
   const linkPill = document.getElementById('header-link-pill-wrap');
   const isForm = state.view === 'form';
 
+  const languageControl = document.getElementById('language-control');
+  const hideApplicantLanguageToggle = isForm && state.activePresetKey === 'recruit' && state.hrActiveSide === 'b';
+
   if (dashboard) dashboard.classList.toggle('hidden', state.view !== 'dashboard');
   if (form) form.classList.toggle('hidden', !isForm);
   if (banner) banner.classList.toggle('hidden', !(isForm && state.isSimulation));
@@ -3448,6 +3450,7 @@ function toggleViews() {
   if (landingNav) landingNav.classList.toggle('hidden', isForm);
   if (dashboardButton) dashboardButton.classList.toggle('hidden', !isForm);
   if (linkPill) linkPill.classList.toggle('hidden', !isForm);
+  if (languageControl) languageControl.classList.toggle('hidden', hideApplicantLanguageToggle);
   if (ribbonTitle && isForm) ribbonTitle.textContent = t('form.ribbonTitle');
   if (ribbonStatus && isForm) ribbonStatus.textContent = getPreset(state.activePresetKey).subText;
   renderInfoPanels();
@@ -4699,9 +4702,35 @@ function getHrCapabilityCopy() {
 }
 
 function canUseHrLanguage(lang) {
-  if (lang === 'zh') return false;
-  if (lang === 'en') return hasHrCapability('pro');
-  return true;
+  return !!I18N[lang];
+}
+
+function normalizeHrSheetOutputLanguage(lang, plan = getHrCapabilityPlan()) {
+  const allowed = ['id', 'en', 'zh'];
+  const candidate = allowed.includes(lang) ? lang : 'id';
+  return getHrTierRank(plan) >= getHrTierRank('pro') ? candidate : 'id';
+}
+
+function getHrSheetOutputLanguage() {
+  return normalizeHrSheetOutputLanguage(state.hrSheetOutputLanguage, getHrCapabilityPlan());
+}
+
+function getHrSheetLanguageLabel(lang = getHrSheetOutputLanguage()) {
+  return ({ id: 'Indonesia (ID)', en: 'English (EN)', zh: '中文 (ZH)' })[lang] || 'Indonesia (ID)';
+}
+
+function updateHrSheetOutputLanguage(lang) {
+  const plan = getHrCapabilityPlan();
+  if (getHrTierRank(plan) < getHrTierRank('pro')) {
+    state.hrSheetOutputLanguage = 'id';
+    renderSyncStatus();
+    showToast(t('hr.sheetOutputLanguageLocked'));
+    return;
+  }
+  state.hrSheetOutputLanguage = normalizeHrSheetOutputLanguage(lang, plan);
+  renderSyncStatus();
+  renderHrSheetTabsPreview();
+  renderHrFinishingSummary();
 }
 
 function getHrQuestionCopyForPlan() {
@@ -4985,14 +5014,15 @@ function renderHrFinishingSummary() {
       </span>`;
   }
   const rows = [
-    [t('hr.finishingPackage'), `${data.tierLabel} · ${data.meta.name} · ${data.meta.price}`, data.paymentStatus],
+    [t('hr.finishingPackage'), `${data.tierLabel} • ${data.meta.name} • ${data.meta.price}`, data.paymentStatus],
     [t('hr.finishingRole'), data.company, `${t('hr.position')}: ${data.position}`],
     [
       t('hr.finishingFields'),
       t('hr.finishingFieldsCount', { visible: data.visibleCount, total: data.totalCount, custom: data.customCount, required: data.requiredCount }),
       `${t('hr.cardboxSheetIncluded')}`
     ],
-    [t('hr.finishingAppearance'), data.templateLabel, `${t('hr.fontPairLabel')}: ${data.fontLabel}`]
+    [t('hr.finishingAppearance'), data.templateLabel, `${t('hr.fontPairLabel')}: ${data.fontLabel}`],
+    [t('hr.sheetOutputLanguageLabel'), getHrSheetLanguageLabel(), getHrTierRank(data.plan) < getHrTierRank('pro') ? t('hr.sheetOutputLanguageLocked') : t('hr.sheetStatusReady', { message: getHrSheetLanguageLabel() })]
   ];
   box.innerHTML = rows.map(([label, value, note]) => `
     <div class="hr-finishing-row">
@@ -5050,8 +5080,10 @@ function buildHrFinishingText() {
     `${t('hr.packageReceiptName')}: ${data.company}`,
     `${t('hr.position')}: ${data.position}`,
     `${t('hr.finishingFields')}: ${t('hr.finishingFieldsCount', { visible: data.visibleCount, total: data.totalCount, custom: data.customCount, required: data.requiredCount })}`,
-    `${t('hr.finishingAppearance')}: ${data.templateLabel} · ${data.fontLabel}`,
-    `${t('hr.finishingStorage')}: ${t('hr.packageReceiptStorageValue')}`,
+    `${t('hr.finishingAppearance')}: ${data.templateLabel} • ${data.fontLabel}`,
+    `${t('hr.sheetOutputLanguageLabel')}: ${getHrSheetLanguageLabel()}`,
+    `${t('hr.finishingStorage')}: ${data.email}`,
+    `${t('hr.finishingPaymentStatus')}: ${data.paymentStatus}`,
     `${t('hr.finishingPortalLink')}: ${data.portalUrl}`
   ].join('\n');
 }
@@ -5754,12 +5786,13 @@ function createHrSharePayload() {
     webhook: state.webhookUrl || '',
     gform: state.gformUrl || '',
     drive: state.hrDriveFolderUrl || '',
-    tested: state.hrSheetTested === true
+    tested: state.hrSheetTested === true,
+    outputLanguage: getHrSheetOutputLanguage()
   };
   return {
     v: 1,
     slug: getPreset('recruit').slug,
-    lang: state.currentLanguage === 'en' ? 'en' : 'id',
+    lang: I18N[state.currentLanguage] ? state.currentLanguage : 'id',
     plan: normalizeHrPackagePlan(getHrCapabilityPlan()),
     templateKey: state.hrUiTemplate,
     hrTemplateKey: state.hrTemplateKey,
@@ -5819,7 +5852,7 @@ function getHrApplicantLink() {
 function validateHrSharePayload(raw) {
   if (!raw || raw.v !== 1 || typeof raw !== 'object') return null;
   const plan = normalizeHrPackagePlan(raw.plan);
-  const lang = raw.lang === 'en' && plan !== 'free' ? 'en' : 'id';
+  const lang = canUseHrLanguage(raw.lang) ? raw.lang : 'id';
   const template = HR_UI_TEMPLATES.find((item) => (
     item.key === raw.templateKey && getHrTierRank(item.tier) <= getHrTierRank(plan)
   )) || HR_UI_TEMPLATES[0];
@@ -5875,7 +5908,8 @@ function validateHrSharePayload(raw) {
       webhook: isValidWebhook(rawSheet.webhook) ? safeHrShareString(rawSheet.webhook, 2000) : '',
       gform: isValidWebhook(rawSheet.gform) ? safeHrShareString(rawSheet.gform, 2000) : '',
       drive: isValidWebhook(rawSheet.drive) ? safeHrShareString(rawSheet.drive, 2000) : '',
-      tested: rawSheet.tested === true
+      tested: rawSheet.tested === true,
+      outputLanguage: normalizeHrSheetOutputLanguage(rawSheet.outputLanguage, plan)
     }
   };
 }
@@ -5922,6 +5956,7 @@ function applyHrSharedConfigFromUrl() {
   state.gformUrl = config.sheet.gform;
   state.hrDriveFolderUrl = config.sheet.drive;
   state.hrSheetTested = config.sheet.tested;
+  state.hrSheetOutputLanguage = normalizeHrSheetOutputLanguage(config.sheet.outputLanguage, config.plan);
   state.hrSheetTestNote = state.hrSheetTested ? t('sync.sendOk') : '';
   syncHrPackageFromSettings();
   applyHrUiTemplate(true);
@@ -5986,6 +6021,10 @@ function renderSyncStatus() {
   const sheetEmailInput = document.getElementById('hr-sheet-email-input');
   const sheetWebhookInput = document.getElementById('hr-sheet-webhook-input');
   const sheetDriveInput = document.getElementById('hr-sheet-drive-input');
+  const sheetOutputLanguage = document.getElementById('hr-sheet-output-language');
+  const sheetOutputHint = document.getElementById('hr-sheet-output-language-hint');
+  const sheetOutputLocked = getHrTierRank(getHrCapabilityPlan()) < getHrTierRank('pro');
+  state.hrSheetOutputLanguage = getHrSheetOutputLanguage();
   if (emailInput && document.activeElement !== emailInput) emailInput.value = state.googleEmail;
   if (webhookInput && document.activeElement !== webhookInput) webhookInput.value = state.webhookUrl;
   if (gformInput && document.activeElement !== gformInput) gformInput.value = state.gformUrl;
@@ -5993,6 +6032,12 @@ function renderSyncStatus() {
   if (sheetEmailInput && document.activeElement !== sheetEmailInput) sheetEmailInput.value = state.googleEmail;
   if (sheetWebhookInput && document.activeElement !== sheetWebhookInput) sheetWebhookInput.value = state.webhookUrl;
   if (sheetDriveInput && document.activeElement !== sheetDriveInput) sheetDriveInput.value = state.hrDriveFolderUrl;
+  if (sheetOutputLanguage) {
+    sheetOutputLanguage.value = state.hrSheetOutputLanguage;
+    sheetOutputLanguage.disabled = sheetOutputLocked;
+    sheetOutputLanguage.title = sheetOutputLocked ? t('hr.sheetOutputLanguageLocked') : '';
+  }
+  if (sheetOutputHint) sheetOutputHint.textContent = sheetOutputLocked ? `${t('hr.sheetOutputLanguageHint')} (${t('hr.sheetOutputLanguageLocked')})` : t('hr.sheetOutputLanguageHint');
 }
 
 function saveSyncSettings() {
@@ -6052,6 +6097,7 @@ function saveHrSheetIntegration() {
   state.hrDriveFolderUrl = values.drive;
   state.hrSheetTested = false;
   state.hrSheetTestNote = '';
+  state.hrSheetOutputLanguage = getHrSheetOutputLanguage();
   syncHrPackageFromSettings();
   renderSyncStatus();
   renderHrPackageStatus();
@@ -6079,6 +6125,8 @@ async function testHrSheetConnection() {
     submittedAt: new Date().toISOString(),
     googleEmail: values.email,
     driveFolderUrl: values.drive,
+    sheetOutputLanguage: getHrSheetOutputLanguage(),
+    sheetOutputLanguageLabel: getHrSheetLanguageLabel(),
     sheetTabs: []
   }, values.webhook);
   state.hrSheetTested = result.ok;
@@ -6501,8 +6549,37 @@ function updateFloatingDock() {
   if (percentText) percentText.textContent = `${percent}%`;
 }
 
-function buildHrSheetTabsPayload(customAnswers = []) {
+function getHrSheetI18n(lang = getHrSheetOutputLanguage()) {
+  const dict = {
+    id: {
+      tabRecap: 'Rekap Kandidat', tabScreening: 'Screening', tabDetail: 'Detail Pelamar',
+      ts: 'Timestamp', name: 'Nama Lengkap', email: 'Email', wa: 'WhatsApp', domicile: 'Domisili', position: 'Posisi', company: 'Perusahaan',
+      selection: 'Status Seleksi', cvMatch: 'Kecocokan CV', cvScore: 'Skor CV', cvLink: 'Link CV', coverLink: 'Link Surat Lamaran', hrEmail: 'Email HR',
+      screeningAnswer: 'Jawaban Screening', advScreening: 'Screening Lanjutan', selectionNote: 'Catatan Seleksi', matchLevel: 'Tingkat Kecocokan', matchNote: 'Catatan Kecocokan',
+      education: 'Pendidikan', experience: 'Pengalaman', skills: 'Keahlian', salary: 'Harapan Gaji', notice: 'Notice Period', benefit: 'Benefit'
+    },
+    en: {
+      tabRecap: 'Candidate Recap', tabScreening: 'Screening', tabDetail: 'Applicant Details',
+      ts: 'Timestamp', name: 'Full Name', email: 'Email', wa: 'WhatsApp', domicile: 'Location', position: 'Position', company: 'Company',
+      selection: 'Selection Status', cvMatch: 'CV Match', cvScore: 'CV Score', cvLink: 'CV Link', coverLink: 'Cover Letter Link', hrEmail: 'HR Email',
+      screeningAnswer: 'Screening Answer', advScreening: 'Advanced Screening', selectionNote: 'Selection Note', matchLevel: 'Match Level', matchNote: 'Match Notes',
+      education: 'Education', experience: 'Experience', skills: 'Skills', salary: 'Salary Expectation', notice: 'Notice Period', benefit: 'Benefits'
+    },
+    zh: {
+      tabRecap: '候选人汇总', tabScreening: '筛选', tabDetail: '申请人详情',
+      ts: '时间戳', name: '姓名', email: '邮箱', wa: 'WhatsApp', domicile: '所在地', position: '职位', company: '公司',
+      selection: '筛选状态', cvMatch: '简历匹配', cvScore: '简历分数', cvLink: '简历链接', coverLink: '求职信链接', hrEmail: 'HR 邮箱',
+      screeningAnswer: '筛选回答', advScreening: '进阶筛选', selectionNote: '筛选备注', matchLevel: '匹配等级', matchNote: '匹配备注',
+      education: '教育背景', experience: '工作经验', skills: '技能', salary: '期望薪资', notice: '到岗时间', benefit: '福利'
+    }
+  };
+  return dict[lang] || dict.id;
+}
+
+function buildHrSheetTabsPayload(customAnswers = [], options = {}) {
   if (state.activePresetKey !== 'recruit') return [];
+  const outputLanguage = normalizeHrSheetOutputLanguage(options.outputLanguage || getHrSheetOutputLanguage(), getHrCapabilityPlan());
+  const L = getHrSheetI18n(outputLanguage);
   const timestamp = new Date().toISOString();
   const answer = (id) => getHrAnswerValue(id);
   const docValue = (doc) => (doc ? (doc.url || doc.name || '') : '');
@@ -6521,8 +6598,10 @@ function buildHrSheetTabsPayload(customAnswers = []) {
 
   return [
     {
-      name: 'Rekap Kandidat',
-      columns: ['Timestamp', 'Nama Lengkap', 'Email', 'WhatsApp', 'Domisili', 'Posisi', 'Perusahaan', 'Status Seleksi', 'Kecocokan CV', 'Skor CV', 'Link CV', 'Link Surat Lamaran', 'Email HR'],
+      key: 'candidate_recap',
+      name: L.tabRecap,
+      outputLanguage,
+      columns: [L.ts, L.name, L.email, L.wa, L.domicile, L.position, L.company, L.selection, L.cvMatch, L.cvScore, L.cvLink, L.coverLink, L.hrEmail],
       rows: [[
         timestamp, name, email, answer('recruit_wa'), answer('recruit_domisili'),
         currentHrRequirement().position || '', state.hrCompanyName, selectionStatus,
@@ -6530,11 +6609,13 @@ function buildHrSheetTabsPayload(customAnswers = []) {
       ]]
     },
     {
-      name: 'Screening',
+      key: 'screening',
+      name: L.tabScreening,
+      outputLanguage,
       columns: [
-        'Timestamp', 'Nama Lengkap', 'Email', 'Jawaban Screening',
-        ...(businessEnabled ? ['Screening Lanjutan', 'Catatan Seleksi'] : []),
-        'Tingkat Kecocokan', 'Catatan Kecocokan', 'Status Seleksi', ...customColumns
+        L.ts, L.name, L.email, L.screeningAnswer,
+        ...(businessEnabled ? [L.advScreening, L.selectionNote] : []),
+        L.matchLevel, L.matchNote, L.selection, ...customColumns
       ],
       rows: [[
         timestamp, name, email, answer('recruit_screening'),
@@ -6543,8 +6624,10 @@ function buildHrSheetTabsPayload(customAnswers = []) {
       ]]
     },
     {
-      name: 'Detail Pelamar',
-      columns: ['Timestamp', 'Nama Lengkap', 'Email', 'Pendidikan', 'Pengalaman', 'Keahlian', 'Harapan Gaji', 'Notice Period', 'Benefit', 'Link CV', 'Link Surat Lamaran', ...customColumns],
+      key: 'applicant_detail',
+      name: L.tabDetail,
+      outputLanguage,
+      columns: [L.ts, L.name, L.email, L.education, L.experience, L.skills, L.salary, L.notice, L.benefit, L.cvLink, L.coverLink, ...customColumns],
       rows: [[
         timestamp, name, email, answer('recruit_education'), answer('recruit_experience'),
         answer('recruit_skills'), answer('recruit_salary'), answer('recruit_notice'), benefit,
@@ -6596,7 +6679,9 @@ function buildSubmissionPayload() {
       coverLetter: getHrDocument('recruit_cover_letter'),
       coverLetterEnabled: currentHrRequirement().coverLetterEnabled === true
     } : null,
-    sheetTabs: isRecruit ? buildHrSheetTabsPayload(customAnswers) : [],
+    sheetOutputLanguage: isRecruit ? getHrSheetOutputLanguage() : 'id',
+    sheetOutputLanguageLabel: isRecruit ? getHrSheetLanguageLabel() : 'Indonesia (ID)',
+    sheetTabs: isRecruit ? buildHrSheetTabsPayload(customAnswers, { outputLanguage: getHrSheetOutputLanguage() }) : [],
     sourceUrl: state.gformUrl,
     simulation: state.isSimulation,
     hrRequirement: isRecruit ? cloneHrRequirement(currentHrRequirement()) : null,

@@ -2985,7 +2985,8 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-sheet-head p { margin: 0; font-size: 0.5625rem; line-height: 1.55; color: var(--text-faint); }
 .hr-sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin-top: 0.75rem; }
 .hr-sheet-grid label { display: block; margin-bottom: 0.3rem; }
-.hr-sheet-grid input { width: 100%; }
+.hr-sheet-grid input, .hr-sheet-grid select { width: 100%; padding: 0.55rem 0.7rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--surface-raised); color: var(--text-body); font: inherit; font-size: 0.75rem; }
+.hr-sheet-grid select:disabled { opacity: 0.65; cursor: not-allowed; }
 .hr-sheet-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .hr-sheet-status { margin-top: 0.7rem; padding: 0.55rem 0.7rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); font-size: 0.5625rem; font-weight: 800; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
 .hr-sheet-status[data-state="ready"] { border-color: rgba(52, 211, 153, 0.4); color: #047857; }

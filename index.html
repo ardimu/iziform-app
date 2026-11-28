@@ -49,13 +49,14 @@
 
   <div class="app-subheader">
     <div class="container-shell subheader-inner">
-      <div class="control-group language-control">
+      <div class="control-group language-control" id="language-control">
         <span class="control-label" data-i18n="lang.label">Bahasa</span>
         <div class="language-switch" role="group" data-i18n-aria="lang.aria" aria-label="Pilih bahasa tampilan">
           <button type="button" id="lang-id" class="language-option active" aria-pressed="true" onclick="setLanguage('id')">ID</button>
           <button type="button" id="lang-en" class="language-option" aria-pressed="false" onclick="setLanguage('en')">EN</button>
+          <button type="button" id="lang-zh" class="language-option" aria-pressed="false" onclick="setLanguage('zh')">中文</button>
         </div>
-        <span id="language-plan-note" class="language-plan-note" data-i18n="lang.freeOnly">Bahasa Indonesia aktif • English tersedia di Pro/Business</span>
+        <span id="language-plan-note" class="language-plan-note" data-i18n="lang.allTiers">Bahasa sistem ID / EN / 中文 tersedia untuk semua tier &amp; kedua sisi</span>
       </div>
 
       <div class="control-group display-control" id="display-control">
@@ -160,7 +161,7 @@
             <div class="section-heading">
               <span class="section-eyebrow" data-i18n="pricing.eyebrow">Harga</span>
               <h2 data-i18n="pricing.title">Mulai gratis, scale saat dibutuhkan.</h2>
-              <p data-i18n="pricing.desc">Semua paket tetap mengutamakan data di Google Sheet akun Anda sendiri.</p>
+              <p data-i18n="pricing.desc">Bahasa sistem ID/EN/中文 tersedia di semua paket & kedua sisi. Paket Pro/Business menambah output bahasa di Google Sheet pelamar. Data tetap masuk ke Google Sheet akun Anda sendiri.</p>
             </div>
             <div class="pricing-header-tools">
               <div class="payment-switch payment-switch-compact" role="group" data-i18n-aria="payment.aria" aria-label="Pilih metode pembayaran dan mata uang">
@@ -229,7 +230,7 @@
             </details>
             <details class="faq-item">
               <summary data-i18n="faq.q4">Bisakah mengganti tema dan bahasa?</summary>
-              <p data-i18n="faq.a4">Bisa. Gunakan kontrol di bagian atas halaman untuk mengganti aksen tema serta bahasa Indonesia; English tersedia pada paket Pro dan Business.</p>
+              <p data-i18n="faq.a4">Bisa. Bahasa sistem ID/EN/中文 tersedia sejak awal untuk semua tier dan kedua sisi. Fitur bahasa output di Google Sheet pelamar (ID/EN/中文) tersedia pada paket Pro dan Business.</p>
             </details>
             <details class="faq-item">
               <summary data-i18n="faq.q5">Apa bedanya Pro dan Business?</summary>
@@ -427,6 +428,15 @@
               <div>
                 <label for="hr-sheet-drive-input" class="hr-template-label" data-i18n="hr.sheetDriveLabel">Folder Google Drive HR (opsional)</label>
                 <input type="url" id="hr-sheet-drive-input" placeholder="https://drive.google.com/drive/folders/..." data-i18n-placeholder="sync.drivePlaceholder">
+              </div>
+              <div>
+                <label for="hr-sheet-output-language" class="hr-template-label" data-i18n="hr.sheetOutputLanguageLabel">Bahasa output Google Sheet pelamar</label>
+                <select id="hr-sheet-output-language" onchange="updateHrSheetOutputLanguage(this.value)">
+                  <option value="id">Indonesia (ID)</option>
+                  <option value="en">English (EN)</option>
+                  <option value="zh">中文 (ZH)</option>
+                </select>
+                <small class="hr-field-hint" id="hr-sheet-output-language-hint" data-i18n="hr.sheetOutputLanguageHint">Fitur bahasa output Sheet pelamar (ID/EN/中文) tersedia di paket Pro &amp; Business. Bahasa sistem tetap tersedia untuk semua tier.</small>
               </div>
             </div>
             <div class="hr-sheet-actions">
@@ -749,7 +759,7 @@
                     <ul class="hr-pricing-benefits">
                       <li data-i18n="hr.benefitPortal">Portal lamaran Sisi B aktif</li>
                       <li data-i18n="hr.benefitCv">Auto-fill PDF CV + kecocokan Tinggi/Sedang/Rendah</li>
-                      <li data-i18n="hr.benefitSheet">Rekap 1 Google Sheet HR</li>
+                      <li data-i18n="hr.benefitSheet">Rekap 1 Google Sheet HR + output bahasa pelamar (ID/EN/中文)</li>
                     </ul>
                     <button type="button" data-hr-select-plan="pro" class="hr-package-next-btn" data-i18n="hr.packageSelect">Pilih</button>
                   </article>
@@ -765,7 +775,7 @@
                     <ul class="hr-pricing-benefits">
                       <li data-i18n="hr.benefitMultiRole">Multi-posisi &amp; tim HR</li>
                       <li data-i18n="hr.benefitBusinessTemplate">Template portal karier Business</li>
-                      <li data-i18n="hr.benefitFilter">Rekap &amp; penyaringan kandidat lebih leluasa</li>
+                      <li data-i18n="hr.benefitFilter">Rekap &amp; penyaringan kandidat + output bahasa Sheet pelamar (ID/EN/中文)</li>
                     </ul>
                     <button type="button" data-hr-select-plan="business" class="hr-package-next-btn" data-i18n="hr.packageSelect">Pilih</button>
                   </article>
