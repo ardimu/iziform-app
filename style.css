@@ -3066,6 +3066,11 @@ body.public-applicant-mode #form-nav-row,
 body.public-applicant-mode #workspace-guide,
 body.public-applicant-mode #header-dashboard-btn,
 body.public-applicant-mode #landing-nav,
+body[data-app-mode="public_applicant"] #recruit-side-switcher-form,
+body[data-app-mode="public_applicant"] #form-nav-row,
+body[data-app-mode="public_applicant"] #workspace-guide,
+body[data-app-mode="public_applicant"] .form-back-btn,
+body[data-app-mode="public_applicant"] .form-change-btn,
 body[data-app-mode="public_applicant"] .hr-back-to-portal,
 body[data-app-mode="public_applicant"] [data-hr-preview-only] { display: none !important; }
 
