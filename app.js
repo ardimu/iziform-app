@@ -1,4 +1,4 @@
-﻿/**
+/**
  * iziForm 3.0 —" Luxury Open-Canvas Interactive Engine
  * Bespoke corporate landing form experience with hotkeys & multi-themes.
  */
@@ -1045,10 +1045,9 @@ const I18N = {
     'common.chooseFile': 'Choose File',
     'lang.label': 'Bahasa',
     'lang.aria': 'Pilih bahasa tampilan',
-    'lang.allTiers': 'Bahasa sistem ID / EN / 中文 tersedia untuk semua tier & kedua sisi',
     'controls.display': 'Tampilan',
     'controls.displayAria': 'Buka pengaturan tampilan',
-    'controls.theme': 'Aksen UI',
+    'controls.theme': 'Tema',
     'controls.font': 'Font',
     'controls.fontAria': 'Pilih font tampilan',
     'theme.silicon': 'Silicon Clean',
@@ -1541,11 +1540,16 @@ const I18N = {
     'payment.idr': 'QRIS \u00B7 IDR',
     'payment.usd': 'Global \u00B7 USD',
     'checkout.eyebrow': 'Checkout Paket',
-    'checkout.title': 'Pilih metode pembayaran',
-    'checkout.desc': 'Ringkasan paket terpilih dan harga sesuai kurs aktif. Anda bisa mengganti metode di sini.',
-    'checkout.webDesc': 'Lanjutkan pembayaran Global / USD melalui halaman checkout.',
+    'checkout.title': 'Checkout pembayaran',
+    'checkout.desc': 'Periksa ringkasan paket, pilih mata uang, lalu selesaikan pembayaran dengan metode yang sesuai.',
+    'checkout.webDesc': 'Lanjutkan pembayaran Global / USD melalui halaman checkout aman.',
     'checkout.webCta': 'Lanjutkan ke Web ($)',
-    'toast.paymentMethod': 'Metode pembayaran: {name}',
+    'checkout.cardName': 'Nama pada kartu',
+    'checkout.cardNamePlaceholder': 'Nama sesuai kartu',
+    'checkout.cardEmail': 'Email tagihan',
+    'checkout.cardEmailPlaceholder': 'billing@email.com',
+    'toast.paymentMethod': 'Mata uang pembayaran: {name}',
+    'toast.checkoutWebOpened': 'Halaman checkout {plan} ({currency}) dibuka.',
     'qris.paymentEyebrow': 'Pembayaran QRIS',
     'qris.paymentTitle': 'Bayar paket iziForm',
     'qris.paymentDesc': 'Scan kode QRIS, transfer sesuai nominal, lalu konfirmasi. Bukti transfer opsional dan hanya disimpan di browser Anda.',
@@ -1574,7 +1578,7 @@ const I18N = {
     'faq.q3': 'Bagaimana jika webhook belum diisi?',
     'faq.a3': 'Form tetap bisa dicoba. Submission akan berstatus simulasi lokal sampai Anda menyimpan webhook Google Sheet yang aktif.',
     'faq.q4': 'Bisakah mengganti tema dan bahasa?',
-    'faq.a4': 'Bisa. Bahasa sistem ID/EN/中文 tersedia sejak awal untuk semua tier dan kedua sisi. Fitur bahasa output di Google Sheet pelamar (ID/EN/中文) tersedia pada paket Pro dan Business.',
+    'faq.a4': 'Bisa. Fitur bahasa output di Google Sheet pelamar (ID/EN/中文) tersedia pada paket Pro dan Business.',
     'faq.q5': 'Apa bedanya Pro dan Business?',
     'faq.a5': 'Pro fokus pada satu form atau satu batch. Business untuk tim serta kampanye/event besar, dengan multi-form, kolaborasi tim, dan kerapian operasional.',
     'faq.q6': 'Apakah Free benar-benar tetap tersedia?',
@@ -1678,7 +1682,7 @@ const I18N = {
     'toast.theme': 'Tema UI diubah: {name}',
     'toast.font': 'Font aktif: {name}',
     'toast.language': 'Bahasa diubah: {name}',
-    'toast.languageLocked': 'Bahasa sistem ID/EN/中文 tersedia untuk semua tier.',
+    'toast.languageLocked': 'Bahasa sistem ID/EN/中文 tersedia.',
     'toast.copied': 'Link tersalin: {url}',
     'toast.link': 'Link: {url}',
     'toast.copyFailed': 'Salin otomatis tidak tersedia. Gunakan link yang ditampilkan.'
@@ -1703,10 +1707,9 @@ const I18N = {
     'common.chooseFile': 'Choose File',
     'lang.label': 'Language',
     'lang.aria': 'Choose display language',
-    'lang.allTiers': 'System languages ID / EN / 中文 are available for all tiers & both sides',
     'controls.display': 'Appearance',
     'controls.displayAria': 'Open appearance settings',
-    'controls.theme': 'UI accent',
+    'controls.theme': 'Theme',
     'controls.font': 'Font',
     'controls.fontAria': 'Choose display font',
     'theme.silicon': 'Silicon Clean',
@@ -1995,7 +1998,7 @@ const I18N = {
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
     'hr.sheetDriveLabel': 'HR Google Drive folder (optional)',
     'hr.sheetOutputLanguageLabel': 'Applicant Google Sheet output language',
-    'hr.sheetOutputLanguageHint': 'Applicant Sheet output language (ID/EN/中文) is available on Pro & Business. System language remains available for all tiers & both sides.',
+    'hr.sheetOutputLanguageHint': 'Applicant Sheet output language (ID/EN/中文) is available on Pro & Business.',
     'hr.sheetOutputLanguageLocked': 'Available on Pro/Business',
     'hr.sheetTest': 'Test Connection',
     'hr.sheetSave': 'Save Integration',
@@ -2199,11 +2202,16 @@ const I18N = {
     'payment.idr': 'QRIS \u00B7 IDR',
     'payment.usd': 'Global \u00B7 USD',
     'checkout.eyebrow': 'Package checkout',
-    'checkout.title': 'Choose a payment method',
-    'checkout.desc': 'Review your selected package and active-currency price. You can switch methods here.',
-    'checkout.webDesc': 'Continue Global / USD payment on the checkout page.',
+    'checkout.title': 'Payment checkout',
+    'checkout.desc': 'Review the package summary, choose your currency, then complete payment with the matching method.',
+    'checkout.webDesc': 'Continue Global / USD payment through a secure checkout page.',
     'checkout.webCta': 'Continue to Web ($)',
-    'toast.paymentMethod': 'Payment method: {name}',
+    'checkout.cardName': 'Name on card',
+    'checkout.cardNamePlaceholder': 'Name as on card',
+    'checkout.cardEmail': 'Billing email',
+    'checkout.cardEmailPlaceholder': 'billing@email.com',
+    'toast.paymentMethod': 'Payment currency: {name}',
+    'toast.checkoutWebOpened': '{plan} checkout ({currency}) opened.',
     'qris.paymentEyebrow': 'QRIS Payment',
     'qris.paymentTitle': 'Pay for your iziForm package',
     'qris.paymentDesc': 'Scan the QRIS code, transfer the exact amount, then confirm. Payment proof is optional and stays in your browser.',
@@ -2232,7 +2240,7 @@ const I18N = {
     'faq.q3': 'What if the webhook is empty?',
     'faq.a3': 'The form still works. Submissions are labeled as a local simulation until you save an active Google Sheet webhook.',
     'faq.q4': 'Can I switch themes and language?',
-    'faq.a4': 'Yes. Use the controls at the top to switch theme accents and Indonesian; English is available on the Pro and Business plans.',
+    'faq.a4': 'Yes. Applicant Google Sheet output language (ID/EN/中文) is available on Pro and Business plans.',
     'faq.q5': 'What is the difference between Pro and Business?',
     'faq.a5': 'Pro focuses on one form or one batch. Business is for teams and larger campaigns/events, with multi-form flows, team collaboration, and tidy operations.',
     'faq.q6': 'Is Free really still available?',
@@ -2336,7 +2344,7 @@ const I18N = {
     'toast.theme': 'UI theme changed: {name}',
     'toast.font': 'Active font: {name}',
     'toast.language': 'Language changed: {name}',
-    'toast.languageLocked': 'System languages ID/EN/中文 are available for all tiers.',
+    'toast.languageLocked': 'System languages ID/EN/中文 are available.',
     'toast.copied': 'Link copied: {url}',
     'toast.link': 'Link: {url}',
     'toast.copyFailed': 'Auto-copy is unavailable. Use the displayed link instead.'
@@ -2361,7 +2369,7 @@ const I18N = {
     'common.chooseFile': '\u9009\u62E9\u6587\u4EF6',
     'lang.label': '\u8BED\u8A00',
     'lang.aria': '\u9009\u62E9\u663E\u793A\u8BED\u8A00',
-    'lang.allTiers': '\u7CFB\u7EDF\u8BED\u8A00 ID / EN / \u4E2D\u6587 \u5BF9\u6240\u6709\u5957\u9910\u548C\u4E24\u7AEF\u5F00\u653E',
+    'lang.note': '',
     'controls.display': '\u5916\u89C2',
     'controls.displayAria': '\u6253\u5F00\u5916\u89C2\u8BBE\u7F6E',
     'controls.theme': '\u4E3B\u9898',
@@ -2854,12 +2862,20 @@ const I18N = {
     'payment.aria': '\u9009\u62E9\u652F\u4ED8\u65B9\u5F0F\u548C\u8D27\u5E01',
     'payment.title': '\u9009\u62E9\u652F\u4ED8\u65B9\u5F0F',
     'payment.currencyLabel': '\u8D27\u5E01',
-    'checkout.eyebrow': 'Web / Global',
-    'checkout.title': '\u9009\u62E9\u60A8\u504F\u597D\u7684\u652F\u4ED8\u65B9\u5F0F',
-    'checkout.desc': '\u4F7F\u7528\u60A8\u504F\u597D\u7684\u5168\u7403\u652F\u4ED8\u65B9\u5F0F\u5B8C\u6210\u5957\u9910\u652F\u4ED8\u3002\u786E\u8BA4\u540E\u5373\u53EF\u8FD4\u56DE\u5DE5\u4F5C\u533A\u3002',
-    'checkout.webDesc': '\u4F7F\u7528 Global / USD \u652F\u4ED8\u65B9\u5F0F\u7EE7\u7EED\u3002',
-    'checkout.webCta': '\u4F7F\u7528\u5168\u7403\u652F\u4ED8\u7EE7\u7EED ($)',
-    'toast.paymentMethod': '\u5DF2\u9009\u62E9\u652F\u4ED8\u65B9\u5F0F\uFF1A{name}',
+    'payment.aria': '\u9009\u62E9\u652F\u4ED8\u65B9\u5F0F\u548C\u8D27\u5E01',
+    'payment.idr': 'QRIS \u00B7 IDR',
+    'payment.usd': 'Global \u00B7 USD',
+    'checkout.eyebrow': '\u5957\u9910\u7ED3\u8D26',
+    'checkout.title': '\u652F\u4ED8\u7ED3\u8D26',
+    'checkout.desc': '\u67E5\u770B\u5957\u9910\u6458\u8981\uFF0C\u9009\u62E9\u8D27\u5E01\uFF0C\u7136\u540E\u4F7F\u7528\u5BF9\u5E94\u65B9\u5F0F\u5B8C\u6210\u652F\u4ED8\u3002',
+    'checkout.webDesc': '\u901A\u8FC7\u5B89\u5168\u7684\u7ED3\u8D26\u9875\u9762\u7EE7\u7EED Global / USD \u652F\u4ED8\u3002',
+    'checkout.webCta': '\u524D\u5F80 Web \u652F\u4ED8 ($)',
+    'checkout.cardName': '\u6301\u5361\u4EBA\u59D3\u540D',
+    'checkout.cardNamePlaceholder': '\u4E0E\u5361\u7247\u4E00\u81F4\u7684\u59D3\u540D',
+    'checkout.cardEmail': '\u8D26\u5355\u90AE\u7BB1',
+    'checkout.cardEmailPlaceholder': 'billing@email.com',
+    'toast.paymentMethod': '\u652F\u4ED8\u8D27\u5E01\uFF1A{name}',
+    'toast.checkoutWebOpened': '\u5DF2\u6253\u5F00 {plan} \u7ED3\u8D26\u9875\u9762\uFF08{currency}\uFF09\u3002',
     'qris.paymentEyebrow': 'QRIS \u652F\u4ED8',
     'qris.paymentTitle': '\u626B\u63CF QR \u5B8C\u6210 iziForm \u5957\u9910\u652F\u4ED8',
     'qris.paymentDesc': '\u4F7F\u7528\u60A8\u7684 QRIS \u5E94\u7528\u626B\u63CF\u4E0B\u65B9\u4E8C\u7EF4\u7801\uFF0C\u5B8C\u6210\u652F\u4ED8\u540E\u4E0A\u4F20\u8BC1\u660E\u4EE5\u786E\u8BA4\u5957\u9910\u6FC0\u6D3B\u3002',
@@ -2887,7 +2903,7 @@ const I18N = {
     'faq.q3': '\u6CA1\u6709 Webhook \u4E5F\u80FD\u7528\u5417\uFF1F',
     'faq.a3': '\u53EF\u4EE5\u3002\u8868\u5355\u5728\u6D4F\u89C8\u5668\u4E2D\u4FDD\u6301\u53EF\u7528\uFF0C\u60A8\u53EF\u4EE5\u7A0D\u540E\u8FDE\u63A5 Google Sheet Webhook \u4EE5\u63A5\u6536\u771F\u5B9E\u63D0\u4EA4\u3002',
     'faq.q4': '\u7CFB\u7EDF\u8BED\u8A00\u548C\u8F93\u51FA\u8BED\u8A00\u600E\u4E48\u5DE5\u4F5C\uFF1F',
-    'faq.a4': '\u53EF\u4EE5\u3002\u7CFB\u7EDF\u8BED\u8A00 ID/EN/\u4E2D\u6587 \u4ECE\u4E00\u5F00\u59CB\u5C31\u5BF9\u6240\u6709\u5957\u9910\u548C\u4E24\u7AEF\u5F00\u653E\u3002\u5019\u9009\u4EBA Google Sheet \u8F93\u51FA\u8BED\u8A00 (ID/EN/\u4E2D\u6587) \u9002\u7528\u4E8E Pro \u548C Business \u5957\u9910\u3002',
+    'faq.a4': '\u5019\u9009\u4EBA Google Sheet \u8F93\u51FA\u8BED\u8A00 (ID/EN/\u4E2D\u6587) \u9002\u7528\u4E8E Pro \u548C Business \u5957\u9910\u3002',
     'faq.q5': 'Pro \u548C Business \u6709\u4EC0\u4E48\u533A\u522B\uFF1F',
     'faq.a5': 'Pro \u4FA7\u91CD\u7B80\u5386\u81EA\u52A8\u586B\u5145\u548C\u7B80\u6D01\u5339\u914D\u3002Business \u589E\u52A0\u66F4\u6DF1\u5C42\u7684\u7B5B\u9009\u3001\u8FDB\u9636\u9009\u62D4\u548C\u66F4\u4E30\u5BCC\u7684\u8FD0\u8425\u8F93\u51FA\u3002',
     'faq.q6': 'Free \u662F\u5426\u652F\u6301\u5347\u7EA7\uFF1F',
@@ -3146,7 +3162,8 @@ function applyTranslations() {
 
   const languageNote = document.getElementById('language-plan-note');
   if (languageNote) {
-    languageNote.textContent = t('lang.allTiers');
+    languageNote.textContent = '';
+    languageNote.classList.add('hidden');
     languageNote.classList.remove('locked');
   }
 
@@ -3202,7 +3219,8 @@ function enforceHrLanguagePlan() {
   applyTranslations();
   const languageNote = document.getElementById('language-plan-note');
   if (languageNote) {
-    languageNote.textContent = t('lang.allTiers');
+    languageNote.textContent = '';
+    languageNote.classList.add('hidden');
     languageNote.classList.remove('locked');
   }
 }
@@ -5791,13 +5809,24 @@ function renderCheckoutPayment() {
   const merchantValue = document.getElementById('qris-payment-merchant');
   const confirmButton = document.getElementById('checkout-confirm-btn');
   const webLink = document.getElementById('checkout-web-link');
+  const currencyPill = document.getElementById('checkout-currency-pill');
+  const methodLabel = document.getElementById('checkout-method-label');
 
   if (qrisPanel) qrisPanel.classList.toggle('hidden', isUsd);
   if (webPanel) webPanel.classList.toggle('hidden', !isUsd);
   if (merchantLabel) merchantLabel.classList.toggle('hidden', isUsd);
   if (merchantValue) merchantValue.classList.toggle('hidden', isUsd);
-  if (confirmButton) confirmButton.classList.toggle('hidden', isUsd);
-  if (webLink) webLink.setAttribute('href', data.checkoutUrl);
+  if (confirmButton) {
+    confirmButton.classList.toggle('hidden', isUsd);
+    confirmButton.textContent = t('qris.confirm');
+  }
+  if (webLink) {
+    webLink.setAttribute('href', data.checkoutUrl);
+    webLink.classList.toggle('is-disabled', !data.checkoutUrl);
+    webLink.setAttribute('aria-disabled', String(!data.checkoutUrl));
+  }
+  if (currencyPill) currencyPill.textContent = isUsd ? 'USD' : 'IDR';
+  if (methodLabel) methodLabel.textContent = isUsd ? t('payment.usd') : t('payment.idr');
   renderPaymentMethod();
 }
 
@@ -5806,6 +5835,10 @@ function openCheckoutModal(planKey) {
   if (!plan) return;
   clearAdvanceTimer();
   state.qrisPaymentPlan = planKey;
+  const cardName = document.getElementById('checkout-card-name');
+  const cardEmail = document.getElementById('checkout-card-email');
+  if (cardName && !cardName.value) cardName.value = state.hrPackage.companyName || state.hrCompanyName || '';
+  if (cardEmail && !cardEmail.value) cardEmail.value = state.hrPackage.email || state.googleEmail || '';
   renderCheckoutPayment();
   updateQrisPreview('payment-qris-preview');
   const modal = document.getElementById('payment-qris-modal');
