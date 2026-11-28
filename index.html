@@ -833,7 +833,7 @@
     </div>
 
     <div id="form-view" class="premium-shell hidden">
-      <div class="form-nav-row">
+      <div class="form-nav-row" id="form-nav-row">
         <button type="button" onclick="backToDashboard()" class="form-back-btn"><span aria-hidden="true">&larr;</span> <span data-i18n="form.back">Kembali ke Dashboard</span></button>
         <span class="form-nav-label"><span data-i18n="form.active">Form aktif:</span> <strong id="form-category-label">Rekrutmen &amp; Lamaran Kerja</strong></span>
         <button type="button" onclick="backToDashboard()" class="form-change-btn" data-i18n="form.change">Ganti Kategori</button>
@@ -844,7 +844,7 @@
         <button type="button" onclick="setHrActiveSide('b')" id="form-side-b-btn" class="recruit-side-btn active" role="tab" aria-selected="true"><span data-i18n="hr.sideB">Portal Kandidat</span></button>
       </div>
 
-      <details class="workspace-guide">
+      <details class="workspace-guide" id="workspace-guide">
         <summary data-i18n="how.title">Tiga langkah dari ide ke Sheet terisi.</summary>
         <div class="workspace-guide-steps">
           <span><b>01</b> <span data-i18n="how.step1Title">Pilih Kategori</span></span>
@@ -1113,7 +1113,10 @@
           <p class="modal-hint" data-i18n="sync.driveHint">Tautan folder ikut dalam payload dokumen agar Apps Script HR menyimpan CV & surat lamaran ke Drive Anda.</p>
         </div>
         <p class="modal-security-note" data-i18n="sync.ownership">iziForm tidak menyimpan salinan permanen jawaban Anda. Sheet tetap berada di bawah akun dan kontrol Anda sendiri.</p>
-        <button onclick="applyPastedGForm()" class="modal-primary" data-i18n="modal.save">Simpan Pengaturan</button>
+        <div class="modal-actions-row">
+          <button type="button" onclick="resetSheetSettings()" class="modal-secondary modal-reset-sheet" data-i18n="modal.resetSheet">Putuskan / Reset Sheet</button>
+          <button onclick="applyPastedGForm()" class="modal-primary" data-i18n="modal.save">Simpan Pengaturan</button>
+        </div>
       </div>
     </div>
   </div>

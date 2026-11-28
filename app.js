@@ -1,7 +1,46 @@
-/**
- * iziForm 3.0 — Luxury Open-Canvas Interactive Engine
+﻿/**
+ * iziForm 3.0 Ã¯Â¿Â½?" Luxury Open-Canvas Interactive Engine
  * Bespoke corporate landing form experience with hotkeys & multi-themes.
  */
+
+const SHEET_SETTINGS_STORAGE_KEY = 'iziform-hr-sheet-settings-v1';
+
+function loadSheetSettingsFromStorage() {
+  try {
+    const raw = localStorage.getItem(SHEET_SETTINGS_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return;
+    if (typeof parsed.googleEmail === 'string') state.googleEmail = parsed.googleEmail;
+    if (typeof parsed.gformUrl === 'string') state.gformUrl = parsed.gformUrl;
+    if (typeof parsed.webhookUrl === 'string') state.webhookUrl = parsed.webhookUrl;
+    if (typeof parsed.hrDriveFolderUrl === 'string') state.hrDriveFolderUrl = parsed.hrDriveFolderUrl;
+  } catch (_) {}
+}
+
+function persistSheetSettingsToStorage() {
+  try {
+    const payload = {
+      googleEmail: state.googleEmail || '',
+      gformUrl: state.gformUrl || '',
+      webhookUrl: state.webhookUrl || '',
+      hrDriveFolderUrl: state.hrDriveFolderUrl || ''
+    };
+    const hasValue = Object.values(payload).some(Boolean);
+    if (hasValue) localStorage.setItem(SHEET_SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+    else localStorage.removeItem(SHEET_SETTINGS_STORAGE_KEY);
+  } catch (_) {}
+}
+
+function resetSheetSettingsStorage() {
+  state.googleEmail = '';
+  state.gformUrl = '';
+  state.webhookUrl = '';
+  state.hrDriveFolderUrl = '';
+  state.hrSheetTested = false;
+  state.hrSheetTestNote = '';
+  try { localStorage.removeItem(SHEET_SETTINGS_STORAGE_KEY); } catch (_) {}
+}
 
 const state = {
   currentTheme: 'silicon',
@@ -48,18 +87,18 @@ const state = {
   presets: {
     recruit: {
       companyName: 'PT Digital Nusantara Indonesia',
-      subText: 'Official Career Portal • Talenta Teknologi 2026 • Data tersambung aman ke Google Sheet',
-      logo: '🏢',
+      subText: 'Official Career Portal Ã¢â‚¬Â¢ Talenta Teknologi 2026 Ã¢â‚¬Â¢ Data tersambung aman ke Google Sheet',
+      logo: 'Ã°Å¸ÂÂ¢',
       categoryTag: 'OFFICIAL CAREER PORTAL',
       categoryLabel: 'Rekrutmen & Lamaran Kerja',
       categoryDesc: 'Form lamaran kandidat, portofolio, dan jadwal interview.',
-      categoryIcon: '💼',
+      categoryIcon: 'Ã°Å¸â€™Â¼',
       coverImg: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
       slug: 'rekrutmen-digital-2026',
       questions: [
         {
           id: 'recruit_name',
-          category: '01 • IDENTITAS KANDIDAT',
+          category: '01 Ã¢â‚¬Â¢ IDENTITAS KANDIDAT',
           title: 'Siapa nama lengkap Anda?',
           subtitle: 'Masukkan nama resmi Anda sesuai yang tertera pada resume atau KTP.',
           type: 'text',
@@ -68,7 +107,7 @@ const state = {
         },
         {
           id: 'recruit_wa',
-          category: '02 • KONTAK LANGSUNG',
+          category: '02 Ã¢â‚¬Â¢ KONTAK LANGSUNG',
           title: 'Berapa nomor WhatsApp aktif Anda?',
           subtitle: 'Tim People & Culture kami akan mengabari jadwal interview via WhatsApp.',
           type: 'tel',
@@ -77,20 +116,20 @@ const state = {
         },
         {
           id: 'recruit_role',
-          category: '03 • POSISI PILIHAN',
+          category: '03 Ã¢â‚¬Â¢ POSISI PILIHAN',
           title: 'Pilih spesialisasi posisi yang ingin Anda lamar:',
           subtitle: 'Pilih salah satu posisi yang paling relevan dengan pengalaman terbaik Anda.',
           type: 'choice',
           options: [
-            { hotkey: 'A', icon: '💻', title: 'Lead Fullstack Developer', desc: 'React, Node.js, Go & Arsitektur Microservices' },
-            { hotkey: 'B', icon: '👩‍💼', title: 'HR Talent Acquisition Lead', desc: 'End-to-end Tech Recruitment, KPI & Employer Branding' },
-            { hotkey: 'C', icon: '🚀', title: 'Growth Marketing Lead', desc: 'Performance Ads, ROAS Analytics & User Acquisition' }
+            { hotkey: 'A', icon: 'Ã°Å¸â€™Â»', title: 'Lead Fullstack Developer', desc: 'React, Node.js, Go & Arsitektur Microservices' },
+            { hotkey: 'B', icon: 'Ã°Å¸â€˜Â©Ã¢â‚¬ÂÃ°Å¸â€™Â¼', title: 'HR Talent Acquisition Lead', desc: 'End-to-end Tech Recruitment, KPI & Employer Branding' },
+            { hotkey: 'C', icon: 'Ã°Å¸Å¡â‚¬', title: 'Growth Marketing Lead', desc: 'Performance Ads, ROAS Analytics & User Acquisition' }
           ],
           defaultIndex: 0
         },
         {
           id: 'recruit_start_date',
-          category: '04 • KESIAPAN BERGABUNG',
+          category: '04 Ã¢â‚¬Â¢ KESIAPAN BERGABUNG',
           title: 'Kapan tanggal mulai Anda tersedia?',
           subtitle: 'Tanggal awal kerja atau tanggal Anda siap bergabung dengan tim.',
           type: 'date',
@@ -98,7 +137,7 @@ const state = {
         },
         {
           id: 'recruit_cv',
-          category: '05 • DOKUMEN PENDUKUNG',
+          category: '05 Ã¢â‚¬Â¢ DOKUMEN PENDUKUNG',
           title: 'Unggah CV atau tempel link dokumen Anda:',
           subtitle: 'Pilih file dari perangkat atau berikan link Google Drive/portfolio.',
           type: 'file',
@@ -109,18 +148,18 @@ const state = {
 
     event: {
       companyName: 'Jakarta Sunset 10K Event 2026',
-      subText: 'Official Event Registration Portal • Terhubung ke Google Sheet Panitia',
-      logo: '🏃‍♂️',
+      subText: 'Official Event Registration Portal Ã¢â‚¬Â¢ Terhubung ke Google Sheet Panitia',
+      logo: 'Ã°Å¸ÂÆ’Ã¢â‚¬ÂÃ¢â„¢â€šÃ¯Â¸Â',
       categoryTag: 'EVENT REGISTRATION 2026',
       categoryLabel: 'Registrasi Event & Lomba',
       categoryDesc: 'Pendaftaran lari, seminar, komunitas, dan tiket digital.',
-      categoryIcon: '🏃',
+      categoryIcon: 'Ã°Å¸ÂÆ’',
       coverImg: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1200&q=80',
       slug: 'event-sunset-run-jakarta',
       questions: [
         {
           id: 'event_name',
-          category: '01 • DATA PESERTA',
+          category: '01 Ã¢â‚¬Â¢ DATA PESERTA',
           title: 'Siapa nama lengkap Anda untuk sertifikat?',
           subtitle: 'Nama ini akan dicetak resmi pada Nomor Dada (BIB) dan E-Finisher Medal.',
           type: 'text',
@@ -129,7 +168,7 @@ const state = {
         },
         {
           id: 'event_wa',
-          category: '02 • KONFIRMASI E-TIKET',
+          category: '02 Ã¢â‚¬Â¢ KONFIRMASI E-TIKET',
           title: 'Nomor WhatsApp untuk pengiriman tiket event:',
           subtitle: 'QR Code pengambilan Race Pack Finisher akan dikirimkan langsung ke nomor ini.',
           type: 'tel',
@@ -138,20 +177,20 @@ const state = {
         },
         {
           id: 'event_category',
-          category: '03 • KATEGORI TANTANGAN',
+          category: '03 Ã¢â‚¬Â¢ KATEGORI TANTANGAN',
           title: 'Pilih jarak tantangan event Anda:',
           subtitle: 'Semua peserta yang finish sebelum Cut-Off Time berhak atas Medali Resmi.',
           type: 'choice',
           options: [
-            { hotkey: 'A', icon: '👟', title: '5K Fun Run', desc: 'Rute santai & ramah pemula (COT: 60 Menit)' },
-            { hotkey: 'B', icon: '🏅', title: '10K Challenge Run', desc: 'Rute kompetitif resmi (COT: 120 Menit)' },
-            { hotkey: 'C', icon: '⚡', title: '21K Half Marathon', desc: 'Tantangan endurance peserta terlatih (COT: 3 Jam)' }
+            { hotkey: 'A', icon: 'Ã°Å¸â€˜Å¸', title: '5K Fun Run', desc: 'Rute santai & ramah pemula (COT: 60 Menit)' },
+            { hotkey: 'B', icon: 'Ã°Å¸Ââ€¦', title: '10K Challenge Run', desc: 'Rute kompetitif resmi (COT: 120 Menit)' },
+            { hotkey: 'C', icon: 'Ã¢Å¡Â¡', title: '21K Half Marathon', desc: 'Tantangan endurance peserta terlatih (COT: 3 Jam)' }
           ],
           defaultIndex: 1
         },
         {
           id: 'event_birth_date',
-          category: '04 • TANGGAL LAHIR',
+          category: '04 Ã¢â‚¬Â¢ TANGGAL LAHIR',
           title: 'Kapan tanggal lahir Anda?',
           subtitle: 'Dipakai untuk validasi kategori usia dan penerbitan sertifikat.',
           type: 'date',
@@ -159,8 +198,8 @@ const state = {
         },
         {
           id: 'event_experience',
-          category: '05 • PENGALAMAN LARI',
-          title: 'Seberapa sering Anda berlari? (1–5)',
+          category: '05 Ã¢â‚¬Â¢ PENGALAMAN LARI',
+          title: 'Seberapa sering Anda berlari? (1Ã¢â‚¬â€œ5)',
           subtitle: '1 = pemula, 5 = rutin berlari lebih dari 3 kali seminggu.',
           type: 'rating',
           defaultValue: 3
@@ -170,18 +209,18 @@ const state = {
 
     order: {
       companyName: 'Ruang Kreasi Pre-Order & Pesanan',
-      subText: 'Portal Pesanan & Pre-Order • Langsung Tercatat di Google Sheet',
-      logo: '📦',
+      subText: 'Portal Pesanan & Pre-Order Ã¢â‚¬Â¢ Langsung Tercatat di Google Sheet',
+      logo: 'Ã°Å¸â€œÂ¦',
       categoryTag: 'PRE-ORDER & ORDER',
       categoryLabel: 'Pesanan & Pre-Order (PO)',
       categoryDesc: 'Order produk, pre-order, booking, dan konfirmasi pembayaran.',
-      categoryIcon: '🛍️',
+      categoryIcon: 'Ã°Å¸â€ºÂÃ¯Â¸Â',
       coverImg: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80',
       slug: 'pesanan-pre-order',
       questions: [
         {
           id: 'order_name',
-          category: '01 • IDENTITAS PEMESAN',
+          category: '01 Ã¢â‚¬Â¢ IDENTITAS PEMESAN',
           title: 'Siapa nama pemesan atau bisnis Anda?',
           subtitle: 'Nama ini dipakai untuk identitas pesanan dan invoice.',
           type: 'text',
@@ -190,20 +229,20 @@ const state = {
         },
         {
           id: 'order_item',
-          category: '02 • JENIS PESANAN',
+          category: '02 Ã¢â‚¬Â¢ JENIS PESANAN',
           title: 'Pilih produk atau layanan yang ingin dipesan:',
           subtitle: 'Pilih satu pesanan utama yang paling sesuai dengan kebutuhan Anda.',
           type: 'choice',
           options: [
-            { hotkey: 'A', icon: '🎨', title: 'Desain Brand & Logo', desc: 'Identity kit, panduan brand, dan aset dasar' },
-            { hotkey: 'B', icon: '📦', title: 'Kemasan Produk', desc: 'Desain box, label, dan mockup siap cetak' },
-            { hotkey: 'C', icon: '📱', title: 'Konten Digital & Kampanye', desc: 'Feed Instagram, banner, dan materi iklan' }
+            { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'Desain Brand & Logo', desc: 'Identity kit, panduan brand, dan aset dasar' },
+            { hotkey: 'B', icon: 'Ã°Å¸â€œÂ¦', title: 'Kemasan Produk', desc: 'Desain box, label, dan mockup siap cetak' },
+            { hotkey: 'C', icon: 'Ã°Å¸â€œÂ±', title: 'Konten Digital & Kampanye', desc: 'Feed Instagram, banner, dan materi iklan' }
           ],
           defaultIndex: 0
         },
         {
           id: 'order_brief',
-          category: '03 • DETAIL PESANAN',
+          category: '03 Ã¢â‚¬Â¢ DETAIL PESANAN',
           title: 'Ceritakan detail pesanan Anda:',
           subtitle: 'Jelaskan jumlah, ukuran, preferensi, dan catatan khusus untuk penjual.',
           type: 'textarea',
@@ -212,7 +251,7 @@ const state = {
         },
         {
           id: 'order_deadline',
-          category: '04 • TARGET PENGIRIMAN',
+          category: '04 Ã¢â‚¬Â¢ TARGET PENGIRIMAN',
           title: 'Kapan tanggal target pengiriman pesanan?',
           subtitle: 'Kami akan menyesuaikan jadwal produksi berdasarkan tanggal ini.',
           type: 'date',
@@ -220,7 +259,7 @@ const state = {
         },
         {
           id: 'order_reference',
-          category: '05 • REFERENSI PESANAN',
+          category: '05 Ã¢â‚¬Â¢ REFERENSI PESANAN',
           title: 'Unggah referensi atau tempel link dokumen:',
           subtitle: 'Boleh file gambar/PDF atau link Drive/Figma yang sudah Anda siapkan.',
           type: 'file',
@@ -231,18 +270,18 @@ const state = {
 
     class: {
       companyName: 'Akademi Kreatif Nusantara',
-      subText: 'Pendaftaran Kelas & Pelatihan • Tersambung ke Google Sheet',
-      logo: '🎓',
+      subText: 'Pendaftaran Kelas & Pelatihan Ã¢â‚¬Â¢ Tersambung ke Google Sheet',
+      logo: 'Ã°Å¸Å½â€œ',
       categoryTag: 'CLASS REGISTRATION 2026',
       categoryLabel: 'Pendaftaran Kelas / Kursus',
       categoryDesc: 'Pendaftaran kelas, pelatihan, workshop, dan program belajar.',
-      categoryIcon: '📚',
+      categoryIcon: 'Ã°Å¸â€œÅ¡',
       coverImg: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
       slug: 'pendaftaran-kelas-2026',
       questions: [
         {
           id: 'class_name',
-          category: '01 • DATA PESERTA',
+          category: '01 Ã¢â‚¬Â¢ DATA PESERTA',
           title: 'Siapa nama lengkap calon peserta?',
           subtitle: 'Nama ini akan tercantum pada sertifikat dan daftar kelas.',
           type: 'text',
@@ -251,7 +290,7 @@ const state = {
         },
         {
           id: 'class_wa',
-          category: '02 • KONTAK PESERTA',
+          category: '02 Ã¢â‚¬Â¢ KONTAK PESERTA',
           title: 'Nomor WhatsApp untuk info jadwal kelas:',
           subtitle: 'Pengumuman kelas dan materi akan dikirimkan ke nomor ini.',
           type: 'tel',
@@ -260,20 +299,20 @@ const state = {
         },
         {
           id: 'class_program',
-          category: '03 • PROGRAM PILIHAN',
+          category: '03 Ã¢â‚¬Â¢ PROGRAM PILIHAN',
           title: 'Pilih program belajar yang ingin diikuti:',
           subtitle: 'Setiap program memiliki mentor, modul, dan studi kasus berbeda.',
           type: 'choice',
           options: [
-            { hotkey: 'A', icon: '🎨', title: 'UI/UX Design Fundamentals', desc: 'Riset, wireframe, prototype, dan desain visual' },
-            { hotkey: 'B', icon: '💻', title: 'Fullstack Development', desc: 'Frontend, backend, database, dan deployment' },
-            { hotkey: 'C', icon: '📈', title: 'Digital Marketing', desc: 'SEO, iklan berbayar, analytics, dan konten' }
+            { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'UI/UX Design Fundamentals', desc: 'Riset, wireframe, prototype, dan desain visual' },
+            { hotkey: 'B', icon: 'Ã°Å¸â€™Â»', title: 'Fullstack Development', desc: 'Frontend, backend, database, dan deployment' },
+            { hotkey: 'C', icon: 'Ã°Å¸â€œË†', title: 'Digital Marketing', desc: 'SEO, iklan berbayar, analytics, dan konten' }
           ],
           defaultIndex: 0
         },
         {
           id: 'class_start_date',
-          category: '04 • MULAI BELAJAR',
+          category: '04 Ã¢â‚¬Â¢ MULAI BELAJAR',
           title: 'Kapan Anda ingin mulai belajar?',
           subtitle: 'Kami akan menempatkan Anda pada angkatan terdekat.',
           type: 'date',
@@ -281,7 +320,7 @@ const state = {
         },
         {
           id: 'class_motivation',
-          category: '05 • MOTIVASI BELAJAR',
+          category: '05 Ã¢â‚¬Â¢ MOTIVASI BELAJAR',
           title: 'Ceritakan singkat target belajar Anda:',
           subtitle: 'Ceritakan yang ingin Anda capai setelah mengikuti program ini.',
           type: 'textarea',
@@ -293,18 +332,18 @@ const state = {
 
     survey: {
       companyName: 'Tim Riset & Pengalaman Pelanggan',
-      subText: 'Survei Singkat & Masukan Pelanggan • Data masuk Google Sheet',
-      logo: '📊',
+      subText: 'Survei Singkat & Masukan Pelanggan Ã¢â‚¬Â¢ Data masuk Google Sheet',
+      logo: 'Ã°Å¸â€œÅ ',
       categoryTag: 'CUSTOMER INSIGHT SURVEY',
       categoryLabel: 'Survei & Masukan Pelanggan',
       categoryDesc: 'Feedback, ulasan, survei singkat, dan pengukuran kepuasan.',
-      categoryIcon: '💬',
+      categoryIcon: 'Ã°Å¸â€™Â¬',
       coverImg: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80',
       slug: 'survei-masukan-pelanggan',
       questions: [
         {
           id: 'survey_name',
-          category: '01 • IDENTITAS RESPONDEN',
+          category: '01 Ã¢â‚¬Â¢ IDENTITAS RESPONDEN',
           title: 'Nama responden (boleh anonim):',
           subtitle: 'Isi dengan nama panggilan atau biarkan kosong jika ingin anonim.',
           type: 'text',
@@ -313,29 +352,29 @@ const state = {
         },
         {
           id: 'survey_channel',
-          category: '02 • SUMBER INFORMASI',
+          category: '02 Ã¢â‚¬Â¢ SUMBER INFORMASI',
           title: 'Dari mana Anda pertama kali mengenal kami?',
           subtitle: 'Pilih satu sumber yang paling mengingat Anda.',
           type: 'choice',
           options: [
-            { hotkey: 'A', icon: '📱', title: 'Media Sosial', desc: 'Instagram, TikTok, atau platform serupa' },
-            { hotkey: 'B', icon: '🤝', title: 'Rekomendasi Teman', desc: 'Cerita dari teman, keluarga, atau rekan kerja' },
-            { hotkey: 'C', icon: '📧', title: 'Iklan / Email', desc: 'Iklan digital, newsletter, atau promosi email' },
-            { hotkey: 'D', icon: '✨', title: 'Lainnya', desc: 'Sumber lain yang tidak tercantum di sini' }
+            { hotkey: 'A', icon: 'Ã°Å¸â€œÂ±', title: 'Media Sosial', desc: 'Instagram, TikTok, atau platform serupa' },
+            { hotkey: 'B', icon: 'Ã°Å¸Â¤Â', title: 'Rekomendasi Teman', desc: 'Cerita dari teman, keluarga, atau rekan kerja' },
+            { hotkey: 'C', icon: 'Ã°Å¸â€œÂ§', title: 'Iklan / Email', desc: 'Iklan digital, newsletter, atau promosi email' },
+            { hotkey: 'D', icon: 'Ã¢Å“Â¨', title: 'Lainnya', desc: 'Sumber lain yang tidak tercantum di sini' }
           ],
           defaultIndex: 0
         },
         {
           id: 'survey_rating',
-          category: '03 • PENILAIAN',
-          title: 'Seberapa puas Anda dengan layanan kami? (1–5)',
+          category: '03 Ã¢â‚¬Â¢ PENILAIAN',
+          title: 'Seberapa puas Anda dengan layanan kami? (1Ã¢â‚¬â€œ5)',
           subtitle: '1 = kurang memuaskan, 5 = sangat memuaskan.',
           type: 'rating',
           defaultValue: 4
         },
         {
           id: 'survey_visit_date',
-          category: '04 • TANGGAL KUNJUNGAN',
+          category: '04 Ã¢â‚¬Â¢ TANGGAL KUNJUNGAN',
           title: 'Kapan terakhir kali Anda menggunakan layanan kami?',
           subtitle: 'Membantu kami mengaitkan masukan dengan periode tertentu.',
           type: 'date',
@@ -343,7 +382,7 @@ const state = {
         },
         {
           id: 'survey_comment',
-          category: '05 • MASUKAN TERBUKA',
+          category: '05 Ã¢â‚¬Â¢ MASUKAN TERBUKA',
           title: 'Apa yang bisa kami perbaiki?',
           subtitle: 'Ceritakan pengalaman Anda dengan bahasa sendiri.',
           type: 'textarea',
@@ -355,18 +394,18 @@ const state = {
 
     brief: {
       companyName: 'Studio Brief & Jasa Kreatif',
-      subText: 'Portal Brief Proyek & Permintaan Jasa • Tersambung ke Google Sheet',
-      logo: '✍️',
+      subText: 'Portal Brief Proyek & Permintaan Jasa Ã¢â‚¬Â¢ Tersambung ke Google Sheet',
+      logo: 'Ã¢Å“ÂÃ¯Â¸Â',
       categoryTag: 'CLIENT BRIEF PORTAL',
       categoryLabel: 'Client Brief & Permintaan Jasa',
       categoryDesc: 'Brief proyek, permintaan layanan jasa, dan target pesanan klien.',
-      categoryIcon: '🧾',
+      categoryIcon: 'Ã°Å¸Â§Â¾',
       coverImg: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
       slug: 'client-brief-jasa',
       questions: [
         {
           id: 'brief_name',
-          category: '01 • KONTAK KLIEN',
+          category: '01 Ã¢â‚¬Â¢ KONTAK KLIEN',
           title: 'Siapa nama Anda?',
           subtitle: 'Nama ini dipakai untuk komunikasi tindak lanjut proyek.',
           type: 'text',
@@ -375,7 +414,7 @@ const state = {
         },
         {
           id: 'brief_company',
-          category: '02 • NAMA BISNIS',
+          category: '02 Ã¢â‚¬Â¢ NAMA BISNIS',
           title: 'Apa nama bisnis atau brand Anda?',
           subtitle: 'Isi dengan nama brand, usaha, atau organisasi Anda.',
           type: 'text',
@@ -384,20 +423,20 @@ const state = {
         },
         {
           id: 'brief_service',
-          category: '03 • JENIS LAYANAN',
+          category: '03 Ã¢â‚¬Â¢ JENIS LAYANAN',
           title: 'Pilih layanan jasa yang dibutuhkan:',
           subtitle: 'Pilih satu layanan utama sebagai fokus pengerjaan.',
           type: 'choice',
           options: [
-            { hotkey: 'A', icon: '🎨', title: 'Brand & Logo', desc: 'Identitas visual, panduan brand, dan aset dasar' },
-            { hotkey: 'B', icon: '🌐', title: 'Website & Landing Page', desc: 'Desain dan pengembangan web responsif' },
-            { hotkey: 'C', icon: '📣', title: 'Konten & Kampanye', desc: 'Materi promosi, feed, dan iklan digital' }
+            { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'Brand & Logo', desc: 'Identitas visual, panduan brand, dan aset dasar' },
+            { hotkey: 'B', icon: 'Ã°Å¸Å’Â', title: 'Website & Landing Page', desc: 'Desain dan pengembangan web responsif' },
+            { hotkey: 'C', icon: 'Ã°Å¸â€œÂ£', title: 'Konten & Kampanye', desc: 'Materi promosi, feed, dan iklan digital' }
           ],
           defaultIndex: 0
         },
         {
           id: 'brief_deadline',
-          category: '04 • TARGET SELESAI',
+          category: '04 Ã¢â‚¬Â¢ TARGET SELESAI',
           title: 'Kapan target pengiriman proyek?',
           subtitle: 'Kami akan menyesuaikan estimasi dan jadwal produksi.',
           type: 'date',
@@ -405,7 +444,7 @@ const state = {
         },
         {
           id: 'brief_description',
-          category: '05 • DETAIL BRIEF',
+          category: '05 Ã¢â‚¬Â¢ DETAIL BRIEF',
           title: 'Ceritakan kebutuhan proyek Anda:',
           subtitle: 'Jelaskan tujuan, audiens, gaya, dan hal yang harus dihindari.',
           type: 'textarea',
@@ -414,7 +453,7 @@ const state = {
         },
         {
           id: 'brief_attachment',
-          category: '06 • LAMPIRAN BRIEF',
+          category: '06 Ã¢â‚¬Â¢ LAMPIRAN BRIEF',
           title: 'Unggah lampiran atau tempel link referensi:',
           subtitle: 'Boleh file PDF/gambar atau link Drive/Figma berisi referensi.',
           type: 'file',
@@ -425,18 +464,18 @@ const state = {
 
     custom: {
       companyName: 'Form Pilihan Sendiri',
-      subText: 'Buat judul, tujuan, dan detail form Anda sendiri • Data langsung ke Google Sheet',
+      subText: 'Buat judul, tujuan, dan detail form Anda sendiri Ã¢â‚¬Â¢ Data langsung ke Google Sheet',
       logo: 'iF',
       categoryTag: 'CUSTOM FORM BUILDER',
       categoryLabel: 'Pilihan Sendiri',
       categoryDesc: 'Tentukan judul, tujuan, dan pertanyaan kustom Anda sendiri.',
-      categoryIcon: '✦',
+      categoryIcon: 'Ã¢Å“Â¦',
       coverImg: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1200&q=80',
       slug: 'pilihan-sendiri',
       questions: [
         {
           id: 'custom_title',
-          category: '01 • JUDUL FORM',
+          category: '01 Ã¢â‚¬Â¢ JUDUL FORM',
           title: 'Apa judul form kustom Anda?',
           subtitle: 'Judul ini akan tampil sebagai identitas utama form Anda.',
           type: 'text',
@@ -445,7 +484,7 @@ const state = {
         },
         {
           id: 'custom_purpose',
-          category: '02 • TUJUAN FORM',
+          category: '02 Ã¢â‚¬Â¢ TUJUAN FORM',
           title: 'Apa tujuan utama form ini?',
           subtitle: 'Jelaskan singkat mengapa form ini dibuat dan siapa yang mengisi.',
           type: 'textarea',
@@ -454,7 +493,7 @@ const state = {
         },
         {
           id: 'custom_contact',
-          category: '03 • KONTAK KOORDINATOR',
+          category: '03 Ã¢â‚¬Â¢ KONTAK KOORDINATOR',
           title: 'Nomor kontak yang bisa dihubungi:',
           subtitle: 'Digunakan hanya sebagai informasi pendukung di ringkasan data.',
           type: 'tel',
@@ -463,7 +502,7 @@ const state = {
         },
         {
           id: 'custom_needed_date',
-          category: '04 • WAKTU PENGGUNAAN',
+          category: '04 Ã¢â‚¬Â¢ WAKTU PENGGUNAAN',
           title: 'Kapan form ini dibutuhkan?',
           subtitle: 'Tentukan tanggal mulai atau tenggat penggunaan form.',
           type: 'date',
@@ -471,7 +510,7 @@ const state = {
         },
         {
           id: 'custom_details',
-          category: '05 • DETAIL TAMBAHAN',
+          category: '05 Ã¢â‚¬Â¢ DETAIL TAMBAHAN',
           title: 'Tambahkan detail penting lainnya:',
           subtitle: 'Isi instruksi khusus, kriteria, atau catatan untuk responden.',
           type: 'textarea',
@@ -541,26 +580,26 @@ const CUSTOM_PRICING = {
 const HR_BASE_COPY = {
   id: { industry: 'Teknologi & Digital', description: 'Perusahaan digital yang membangun produk kerja modern untuk tim Indonesia.', website: 'https://iziform.app', roleSummary: 'Memimpin inisiatif utama dan mengirimkan dampak yang terukur bagi tim.', responsibilities: 'Merancang solusi, berkolaborasi lintas fungsi, dan menjaga kualitas hasil akhir.', jobType: 'Full-time', mustHave: 'Pengalaman relevan, tools wajib sesuai posisi, dan domisili sesuai ketentuan.', qualification: 'Latar belakang profesional dengan portofolio atau pengalaman yang relevan.', certification: 'Sertifikasi relevan menjadi nilai tambah.', plusPoints: 'Pengalaman tim, komunikasi kuat, dan kemampuan belajar cepat.', benefit: 'BPJS Kesehatan & Ketenagakerjaan, fleksibel hybrid, tunjangan belajar Rp2 juta/tahun, dan cuti wellbeing.', customFields: [], cvRequired: true, coverLetterEnabled: false, coverLetterRequired: false, matchThreshold: 'medium' },
   en: { industry: 'Technology & Digital', description: 'A digital company building modern work products for Indonesian teams.', website: 'https://iziform.app', roleSummary: 'Lead key initiatives and deliver measurable impact for the team.', responsibilities: 'Design solutions, collaborate cross-functionally, and protect final quality.', jobType: 'Full-time', mustHave: 'Relevant experience, required tools, and location that matches the rule.', qualification: 'Professional background with a relevant portfolio or track record.', certification: 'Relevant certification is an advantage.', plusPoints: 'Team experience, strong communication, and fast learning.', benefit: 'Health and employment insurance, flexible hybrid work, IDR 2M yearly learning budget, and wellbeing leave.', customFields: [], cvRequired: true, coverLetterEnabled: false, coverLetterRequired: false, matchThreshold: 'medium' },
-  zh: { industry: '科技与数字化', description: '一家为印尼团队打造现代工作产品的数字公司。', website: 'https://iziform.app', roleSummary: '主导关键项目，为团队带来可衡量的成果。', responsibilities: '设计解决方案、跨职能协作并把控最终质量。', jobType: 'Full-time', mustHave: '具备相关经验、指定工具，并符合所在地要求。', qualification: '具备相关专业背景及作品集或项目经历。', certification: '相关证书者优先。', plusPoints: '团队经验、沟通能力强、学习速度快。', benefit: '社保与公积金、灵活混合办公、每年 200 万印尼盾学习津贴及健康休假。', customFields: [], cvRequired: true, coverLetterEnabled: false, coverLetterRequired: false, matchThreshold: 'medium' }
+  zh: { industry: 'Ã§Â§â€˜Ã¦Å â‚¬Ã¤Â¸Å½Ã¦â€¢Â°Ã¥Â­â€”Ã¥Å’â€“', description: 'Ã¤Â¸â‚¬Ã¥Â®Â¶Ã¤Â¸ÂºÃ¥ÂÂ°Ã¥Â°Â¼Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¦â€°â€œÃ©â‚¬Â Ã§Å½Â°Ã¤Â»Â£Ã¥Â·Â¥Ã¤Â½Å“Ã¤ÂºÂ§Ã¥â€œÂÃ§Å¡â€žÃ¦â€¢Â°Ã¥Â­â€”Ã¥â€¦Â¬Ã¥ÂÂ¸Ã£â‚¬â€š', website: 'https://iziform.app', roleSummary: 'Ã¤Â¸Â»Ã¥Â¯Â¼Ã¥â€¦Â³Ã©â€Â®Ã©Â¡Â¹Ã§â€ºÂ®Ã¯Â¼Å’Ã¤Â¸ÂºÃ¥â€ºÂ¢Ã©ËœÅ¸Ã¥Â¸Â¦Ã¦ÂÂ¥Ã¥ÂÂ¯Ã¨Â¡Â¡Ã©â€¡ÂÃ§Å¡â€žÃ¦Ë†ÂÃ¦Å¾Å“Ã£â‚¬â€š', responsibilities: 'Ã¨Â®Â¾Ã¨Â®Â¡Ã¨Â§Â£Ã¥â€ Â³Ã¦â€“Â¹Ã¦Â¡Ë†Ã£â‚¬ÂÃ¨Â·Â¨Ã¨ÂÅ’Ã¨Æ’Â½Ã¥ÂÂÃ¤Â½Å“Ã¥Â¹Â¶Ã¦Å Å Ã¦Å½Â§Ã¦Å“â‚¬Ã§Â»Ë†Ã¨Â´Â¨Ã©â€¡ÂÃ£â‚¬â€š', jobType: 'Full-time', mustHave: 'Ã¥â€¦Â·Ã¥Â¤â€¡Ã§â€ºÂ¸Ã¥â€¦Â³Ã§Â»ÂÃ©ÂªÅ’Ã£â‚¬ÂÃ¦Å’â€¡Ã¥Â®Å¡Ã¥Â·Â¥Ã¥â€¦Â·Ã¯Â¼Å’Ã¥Â¹Â¶Ã§Â¬Â¦Ã¥ÂË†Ã¦â€°â‚¬Ã¥Å“Â¨Ã¥Å“Â°Ã¨Â¦ÂÃ¦Â±â€šÃ£â‚¬â€š', qualification: 'Ã¥â€¦Â·Ã¥Â¤â€¡Ã§â€ºÂ¸Ã¥â€¦Â³Ã¤Â¸â€œÃ¤Â¸Å¡Ã¨Æ’Å’Ã¦â„¢Â¯Ã¥ÂÅ Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ Ã¦Ë†â€“Ã©Â¡Â¹Ã§â€ºÂ®Ã§Â»ÂÃ¥Å½â€ Ã£â‚¬â€š', certification: 'Ã§â€ºÂ¸Ã¥â€¦Â³Ã¨Â¯ÂÃ¤Â¹Â¦Ã¨â‚¬â€¦Ã¤Â¼ËœÃ¥â€¦Ë†Ã£â‚¬â€š', plusPoints: 'Ã¥â€ºÂ¢Ã©ËœÅ¸Ã§Â»ÂÃ©ÂªÅ’Ã£â‚¬ÂÃ¦Â²Å¸Ã©â‚¬Å¡Ã¨Æ’Â½Ã¥Å â€ºÃ¥Â¼ÂºÃ£â‚¬ÂÃ¥Â­Â¦Ã¤Â¹Â Ã©â‚¬Å¸Ã¥ÂºÂ¦Ã¥Â¿Â«Ã£â‚¬â€š', benefit: 'Ã§Â¤Â¾Ã¤Â¿ÂÃ¤Â¸Å½Ã¥â€¦Â¬Ã§Â§Â¯Ã©â€¡â€˜Ã£â‚¬ÂÃ§ÂÂµÃ¦Â´Â»Ã¦Â·Â·Ã¥ÂË†Ã¥Å Å¾Ã¥â€¦Â¬Ã£â‚¬ÂÃ¦Â¯ÂÃ¥Â¹Â´ 200 Ã¤Â¸â€¡Ã¥ÂÂ°Ã¥Â°Â¼Ã§â€ºÂ¾Ã¥Â­Â¦Ã¤Â¹Â Ã¦Â´Â¥Ã¨Â´Â´Ã¥ÂÅ Ã¥ÂÂ¥Ã¥ÂºÂ·Ã¤Â¼â€˜Ã¥Ââ€¡Ã£â‚¬â€š', customFields: [], cvRequired: true, coverLetterEnabled: false, coverLetterRequired: false, matchThreshold: 'medium' }
 };
 
 const HR_COMPANY_PRESETS = {
   nusantara: {
     name: 'PT Digital Nusantara Indonesia',
-    industry: { id: 'Teknologi & Digital', en: 'Technology & Digital', zh: '科技与数字化' },
-    description: { id: 'Perusahaan digital yang membangun produk kerja modern untuk tim Indonesia.', en: 'A digital company building modern work products for Indonesian teams.', zh: '一家为印尼团队打造现代工作产品的数字公司。' },
+    industry: { id: 'Teknologi & Digital', en: 'Technology & Digital', zh: 'Ã§Â§â€˜Ã¦Å â‚¬Ã¤Â¸Å½Ã¦â€¢Â°Ã¥Â­â€”Ã¥Å’â€“' },
+    description: { id: 'Perusahaan digital yang membangun produk kerja modern untuk tim Indonesia.', en: 'A digital company building modern work products for Indonesian teams.', zh: 'Ã¤Â¸â‚¬Ã¥Â®Â¶Ã¤Â¸ÂºÃ¥ÂÂ°Ã¥Â°Â¼Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¦â€°â€œÃ©â‚¬Â Ã§Å½Â°Ã¤Â»Â£Ã¥Â·Â¥Ã¤Â½Å“Ã¤ÂºÂ§Ã¥â€œÂÃ§Å¡â€žÃ¦â€¢Â°Ã¥Â­â€”Ã¥â€¦Â¬Ã¥ÂÂ¸Ã£â‚¬â€š' },
     website: 'https://iziform.app'
   },
   aurora: {
     name: 'Aurora Retail Group',
-    industry: { id: 'Retail & E-Commerce', en: 'Retail & E-Commerce', zh: '零售与电子商务' },
-    description: { id: 'Grup retail omnichannel yang menghubungkan pengalaman digital dan toko fisik.', en: 'An omnichannel retail group connecting digital and physical store experiences.', zh: '连接数字与线下门店体验的全渠道零售集团。' },
+    industry: { id: 'Retail & E-Commerce', en: 'Retail & E-Commerce', zh: 'Ã©â€ºÂ¶Ã¥â€Â®Ã¤Â¸Å½Ã§â€ÂµÃ¥Â­ÂÃ¥â€¢â€ Ã¥Å Â¡' },
+    description: { id: 'Grup retail omnichannel yang menghubungkan pengalaman digital dan toko fisik.', en: 'An omnichannel retail group connecting digital and physical store experiences.', zh: 'Ã¨Â¿Å¾Ã¦Å½Â¥Ã¦â€¢Â°Ã¥Â­â€”Ã¤Â¸Å½Ã§ÂºÂ¿Ã¤Â¸â€¹Ã©â€”Â¨Ã¥Âºâ€”Ã¤Â½â€œÃ©ÂªÅ’Ã§Å¡â€žÃ¥â€¦Â¨Ã¦Â¸Â Ã©Ââ€œÃ©â€ºÂ¶Ã¥â€Â®Ã©â€ºâ€ Ã¥â€ºÂ¢Ã£â‚¬â€š' },
     website: 'https://aurora.example.com'
   },
   monarch: {
     name: 'Monarch Education',
-    industry: { id: 'Pendidikan & Pelatihan', en: 'Education & Training', zh: '教育与培训' },
-    description: { id: 'Lembaga pendidikan modern yang mengembangkan talenta siap kerja.', en: 'A modern education institution developing job-ready talent.', zh: '培养职场-ready 人才的现代教育品牌。' },
+    industry: { id: 'Pendidikan & Pelatihan', en: 'Education & Training', zh: 'Ã¦â€¢â„¢Ã¨â€šÂ²Ã¤Â¸Å½Ã¥Å¸Â¹Ã¨Â®Â­' },
+    description: { id: 'Lembaga pendidikan modern yang mengembangkan talenta siap kerja.', en: 'A modern education institution developing job-ready talent.', zh: 'Ã¥Å¸Â¹Ã¥â€¦Â»Ã¨ÂÅ’Ã¥Å“Âº-ready Ã¤ÂºÂºÃ¦â€°ÂÃ§Å¡â€žÃ§Å½Â°Ã¤Â»Â£Ã¦â€¢â„¢Ã¨â€šÂ²Ã¥â€œÂÃ§â€°Å’Ã£â‚¬â€š' },
     website: 'https://monarch.example.com'
   }
 };
@@ -590,24 +629,24 @@ const HR_FONT_PAIR_KEYS = ['editorial', 'studio', 'executive', 'heritage'];
 
 const HR_TEMPLATES = {
   tech: {
-    id: { position: 'Lead Fullstack Developer', location: 'Jakarta / Hybrid', minYears: '5', skills: 'React, Node.js, Go, Microservices', education: 'S1 Informatika / Bootcamp + Portofolio GitHub', salary: 'Rp25–35 juta', noticePeriod: '30 hari', screening: 'Ceritakan pengalaman Anda membangun sistem produksi dan peran Anda di dalam tim.' },
-    en: { position: 'Lead Fullstack Developer', location: 'Jakarta / Hybrid', minYears: '5', skills: 'React, Node.js, Go, Microservices', education: 'Bachelor in Informatics / Bootcamp + GitHub portfolio', salary: 'IDR 25–35 million', noticePeriod: '30 days', screening: 'Describe a production system you built and your role in the team.' },
-    zh: { position: '全栈开发负责人', location: '雅加达 / 混合办公', minYears: '5', skills: 'React、Node.js、Go、微服务', education: '计算机本科 / 训练营 + GitHub 作品集', salary: '2500万–3500万印尼盾', noticePeriod: '30 天', screening: '请说明您参与构建的生产系统以及您在团队中的角色。' }
+    id: { position: 'Lead Fullstack Developer', location: 'Jakarta / Hybrid', minYears: '5', skills: 'React, Node.js, Go, Microservices', education: 'S1 Informatika / Bootcamp + Portofolio GitHub', salary: 'Rp25Ã¢â‚¬â€œ35 juta', noticePeriod: '30 hari', screening: 'Ceritakan pengalaman Anda membangun sistem produksi dan peran Anda di dalam tim.' },
+    en: { position: 'Lead Fullstack Developer', location: 'Jakarta / Hybrid', minYears: '5', skills: 'React, Node.js, Go, Microservices', education: 'Bachelor in Informatics / Bootcamp + GitHub portfolio', salary: 'IDR 25Ã¢â‚¬â€œ35 million', noticePeriod: '30 days', screening: 'Describe a production system you built and your role in the team.' },
+    zh: { position: 'Ã¥â€¦Â¨Ã¦Â Ë†Ã¥Â¼â‚¬Ã¥Ââ€˜Ã¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº', location: 'Ã©â€ºâ€¦Ã¥Å Â Ã¨Â¾Â¾ / Ã¦Â·Â·Ã¥ÂË†Ã¥Å Å¾Ã¥â€¦Â¬', minYears: '5', skills: 'ReactÃ£â‚¬ÂNode.jsÃ£â‚¬ÂGoÃ£â‚¬ÂÃ¥Â¾Â®Ã¦Å“ÂÃ¥Å Â¡', education: 'Ã¨Â®Â¡Ã§Â®â€”Ã¦Å“ÂºÃ¦Å“Â¬Ã§Â§â€˜ / Ã¨Â®Â­Ã§Â»Æ’Ã¨ÂÂ¥ + GitHub Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ ', salary: '2500Ã¤Â¸â€¡Ã¢â‚¬â€œ3500Ã¤Â¸â€¡Ã¥ÂÂ°Ã¥Â°Â¼Ã§â€ºÂ¾', noticePeriod: '30 Ã¥Â¤Â©', screening: 'Ã¨Â¯Â·Ã¨Â¯Â´Ã¦ËœÅ½Ã¦â€šÂ¨Ã¥Ââ€šÃ¤Â¸Å½Ã¦Å¾â€žÃ¥Â»ÂºÃ§Å¡â€žÃ§â€Å¸Ã¤ÂºÂ§Ã§Â³Â»Ã§Â»Å¸Ã¤Â»Â¥Ã¥ÂÅ Ã¦â€šÂ¨Ã¥Å“Â¨Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¤Â¸Â­Ã§Å¡â€žÃ¨Â§â€™Ã¨â€°Â²Ã£â‚¬â€š' }
   },
   people: {
-    id: { position: 'HR Talent Acquisition Lead', location: 'Jakarta / On-site', minYears: '4', skills: 'Sourcing, Interviewing, Employer Branding, HRIS', education: 'S1 Psikologi / Manajemen SDM + Sertifikasi HR', salary: 'Rp18–26 juta', noticePeriod: '30 hari', screening: 'Jelaskan strategi sourcing dan ukuran keberhasilan hiring yang pernah Anda jalankan.' },
-    en: { position: 'HR Talent Acquisition Lead', location: 'Jakarta / On-site', minYears: '4', skills: 'Sourcing, Interviewing, Employer Branding, HRIS', education: 'Bachelor in Psychology / HR Management + HR certification', salary: 'IDR 18–26 million', noticePeriod: '30 days', screening: 'Explain your sourcing strategy and the hiring success metrics you owned.' },
-    zh: { position: '人才招聘负责人', location: '雅加达 / 现场办公', minYears: '4', skills: '人才搜寻、面试、雇主品牌、HRIS', education: '心理学或人力资源管理本科 + HR 认证', salary: '1800万–2600万印尼盾', noticePeriod: '30 天', screening: '请说明您使用过的招聘策略以及您负责的招聘成功指标。' }
+    id: { position: 'HR Talent Acquisition Lead', location: 'Jakarta / On-site', minYears: '4', skills: 'Sourcing, Interviewing, Employer Branding, HRIS', education: 'S1 Psikologi / Manajemen SDM + Sertifikasi HR', salary: 'Rp18Ã¢â‚¬â€œ26 juta', noticePeriod: '30 hari', screening: 'Jelaskan strategi sourcing dan ukuran keberhasilan hiring yang pernah Anda jalankan.' },
+    en: { position: 'HR Talent Acquisition Lead', location: 'Jakarta / On-site', minYears: '4', skills: 'Sourcing, Interviewing, Employer Branding, HRIS', education: 'Bachelor in Psychology / HR Management + HR certification', salary: 'IDR 18Ã¢â‚¬â€œ26 million', noticePeriod: '30 days', screening: 'Explain your sourcing strategy and the hiring success metrics you owned.' },
+    zh: { position: 'Ã¤ÂºÂºÃ¦â€°ÂÃ¦â€¹â€ºÃ¨ÂËœÃ¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº', location: 'Ã©â€ºâ€¦Ã¥Å Â Ã¨Â¾Â¾ / Ã§Å½Â°Ã¥Å“ÂºÃ¥Å Å¾Ã¥â€¦Â¬', minYears: '4', skills: 'Ã¤ÂºÂºÃ¦â€°ÂÃ¦ÂÅ“Ã¥Â¯Â»Ã£â‚¬ÂÃ©ÂÂ¢Ã¨Â¯â€¢Ã£â‚¬ÂÃ©â€ºâ€¡Ã¤Â¸Â»Ã¥â€œÂÃ§â€°Å’Ã£â‚¬ÂHRIS', education: 'Ã¥Â¿Æ’Ã§Ââ€ Ã¥Â­Â¦Ã¦Ë†â€“Ã¤ÂºÂºÃ¥Å â€ºÃ¨Âµâ€žÃ¦ÂºÂÃ§Â®Â¡Ã§Ââ€ Ã¦Å“Â¬Ã§Â§â€˜ + HR Ã¨Â®Â¤Ã¨Â¯Â', salary: '1800Ã¤Â¸â€¡Ã¢â‚¬â€œ2600Ã¤Â¸â€¡Ã¥ÂÂ°Ã¥Â°Â¼Ã§â€ºÂ¾', noticePeriod: '30 Ã¥Â¤Â©', screening: 'Ã¨Â¯Â·Ã¨Â¯Â´Ã¦ËœÅ½Ã¦â€šÂ¨Ã¤Â½Â¿Ã§â€Â¨Ã¨Â¿â€¡Ã§Å¡â€žÃ¦â€¹â€ºÃ¨ÂËœÃ§Â­â€“Ã§â€¢Â¥Ã¤Â»Â¥Ã¥ÂÅ Ã¦â€šÂ¨Ã¨Â´Å¸Ã¨Â´Â£Ã§Å¡â€žÃ¦â€¹â€ºÃ¨ÂËœÃ¦Ë†ÂÃ¥Å Å¸Ã¦Å’â€¡Ã¦Â â€¡Ã£â‚¬â€š' }
   },
   growth: {
-    id: { position: 'Growth Marketing Lead', location: 'Remote / Indonesia', minYears: '3', skills: 'Meta Ads, Google Ads, Analytics, Experimentation', education: 'S1 Marketing / Bisnis + Portofolio Campaign', salary: 'Rp20–30 juta', noticePeriod: '45 hari', screening: 'Ceritakan eksperimen growth yang paling berdampak dan bagaimana Anda mengukurnya.' },
-    en: { position: 'Growth Marketing Lead', location: 'Remote / Indonesia', minYears: '3', skills: 'Meta Ads, Google Ads, Analytics, Experimentation', education: 'Bachelor in Marketing / Business + campaign portfolio', salary: 'IDR 20–30 million', noticePeriod: '45 days', screening: 'Share your most impactful growth experiment and how you measured it.' },
-    zh: { position: '增长营销负责人', location: '远程 / 印尼', minYears: '3', skills: 'Meta 广告、Google 广告、数据分析、实验', education: '市场营销或商科本科 +  campaign 作品集', salary: '2000万–3000万印尼盾', noticePeriod: '45 天', screening: '请分享影响最大的增长实验以及您的衡量方式。' }
+    id: { position: 'Growth Marketing Lead', location: 'Remote / Indonesia', minYears: '3', skills: 'Meta Ads, Google Ads, Analytics, Experimentation', education: 'S1 Marketing / Bisnis + Portofolio Campaign', salary: 'Rp20Ã¢â‚¬â€œ30 juta', noticePeriod: '45 hari', screening: 'Ceritakan eksperimen growth yang paling berdampak dan bagaimana Anda mengukurnya.' },
+    en: { position: 'Growth Marketing Lead', location: 'Remote / Indonesia', minYears: '3', skills: 'Meta Ads, Google Ads, Analytics, Experimentation', education: 'Bachelor in Marketing / Business + campaign portfolio', salary: 'IDR 20Ã¢â‚¬â€œ30 million', noticePeriod: '45 days', screening: 'Share your most impactful growth experiment and how you measured it.' },
+    zh: { position: 'Ã¥Â¢Å¾Ã©â€¢Â¿Ã¨ÂÂ¥Ã©â€â‚¬Ã¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº', location: 'Ã¨Â¿Å“Ã§Â¨â€¹ / Ã¥ÂÂ°Ã¥Â°Â¼', minYears: '3', skills: 'Meta Ã¥Â¹Â¿Ã¥â€˜Å Ã£â‚¬ÂGoogle Ã¥Â¹Â¿Ã¥â€˜Å Ã£â‚¬ÂÃ¦â€¢Â°Ã¦ÂÂ®Ã¥Ë†â€ Ã¦Å¾ÂÃ£â‚¬ÂÃ¥Â®Å¾Ã©ÂªÅ’', education: 'Ã¥Â¸â€šÃ¥Å“ÂºÃ¨ÂÂ¥Ã©â€â‚¬Ã¦Ë†â€“Ã¥â€¢â€ Ã§Â§â€˜Ã¦Å“Â¬Ã§Â§â€˜ +  campaign Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ ', salary: '2000Ã¤Â¸â€¡Ã¢â‚¬â€œ3000Ã¤Â¸â€¡Ã¥ÂÂ°Ã¥Â°Â¼Ã§â€ºÂ¾', noticePeriod: '45 Ã¥Â¤Â©', screening: 'Ã¨Â¯Â·Ã¥Ë†â€ Ã¤ÂºÂ«Ã¥Â½Â±Ã¥â€œÂÃ¦Å“â‚¬Ã¥Â¤Â§Ã§Å¡â€žÃ¥Â¢Å¾Ã©â€¢Â¿Ã¥Â®Å¾Ã©ÂªÅ’Ã¤Â»Â¥Ã¥ÂÅ Ã¦â€šÂ¨Ã§Å¡â€žÃ¨Â¡Â¡Ã©â€¡ÂÃ¦â€“Â¹Ã¥Â¼ÂÃ£â‚¬â€š' }
   },
   custom: {
     id: { position: 'Posisi Custom HR', location: 'Sesuai kebutuhan HR', minYears: '1', skills: 'Diisi HR', education: 'Diisi HR', salary: 'Diisi HR', noticePeriod: 'Diisi HR', screening: 'Tambahkan pertanyaan penyaring utama Anda.' },
     en: { position: 'Custom HR Position', location: 'Set by HR', minYears: '1', skills: 'Set by HR', education: 'Set by HR', salary: 'Set by HR', noticePeriod: 'Set by HR', screening: 'Add your main screening question.' },
-    zh: { position: '自定义 HR 职位', location: '由 HR 设置', minYears: '1', skills: '由 HR 设置', education: '由 HR 设置', salary: '由 HR 设置', noticePeriod: '由 HR 设置', screening: '请添加您的主要筛选问题。' }
+    zh: { position: 'Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€° HR Ã¨ÂÅ’Ã¤Â½Â', location: 'Ã§â€Â± HR Ã¨Â®Â¾Ã§Â½Â®', minYears: '1', skills: 'Ã§â€Â± HR Ã¨Â®Â¾Ã§Â½Â®', education: 'Ã§â€Â± HR Ã¨Â®Â¾Ã§Â½Â®', salary: 'Ã§â€Â± HR Ã¨Â®Â¾Ã§Â½Â®', noticePeriod: 'Ã§â€Â± HR Ã¨Â®Â¾Ã§Â½Â®', screening: 'Ã¨Â¯Â·Ã¦Â·Â»Ã¥Å Â Ã¦â€šÂ¨Ã§Å¡â€žÃ¤Â¸Â»Ã¨Â¦ÂÃ§Â­â€ºÃ©â‚¬â€°Ã©â€”Â®Ã©Â¢ËœÃ£â‚¬â€š' }
   }
 };
 
@@ -633,64 +672,64 @@ function hrStatusLabel(status) {
 const HR_QUESTION_COPY = {
   id: (r) => {
     const questions = [
-    { id: 'recruit_name', category: '01 • IDENTITAS KANDIDAT', title: 'Nama lengkap sesuai CV Anda', subtitle: 'Isi nama resmi Anda sesuai dokumen dan CV.', type: 'text', placeholder: 'Nama lengkap', defaultValue: 'Nadia Utami' },
-    { id: 'recruit_email', category: '02 • KONTAK', title: 'Email aktif Anda', subtitle: 'Digunakan untuk undangan interview dan status seleksi.', type: 'text', placeholder: 'nama@email.com', defaultValue: 'nadia@email.com' },
-    { id: 'recruit_wa', category: '02 • KONTAK', title: 'Nomor WhatsApp aktif Anda', subtitle: 'Tim HR akan mengabari jadwal interview via WhatsApp.', type: 'tel', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
-    { id: 'recruit_domisili', category: '03 • LOKASI', title: 'Domisili / lokasi kerja Anda', subtitle: `Sesuai requirement HR: ${r.location}.`, type: 'text', placeholder: 'Kota, provinsi', defaultValue: r.location },
-    { id: 'recruit_experience', category: '04 • PENGALAMAN', title: `Pengalaman kerja Anda (minimal ${r.minYears} tahun)`, subtitle: 'Ringkas pengalaman relevan Anda.', type: 'textarea', placeholder: 'Contoh: 6 tahun sebagai Fullstack Engineer', defaultValue: `${r.minYears}+ tahun pengalaman relevan` },
-    { id: 'recruit_education', category: '05 • PENDIDIKAN', title: 'Pendidikan / sertifikasi / portofolio Anda', subtitle: `Sesuai requirement HR: ${r.education}.`, type: 'text', placeholder: 'S1, sertifikasi, atau link portofolio', defaultValue: r.education },
-    { id: 'recruit_skills', category: '06 • SKILL & TOOLS', title: 'Skill / tools utama Anda', subtitle: `Sesuai requirement HR: ${r.skills}.`, type: 'textarea', placeholder: 'Pisahkan dengan koma', defaultValue: r.skills },
-    { id: 'recruit_salary', category: '07 • KOMPENSASI', title: 'Ekspektasi gaji Anda', subtitle: `Rentang HR: ${r.salary}.`, type: 'text', placeholder: 'Contoh: Rp25 juta', defaultValue: r.salary, tier: 'pro' },
-    { id: 'recruit_notice', category: '08 • KESIAPAN', title: 'Notice period / kesiapan bergabung', subtitle: `Sesuai requirement HR: ${r.noticePeriod}.`, type: 'text', placeholder: 'Contoh: 30 hari', defaultValue: r.noticePeriod, tier: 'pro' },
-    { id: 'recruit_screening', category: '09 • PERTANYAAN PENYARING', title: 'Pertanyaan penyaring HR', subtitle: r.screening, type: 'textarea', placeholder: 'Tulis jawaban ringkas', defaultValue: '' },
-    { id: 'recruit_screening_detail', category: '09 • PERTANYAAN PENYARING', title: 'Screening lanjutan (Business)', subtitle: 'Jelaskan pendekatan kerja, prioritas, dan contoh hasil yang relevan.', type: 'textarea', placeholder: 'Tulis jawaban terstruktur', defaultValue: '', tier: 'business' },
-    { id: 'recruit_selection_note', category: '09 • PERTANYAAN PENYARING', title: 'Catatan seleksi lanjutan', subtitle: 'Tambahkan catatan untuk tim HR mengenai kelanjutan proses seleksi.', type: 'textarea', placeholder: 'Contoh: prioritas, ketersediaan, catatan HR', defaultValue: '', tier: 'business' },
-    { id: 'recruit_cv', category: '10 • DOKUMEN', title: 'Unggah CV PDF Anda', subtitle: 'PDF akan dibaca untuk auto-fill dan indikator kecocokan.', type: 'file', placeholder: 'https://drive.google.com/...' }
+    { id: 'recruit_name', category: '01 Ã¢â‚¬Â¢ IDENTITAS KANDIDAT', title: 'Nama lengkap sesuai CV Anda', subtitle: 'Isi nama resmi Anda sesuai dokumen dan CV.', type: 'text', placeholder: 'Nama lengkap', defaultValue: 'Nadia Utami' },
+    { id: 'recruit_email', category: '02 Ã¢â‚¬Â¢ KONTAK', title: 'Email aktif Anda', subtitle: 'Digunakan untuk undangan interview dan status seleksi.', type: 'text', placeholder: 'nama@email.com', defaultValue: 'nadia@email.com' },
+    { id: 'recruit_wa', category: '02 Ã¢â‚¬Â¢ KONTAK', title: 'Nomor WhatsApp aktif Anda', subtitle: 'Tim HR akan mengabari jadwal interview via WhatsApp.', type: 'tel', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
+    { id: 'recruit_domisili', category: '03 Ã¢â‚¬Â¢ LOKASI', title: 'Domisili / lokasi kerja Anda', subtitle: `Sesuai requirement HR: ${r.location}.`, type: 'text', placeholder: 'Kota, provinsi', defaultValue: r.location },
+    { id: 'recruit_experience', category: '04 Ã¢â‚¬Â¢ PENGALAMAN', title: `Pengalaman kerja Anda (minimal ${r.minYears} tahun)`, subtitle: 'Ringkas pengalaman relevan Anda.', type: 'textarea', placeholder: 'Contoh: 6 tahun sebagai Fullstack Engineer', defaultValue: `${r.minYears}+ tahun pengalaman relevan` },
+    { id: 'recruit_education', category: '05 Ã¢â‚¬Â¢ PENDIDIKAN', title: 'Pendidikan / sertifikasi / portofolio Anda', subtitle: `Sesuai requirement HR: ${r.education}.`, type: 'text', placeholder: 'S1, sertifikasi, atau link portofolio', defaultValue: r.education },
+    { id: 'recruit_skills', category: '06 Ã¢â‚¬Â¢ SKILL & TOOLS', title: 'Skill / tools utama Anda', subtitle: `Sesuai requirement HR: ${r.skills}.`, type: 'textarea', placeholder: 'Pisahkan dengan koma', defaultValue: r.skills },
+    { id: 'recruit_salary', category: '07 Ã¢â‚¬Â¢ KOMPENSASI', title: 'Ekspektasi gaji Anda', subtitle: `Rentang HR: ${r.salary}.`, type: 'text', placeholder: 'Contoh: Rp25 juta', defaultValue: r.salary, tier: 'pro' },
+    { id: 'recruit_notice', category: '08 Ã¢â‚¬Â¢ KESIAPAN', title: 'Notice period / kesiapan bergabung', subtitle: `Sesuai requirement HR: ${r.noticePeriod}.`, type: 'text', placeholder: 'Contoh: 30 hari', defaultValue: r.noticePeriod, tier: 'pro' },
+    { id: 'recruit_screening', category: '09 Ã¢â‚¬Â¢ PERTANYAAN PENYARING', title: 'Pertanyaan penyaring HR', subtitle: r.screening, type: 'textarea', placeholder: 'Tulis jawaban ringkas', defaultValue: '' },
+    { id: 'recruit_screening_detail', category: '09 Ã¢â‚¬Â¢ PERTANYAAN PENYARING', title: 'Screening lanjutan (Business)', subtitle: 'Jelaskan pendekatan kerja, prioritas, dan contoh hasil yang relevan.', type: 'textarea', placeholder: 'Tulis jawaban terstruktur', defaultValue: '', tier: 'business' },
+    { id: 'recruit_selection_note', category: '09 Ã¢â‚¬Â¢ PERTANYAAN PENYARING', title: 'Catatan seleksi lanjutan', subtitle: 'Tambahkan catatan untuk tim HR mengenai kelanjutan proses seleksi.', type: 'textarea', placeholder: 'Contoh: prioritas, ketersediaan, catatan HR', defaultValue: '', tier: 'business' },
+    { id: 'recruit_cv', category: '10 Ã¢â‚¬Â¢ DOKUMEN', title: 'Unggah CV PDF Anda', subtitle: 'PDF akan dibaca untuk auto-fill dan indikator kecocokan.', type: 'file', placeholder: 'https://drive.google.com/...' }
     ];
     if (r.coverLetterEnabled) {
-      questions.push({ id: 'recruit_cover_letter', category: '11 • SURAT LAMARAN', title: 'Unggah surat lamaran (cover letter)', subtitle: 'Unggah berkas atau tempel tautan Google Drive surat lamaran Anda.', type: 'file', placeholder: 'https://drive.google.com/...' });
+      questions.push({ id: 'recruit_cover_letter', category: '11 Ã¢â‚¬Â¢ SURAT LAMARAN', title: 'Unggah surat lamaran (cover letter)', subtitle: 'Unggah berkas atau tempel tautan Google Drive surat lamaran Anda.', type: 'file', placeholder: 'https://drive.google.com/...' });
     }
     return questions;
   },
   en: (r) => {
     const questions = [
-    { id: 'recruit_name', category: '01 • CANDIDATE IDENTITY', title: 'Your full name as shown on your CV', subtitle: 'Enter your official name exactly as written in your documents.', type: 'text', placeholder: 'Full name', defaultValue: 'Nadia Utami' },
-    { id: 'recruit_email', category: '02 • CONTACT', title: 'Your active email address', subtitle: 'Used for interview invitations and selection status updates.', type: 'text', placeholder: 'name@email.com', defaultValue: 'nadia@email.com' },
-    { id: 'recruit_wa', category: '02 • CONTACT', title: 'Your active WhatsApp number', subtitle: 'The HR team will contact you about interviews via WhatsApp.', type: 'tel', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
-    { id: 'recruit_domisili', category: '03 • LOCATION', title: 'Your current location / work location', subtitle: `HR requirement: ${r.location}.`, type: 'text', placeholder: 'City, province', defaultValue: r.location },
-    { id: 'recruit_experience', category: '04 • EXPERIENCE', title: `Your work experience (minimum ${r.minYears} years)`, subtitle: 'Summarize your most relevant experience.', type: 'textarea', placeholder: 'Example: 6 years as a Fullstack Engineer', defaultValue: `${r.minYears}+ years of relevant experience` },
-    { id: 'recruit_education', category: '05 • EDUCATION', title: 'Education / certification / portfolio', subtitle: `HR requirement: ${r.education}.`, type: 'text', placeholder: 'Degree, certification, or portfolio link', defaultValue: r.education },
-    { id: 'recruit_skills', category: '06 • SKILLS & TOOLS', title: 'Your main skills / tools', subtitle: `HR requirement: ${r.skills}.`, type: 'textarea', placeholder: 'Separate with commas', defaultValue: r.skills },
-    { id: 'recruit_salary', category: '07 • COMPENSATION', title: 'Your salary expectation', subtitle: `HR range: ${r.salary}.`, type: 'text', placeholder: 'Example: IDR 25 million', defaultValue: r.salary, tier: 'pro' },
-    { id: 'recruit_notice', category: '08 • AVAILABILITY', title: 'Notice period / joining availability', subtitle: `HR requirement: ${r.noticePeriod}.`, type: 'text', placeholder: 'Example: 30 days', defaultValue: r.noticePeriod, tier: 'pro' },
-    { id: 'recruit_screening', category: '09 • SCREENING QUESTION', title: 'HR screening question', subtitle: r.screening, type: 'textarea', placeholder: 'Write a concise answer', defaultValue: '' },
-    { id: 'recruit_screening_detail', category: '09 • SCREENING QUESTION', title: 'Advanced screening (Business)', subtitle: 'Explain your working approach, priorities, and relevant results.', type: 'textarea', placeholder: 'Write a structured answer', defaultValue: '', tier: 'business' },
-    { id: 'recruit_selection_note', category: '09 • SCREENING QUESTION', title: 'Advanced selection note', subtitle: 'Add notes for the HR team about the next selection step.', type: 'textarea', placeholder: 'Example: priority, availability, HR notes', defaultValue: '', tier: 'business' },
-    { id: 'recruit_cv', category: '10 • DOCUMENT', title: 'Upload your PDF CV', subtitle: 'The PDF is read for autofill and a concise match indicator.', type: 'file', placeholder: 'https://drive.google.com/...' }
+    { id: 'recruit_name', category: '01 Ã¢â‚¬Â¢ CANDIDATE IDENTITY', title: 'Your full name as shown on your CV', subtitle: 'Enter your official name exactly as written in your documents.', type: 'text', placeholder: 'Full name', defaultValue: 'Nadia Utami' },
+    { id: 'recruit_email', category: '02 Ã¢â‚¬Â¢ CONTACT', title: 'Your active email address', subtitle: 'Used for interview invitations and selection status updates.', type: 'text', placeholder: 'name@email.com', defaultValue: 'nadia@email.com' },
+    { id: 'recruit_wa', category: '02 Ã¢â‚¬Â¢ CONTACT', title: 'Your active WhatsApp number', subtitle: 'The HR team will contact you about interviews via WhatsApp.', type: 'tel', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
+    { id: 'recruit_domisili', category: '03 Ã¢â‚¬Â¢ LOCATION', title: 'Your current location / work location', subtitle: `HR requirement: ${r.location}.`, type: 'text', placeholder: 'City, province', defaultValue: r.location },
+    { id: 'recruit_experience', category: '04 Ã¢â‚¬Â¢ EXPERIENCE', title: `Your work experience (minimum ${r.minYears} years)`, subtitle: 'Summarize your most relevant experience.', type: 'textarea', placeholder: 'Example: 6 years as a Fullstack Engineer', defaultValue: `${r.minYears}+ years of relevant experience` },
+    { id: 'recruit_education', category: '05 Ã¢â‚¬Â¢ EDUCATION', title: 'Education / certification / portfolio', subtitle: `HR requirement: ${r.education}.`, type: 'text', placeholder: 'Degree, certification, or portfolio link', defaultValue: r.education },
+    { id: 'recruit_skills', category: '06 Ã¢â‚¬Â¢ SKILLS & TOOLS', title: 'Your main skills / tools', subtitle: `HR requirement: ${r.skills}.`, type: 'textarea', placeholder: 'Separate with commas', defaultValue: r.skills },
+    { id: 'recruit_salary', category: '07 Ã¢â‚¬Â¢ COMPENSATION', title: 'Your salary expectation', subtitle: `HR range: ${r.salary}.`, type: 'text', placeholder: 'Example: IDR 25 million', defaultValue: r.salary, tier: 'pro' },
+    { id: 'recruit_notice', category: '08 Ã¢â‚¬Â¢ AVAILABILITY', title: 'Notice period / joining availability', subtitle: `HR requirement: ${r.noticePeriod}.`, type: 'text', placeholder: 'Example: 30 days', defaultValue: r.noticePeriod, tier: 'pro' },
+    { id: 'recruit_screening', category: '09 Ã¢â‚¬Â¢ SCREENING QUESTION', title: 'HR screening question', subtitle: r.screening, type: 'textarea', placeholder: 'Write a concise answer', defaultValue: '' },
+    { id: 'recruit_screening_detail', category: '09 Ã¢â‚¬Â¢ SCREENING QUESTION', title: 'Advanced screening (Business)', subtitle: 'Explain your working approach, priorities, and relevant results.', type: 'textarea', placeholder: 'Write a structured answer', defaultValue: '', tier: 'business' },
+    { id: 'recruit_selection_note', category: '09 Ã¢â‚¬Â¢ SCREENING QUESTION', title: 'Advanced selection note', subtitle: 'Add notes for the HR team about the next selection step.', type: 'textarea', placeholder: 'Example: priority, availability, HR notes', defaultValue: '', tier: 'business' },
+    { id: 'recruit_cv', category: '10 Ã¢â‚¬Â¢ DOCUMENT', title: 'Upload your PDF CV', subtitle: 'The PDF is read for autofill and a concise match indicator.', type: 'file', placeholder: 'https://drive.google.com/...' }
     ];
     if (r.coverLetterEnabled) {
-      questions.push({ id: 'recruit_cover_letter', category: '11 • COVER LETTER', title: 'Upload your cover letter', subtitle: 'Upload the file or paste the Google Drive link to your cover letter.', type: 'file', placeholder: 'https://drive.google.com/...' });
+      questions.push({ id: 'recruit_cover_letter', category: '11 Ã¢â‚¬Â¢ COVER LETTER', title: 'Upload your cover letter', subtitle: 'Upload the file or paste the Google Drive link to your cover letter.', type: 'file', placeholder: 'https://drive.google.com/...' });
     }
     return questions;
   },
   zh: (r) => {
     const questions = [
-    { id: 'recruit_name', category: '01 • 候选人信息', title: '请填写简历上的全名', subtitle: '请按证件上的正式姓名填写。', type: 'text', placeholder: '全名', defaultValue: 'Nadia Utami' },
-    { id: 'recruit_email', category: '02 • 联系方式', title: '您的常用邮箱', subtitle: '用于发送面试邀请和筛选状态通知。', type: 'text', placeholder: 'name@email.com', defaultValue: 'nadia@email.com' },
-    { id: 'recruit_wa', category: '02 • 联系方式', title: '您的常用 WhatsApp 号码', subtitle: 'HR 团队会通过 WhatsApp 通知面试安排。', type: 'tel', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
-    { id: 'recruit_domisili', category: '03 • 所在地', title: '您的现居地 / 工作地', subtitle: `HR 要求：${r.location}。`, type: 'text', placeholder: '城市、省份', defaultValue: r.location },
-    { id: 'recruit_experience', category: '04 • 工作经验', title: `您的工作经验（至少 ${r.minYears} 年）`, subtitle: '请简要说明最相关的工作经历。', type: 'textarea', placeholder: '示例：6 年全栈工程师经验', defaultValue: `${r.minYears}+ 年相关经验` },
-    { id: 'recruit_education', category: '05 • 教育背景', title: '您的学历 / 证书 / 作品集', subtitle: `HR 要求：${r.education}。`, type: 'text', placeholder: '学历、证书或作品集链接', defaultValue: r.education },
-    { id: 'recruit_skills', category: '06 • 技能与工具', title: '您的主要技能 / 工具', subtitle: `HR 要求：${r.skills}。`, type: 'textarea', placeholder: '请用逗号分隔', defaultValue: r.skills },
-    { id: 'recruit_salary', category: '07 • 薪资期望', title: '您的薪资期望', subtitle: `HR 范围：${r.salary}。`, type: 'text', placeholder: '示例：2500万印尼盾', defaultValue: r.salary, tier: 'pro' },
-    { id: 'recruit_notice', category: '08 • 到岗时间', title: '通知期 / 到岗准备情况', subtitle: `HR 要求：${r.noticePeriod}。`, type: 'text', placeholder: '示例：30 天', defaultValue: r.noticePeriod, tier: 'pro' },
-    { id: 'recruit_screening', category: '09 • 筛选问题', title: 'HR 筛选问题', subtitle: r.screening, type: 'textarea', placeholder: '请简要作答', defaultValue: '' },
-    { id: 'recruit_screening_detail', category: '09 • 筛选问题', title: '深度筛选（Business）', subtitle: '请说明工作方法、优先事项及相关成果。', type: 'textarea', placeholder: '请结构化作答', defaultValue: '', tier: 'business' },
-    { id: 'recruit_selection_note', category: '09 • 筛选问题', title: '高级选拔备注', subtitle: '请补充给 HR 团队的后续选拔说明。', type: 'textarea', placeholder: '示例：优先级、到岗情况、HR 备注', defaultValue: '', tier: 'business' },
-    { id: 'recruit_cv', category: '10 • 文档', title: '上传 PDF 简历', subtitle: '系统会读取 PDF 以自动填写信息并给出匹配指标。', type: 'file', placeholder: 'https://drive.google.com/...' }
+    { id: 'recruit_name', category: '01 Ã¢â‚¬Â¢ Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¤Â¿Â¡Ã¦ÂÂ¯', title: 'Ã¨Â¯Â·Ã¥Â¡Â«Ã¥â€ â„¢Ã§Â®â‚¬Ã¥Å½â€ Ã¤Â¸Å Ã§Å¡â€žÃ¥â€¦Â¨Ã¥ÂÂ', subtitle: 'Ã¨Â¯Â·Ã¦Å’â€°Ã¨Â¯ÂÃ¤Â»Â¶Ã¤Â¸Å Ã§Å¡â€žÃ¦Â­Â£Ã¥Â¼ÂÃ¥Â§â€œÃ¥ÂÂÃ¥Â¡Â«Ã¥â€ â„¢Ã£â‚¬â€š', type: 'text', placeholder: 'Ã¥â€¦Â¨Ã¥ÂÂ', defaultValue: 'Nadia Utami' },
+    { id: 'recruit_email', category: '02 Ã¢â‚¬Â¢ Ã¨Ââ€Ã§Â³Â»Ã¦â€“Â¹Ã¥Â¼Â', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â¸Â¸Ã§â€Â¨Ã©â€šÂ®Ã§Â®Â±', subtitle: 'Ã§â€Â¨Ã¤ÂºÅ½Ã¥Ââ€˜Ã©â‚¬ÂÃ©ÂÂ¢Ã¨Â¯â€¢Ã©â€šâ‚¬Ã¨Â¯Â·Ã¥â€™Å’Ã§Â­â€ºÃ©â‚¬â€°Ã§Å Â¶Ã¦â‚¬ÂÃ©â‚¬Å¡Ã§Å¸Â¥Ã£â‚¬â€š', type: 'text', placeholder: 'name@email.com', defaultValue: 'nadia@email.com' },
+    { id: 'recruit_wa', category: '02 Ã¢â‚¬Â¢ Ã¨Ââ€Ã§Â³Â»Ã¦â€“Â¹Ã¥Â¼Â', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â¸Â¸Ã§â€Â¨ WhatsApp Ã¥ÂÂ·Ã§Â Â', subtitle: 'HR Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¤Â¼Å¡Ã©â‚¬Å¡Ã¨Â¿â€¡ WhatsApp Ã©â‚¬Å¡Ã§Å¸Â¥Ã©ÂÂ¢Ã¨Â¯â€¢Ã¥Â®â€°Ã¦Å½â€™Ã£â‚¬â€š', type: 'tel', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
+    { id: 'recruit_domisili', category: '03 Ã¢â‚¬Â¢ Ã¦â€°â‚¬Ã¥Å“Â¨Ã¥Å“Â°', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ§Å½Â°Ã¥Â±â€¦Ã¥Å“Â° / Ã¥Â·Â¥Ã¤Â½Å“Ã¥Å“Â°', subtitle: `HR Ã¨Â¦ÂÃ¦Â±â€šÃ¯Â¼Å¡${r.location}Ã£â‚¬â€š`, type: 'text', placeholder: 'Ã¥Å¸Å½Ã¥Â¸â€šÃ£â‚¬ÂÃ§Å“ÂÃ¤Â»Â½', defaultValue: r.location },
+    { id: 'recruit_experience', category: '04 Ã¢â‚¬Â¢ Ã¥Â·Â¥Ã¤Â½Å“Ã§Â»ÂÃ©ÂªÅ’', title: `Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â·Â¥Ã¤Â½Å“Ã§Â»ÂÃ©ÂªÅ’Ã¯Â¼Ë†Ã¨â€¡Â³Ã¥Â°â€˜ ${r.minYears} Ã¥Â¹Â´Ã¯Â¼â€°`, subtitle: 'Ã¨Â¯Â·Ã§Â®â‚¬Ã¨Â¦ÂÃ¨Â¯Â´Ã¦ËœÅ½Ã¦Å“â‚¬Ã§â€ºÂ¸Ã¥â€¦Â³Ã§Å¡â€žÃ¥Â·Â¥Ã¤Â½Å“Ã§Â»ÂÃ¥Å½â€ Ã£â‚¬â€š', type: 'textarea', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡6 Ã¥Â¹Â´Ã¥â€¦Â¨Ã¦Â Ë†Ã¥Â·Â¥Ã§Â¨â€¹Ã¥Â¸Ë†Ã§Â»ÂÃ©ÂªÅ’', defaultValue: `${r.minYears}+ Ã¥Â¹Â´Ã§â€ºÂ¸Ã¥â€¦Â³Ã§Â»ÂÃ©ÂªÅ’` },
+    { id: 'recruit_education', category: '05 Ã¢â‚¬Â¢ Ã¦â€¢â„¢Ã¨â€šÂ²Ã¨Æ’Å’Ã¦â„¢Â¯', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â­Â¦Ã¥Å½â€  / Ã¨Â¯ÂÃ¤Â¹Â¦ / Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ ', subtitle: `HR Ã¨Â¦ÂÃ¦Â±â€šÃ¯Â¼Å¡${r.education}Ã£â‚¬â€š`, type: 'text', placeholder: 'Ã¥Â­Â¦Ã¥Å½â€ Ã£â‚¬ÂÃ¨Â¯ÂÃ¤Â¹Â¦Ã¦Ë†â€“Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ Ã©â€œÂ¾Ã¦Å½Â¥', defaultValue: r.education },
+    { id: 'recruit_skills', category: '06 Ã¢â‚¬Â¢ Ã¦Å â‚¬Ã¨Æ’Â½Ã¤Â¸Å½Ã¥Â·Â¥Ã¥â€¦Â·', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¤Â¸Â»Ã¨Â¦ÂÃ¦Å â‚¬Ã¨Æ’Â½ / Ã¥Â·Â¥Ã¥â€¦Â·', subtitle: `HR Ã¨Â¦ÂÃ¦Â±â€šÃ¯Â¼Å¡${r.skills}Ã£â‚¬â€š`, type: 'textarea', placeholder: 'Ã¨Â¯Â·Ã§â€Â¨Ã©â‚¬â€”Ã¥ÂÂ·Ã¥Ë†â€ Ã©Å¡â€', defaultValue: r.skills },
+    { id: 'recruit_salary', category: '07 Ã¢â‚¬Â¢ Ã¨â€“ÂªÃ¨Âµâ€žÃ¦Å“Å¸Ã¦Å“â€º', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¨â€“ÂªÃ¨Âµâ€žÃ¦Å“Å¸Ã¦Å“â€º', subtitle: `HR Ã¨Å’Æ’Ã¥â€ºÂ´Ã¯Â¼Å¡${r.salary}Ã£â‚¬â€š`, type: 'text', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡2500Ã¤Â¸â€¡Ã¥ÂÂ°Ã¥Â°Â¼Ã§â€ºÂ¾', defaultValue: r.salary, tier: 'pro' },
+    { id: 'recruit_notice', category: '08 Ã¢â‚¬Â¢ Ã¥Ë†Â°Ã¥Â²â€”Ã¦â€”Â¶Ã©â€”Â´', title: 'Ã©â‚¬Å¡Ã§Å¸Â¥Ã¦Å“Å¸ / Ã¥Ë†Â°Ã¥Â²â€”Ã¥â€¡â€ Ã¥Â¤â€¡Ã¦Æ’â€¦Ã¥â€ Âµ', subtitle: `HR Ã¨Â¦ÂÃ¦Â±â€šÃ¯Â¼Å¡${r.noticePeriod}Ã£â‚¬â€š`, type: 'text', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡30 Ã¥Â¤Â©', defaultValue: r.noticePeriod, tier: 'pro' },
+    { id: 'recruit_screening', category: '09 Ã¢â‚¬Â¢ Ã§Â­â€ºÃ©â‚¬â€°Ã©â€”Â®Ã©Â¢Ëœ', title: 'HR Ã§Â­â€ºÃ©â‚¬â€°Ã©â€”Â®Ã©Â¢Ëœ', subtitle: r.screening, type: 'textarea', placeholder: 'Ã¨Â¯Â·Ã§Â®â‚¬Ã¨Â¦ÂÃ¤Â½Å“Ã§Â­â€', defaultValue: '' },
+    { id: 'recruit_screening_detail', category: '09 Ã¢â‚¬Â¢ Ã§Â­â€ºÃ©â‚¬â€°Ã©â€”Â®Ã©Â¢Ëœ', title: 'Ã¦Â·Â±Ã¥ÂºÂ¦Ã§Â­â€ºÃ©â‚¬â€°Ã¯Â¼Ë†BusinessÃ¯Â¼â€°', subtitle: 'Ã¨Â¯Â·Ã¨Â¯Â´Ã¦ËœÅ½Ã¥Â·Â¥Ã¤Â½Å“Ã¦â€“Â¹Ã¦Â³â€¢Ã£â‚¬ÂÃ¤Â¼ËœÃ¥â€¦Ë†Ã¤Âºâ€¹Ã©Â¡Â¹Ã¥ÂÅ Ã§â€ºÂ¸Ã¥â€¦Â³Ã¦Ë†ÂÃ¦Å¾Å“Ã£â‚¬â€š', type: 'textarea', placeholder: 'Ã¨Â¯Â·Ã§Â»â€œÃ¦Å¾â€žÃ¥Å’â€“Ã¤Â½Å“Ã§Â­â€', defaultValue: '', tier: 'business' },
+    { id: 'recruit_selection_note', category: '09 Ã¢â‚¬Â¢ Ã§Â­â€ºÃ©â‚¬â€°Ã©â€”Â®Ã©Â¢Ëœ', title: 'Ã©Â«ËœÃ§ÂºÂ§Ã©â‚¬â€°Ã¦â€¹â€Ã¥Â¤â€¡Ã¦Â³Â¨', subtitle: 'Ã¨Â¯Â·Ã¨Â¡Â¥Ã¥â€¦â€¦Ã§Â»â„¢ HR Ã¥â€ºÂ¢Ã©ËœÅ¸Ã§Å¡â€žÃ¥ÂÅ½Ã§Â»Â­Ã©â‚¬â€°Ã¦â€¹â€Ã¨Â¯Â´Ã¦ËœÅ½Ã£â‚¬â€š', type: 'textarea', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Ã¤Â¼ËœÃ¥â€¦Ë†Ã§ÂºÂ§Ã£â‚¬ÂÃ¥Ë†Â°Ã¥Â²â€”Ã¦Æ’â€¦Ã¥â€ ÂµÃ£â‚¬ÂHR Ã¥Â¤â€¡Ã¦Â³Â¨', defaultValue: '', tier: 'business' },
+    { id: 'recruit_cv', category: '10 Ã¢â‚¬Â¢ Ã¦â€“â€¡Ã¦Â¡Â£', title: 'Ã¤Â¸Å Ã¤Â¼Â  PDF Ã§Â®â‚¬Ã¥Å½â€ ', subtitle: 'Ã§Â³Â»Ã§Â»Å¸Ã¤Â¼Å¡Ã¨Â¯Â»Ã¥Ââ€“ PDF Ã¤Â»Â¥Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢Ã¤Â¿Â¡Ã¦ÂÂ¯Ã¥Â¹Â¶Ã§Â»â„¢Ã¥â€¡ÂºÃ¥Å’Â¹Ã©â€¦ÂÃ¦Å’â€¡Ã¦Â â€¡Ã£â‚¬â€š', type: 'file', placeholder: 'https://drive.google.com/...' }
     ];
     if (r.coverLetterEnabled) {
-      questions.push({ id: 'recruit_cover_letter', category: '11 • 求职信', title: '上传求职信（cover letter）', subtitle: '请上传文件，或粘贴求职信的 Google Drive 链接。', type: 'file', placeholder: 'https://drive.google.com/...' });
+      questions.push({ id: 'recruit_cover_letter', category: '11 Ã¢â‚¬Â¢ Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡', title: 'Ã¤Â¸Å Ã¤Â¼Â Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã¯Â¼Ë†cover letterÃ¯Â¼â€°', subtitle: 'Ã¨Â¯Â·Ã¤Â¸Å Ã¤Â¼Â Ã¦â€“â€¡Ã¤Â»Â¶Ã¯Â¼Å’Ã¦Ë†â€“Ã§Â²ËœÃ¨Â´Â´Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã§Å¡â€ž Google Drive Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š', type: 'file', placeholder: 'https://drive.google.com/...' });
     }
     return questions;
   }
@@ -700,266 +739,266 @@ const PRESET_LOCALE = {
   en: {
     recruit: {
       companyName: 'PT Digital Nusantara Indonesia',
-      subText: 'Official Career Portal • Technology Talent 2026 • Securely connected to Google Sheet',
+      subText: 'Official Career Portal Ã¢â‚¬Â¢ Technology Talent 2026 Ã¢â‚¬Â¢ Securely connected to Google Sheet',
       categoryTag: 'OFFICIAL CAREER PORTAL',
       categoryLabel: 'Recruitment & Job Application',
       categoryDesc: 'Candidate application, portfolio, and interview schedule.',
       slug: 'digital-recruitment-2026',
       questions: [
-        { category: '01 • CANDIDATE IDENTITY', title: 'What is your full name?', subtitle: 'Enter your official name as shown on your resume or ID.', placeholder: 'Type your full name here...', defaultValue: 'Nadia Utami' },
-        { category: '02 • DIRECT CONTACT', title: 'What is your active WhatsApp number?', subtitle: 'Our People & Culture team will contact you about the interview schedule via WhatsApp.', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
-        { category: '03 • ROLE PREFERENCE', title: 'Choose the specialization you want to apply for:', subtitle: 'Pick the role most relevant to your strongest experience.', options: [
-          { hotkey: 'A', icon: '💻', title: 'Lead Fullstack Developer', desc: 'React, Node.js, Go & microservices architecture' },
-          { hotkey: 'B', icon: '👩‍💼', title: 'HR Talent Acquisition Lead', desc: 'End-to-end tech recruitment, KPIs & employer branding' },
-          { hotkey: 'C', icon: '🚀', title: 'Growth Marketing Lead', desc: 'Performance ads, ROAS analytics & user acquisition' }
+        { category: '01 Ã¢â‚¬Â¢ CANDIDATE IDENTITY', title: 'What is your full name?', subtitle: 'Enter your official name as shown on your resume or ID.', placeholder: 'Type your full name here...', defaultValue: 'Nadia Utami' },
+        { category: '02 Ã¢â‚¬Â¢ DIRECT CONTACT', title: 'What is your active WhatsApp number?', subtitle: 'Our People & Culture team will contact you about the interview schedule via WhatsApp.', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
+        { category: '03 Ã¢â‚¬Â¢ ROLE PREFERENCE', title: 'Choose the specialization you want to apply for:', subtitle: 'Pick the role most relevant to your strongest experience.', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸â€™Â»', title: 'Lead Fullstack Developer', desc: 'React, Node.js, Go & microservices architecture' },
+          { hotkey: 'B', icon: 'Ã°Å¸â€˜Â©Ã¢â‚¬ÂÃ°Å¸â€™Â¼', title: 'HR Talent Acquisition Lead', desc: 'End-to-end tech recruitment, KPIs & employer branding' },
+          { hotkey: 'C', icon: 'Ã°Å¸Å¡â‚¬', title: 'Growth Marketing Lead', desc: 'Performance ads, ROAS analytics & user acquisition' }
         ], defaultIndex: 0 },
-        { category: '04 • JOINING AVAILABILITY', title: 'When can you start?', subtitle: 'Enter your first working day or the date you can join the team.', defaultValue: '2026-12-01' },
-        { category: '05 • SUPPORTING DOCUMENT', title: 'Upload your CV or paste a document link:', subtitle: 'Choose a file from your device or provide a Google Drive/portfolio link.', placeholder: 'https://drive.google.com/...' }
+        { category: '04 Ã¢â‚¬Â¢ JOINING AVAILABILITY', title: 'When can you start?', subtitle: 'Enter your first working day or the date you can join the team.', defaultValue: '2026-12-01' },
+        { category: '05 Ã¢â‚¬Â¢ SUPPORTING DOCUMENT', title: 'Upload your CV or paste a document link:', subtitle: 'Choose a file from your device or provide a Google Drive/portfolio link.', placeholder: 'https://drive.google.com/...' }
       ]
     },
     event: {
       companyName: 'Jakarta Sunset 10K Event 2026',
-      subText: 'Official Event Registration Portal • Connected to the committee Google Sheet',
+      subText: 'Official Event Registration Portal Ã¢â‚¬Â¢ Connected to the committee Google Sheet',
       categoryTag: 'EVENT REGISTRATION 2026',
       categoryLabel: 'Event & Race Registration',
       categoryDesc: 'Runs, seminars, community events, and digital tickets.',
       slug: 'jakarta-sunset-run-2026',
       questions: [
-        { category: '01 • PARTICIPANT DETAILS', title: 'What name should appear on your certificate?', subtitle: 'This name will be printed on your bib and finisher medal.', placeholder: 'Participant full name...', defaultValue: 'Budi Pratama' },
-        { category: '02 • E-TICKET CONFIRMATION', title: 'WhatsApp number for event ticket delivery:', subtitle: 'The QR code for race pack collection will be sent to this number.', placeholder: '0813-xxxx-xxxx', defaultValue: '0813-9988-7766' },
-        { category: '03 • CHALLENGE CATEGORY', title: 'Choose your event distance:', subtitle: 'All participants finishing before cut-off time receive an official medal.', options: [
-          { hotkey: 'A', icon: '👟', title: '5K Fun Run', desc: 'Relaxed, beginner-friendly route (cut-off: 60 minutes)' },
-          { hotkey: 'B', icon: '🏅', title: '10K Challenge Run', desc: 'Official competitive route (cut-off: 120 minutes)' },
-          { hotkey: 'C', icon: '⚡', title: '21K Half Marathon', desc: 'Endurance challenge for trained participants (cut-off: 3 hours)' }
+        { category: '01 Ã¢â‚¬Â¢ PARTICIPANT DETAILS', title: 'What name should appear on your certificate?', subtitle: 'This name will be printed on your bib and finisher medal.', placeholder: 'Participant full name...', defaultValue: 'Budi Pratama' },
+        { category: '02 Ã¢â‚¬Â¢ E-TICKET CONFIRMATION', title: 'WhatsApp number for event ticket delivery:', subtitle: 'The QR code for race pack collection will be sent to this number.', placeholder: '0813-xxxx-xxxx', defaultValue: '0813-9988-7766' },
+        { category: '03 Ã¢â‚¬Â¢ CHALLENGE CATEGORY', title: 'Choose your event distance:', subtitle: 'All participants finishing before cut-off time receive an official medal.', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸â€˜Å¸', title: '5K Fun Run', desc: 'Relaxed, beginner-friendly route (cut-off: 60 minutes)' },
+          { hotkey: 'B', icon: 'Ã°Å¸Ââ€¦', title: '10K Challenge Run', desc: 'Official competitive route (cut-off: 120 minutes)' },
+          { hotkey: 'C', icon: 'Ã¢Å¡Â¡', title: '21K Half Marathon', desc: 'Endurance challenge for trained participants (cut-off: 3 hours)' }
         ], defaultIndex: 1 },
-        { category: '04 • DATE OF BIRTH', title: 'What is your date of birth?', subtitle: 'Used for age-category validation and certificate issuance.', defaultValue: '1994-08-15' },
-        { category: '05 • RUNNING EXPERIENCE', title: 'How often do you run? (1–5)', subtitle: '1 = beginner, 5 = running more than three times a week.', defaultValue: 3 }
+        { category: '04 Ã¢â‚¬Â¢ DATE OF BIRTH', title: 'What is your date of birth?', subtitle: 'Used for age-category validation and certificate issuance.', defaultValue: '1994-08-15' },
+        { category: '05 Ã¢â‚¬Â¢ RUNNING EXPERIENCE', title: 'How often do you run? (1Ã¢â‚¬â€œ5)', subtitle: '1 = beginner, 5 = running more than three times a week.', defaultValue: 3 }
       ]
     },
     order: {
       companyName: 'Creative Studio Pre-Order & Orders',
-      subText: 'Order & Pre-Order Portal • Recorded directly in Google Sheet',
+      subText: 'Order & Pre-Order Portal Ã¢â‚¬Â¢ Recorded directly in Google Sheet',
       categoryTag: 'PRE-ORDER & ORDER',
       categoryLabel: 'Orders & Pre-Orders',
       categoryDesc: 'Product orders, pre-orders, bookings, and payment confirmation.',
       slug: 'orders-and-preorders',
       questions: [
-        { category: '01 • CUSTOMER IDENTITY', title: 'What is your name or business name?', subtitle: 'This name is used for order identity and the invoice.', placeholder: 'Example: Nadia Creative Studio', defaultValue: 'Nadia Creative Studio' },
-        { category: '02 • ORDER TYPE', title: 'Choose the product or service you want to order:', subtitle: 'Select one main order that best matches your need.', options: [
-          { hotkey: 'A', icon: '🎨', title: 'Brand & Logo Design', desc: 'Identity kit, brand guide, and basic assets' },
-          { hotkey: 'B', icon: '📦', title: 'Product Packaging', desc: 'Box design, labels, and print-ready mockups' },
-          { hotkey: 'C', icon: '📱', title: 'Digital Content & Campaign', desc: 'Instagram feed, banners, and ad materials' }
+        { category: '01 Ã¢â‚¬Â¢ CUSTOMER IDENTITY', title: 'What is your name or business name?', subtitle: 'This name is used for order identity and the invoice.', placeholder: 'Example: Nadia Creative Studio', defaultValue: 'Nadia Creative Studio' },
+        { category: '02 Ã¢â‚¬Â¢ ORDER TYPE', title: 'Choose the product or service you want to order:', subtitle: 'Select one main order that best matches your need.', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'Brand & Logo Design', desc: 'Identity kit, brand guide, and basic assets' },
+          { hotkey: 'B', icon: 'Ã°Å¸â€œÂ¦', title: 'Product Packaging', desc: 'Box design, labels, and print-ready mockups' },
+          { hotkey: 'C', icon: 'Ã°Å¸â€œÂ±', title: 'Digital Content & Campaign', desc: 'Instagram feed, banners, and ad materials' }
         ], defaultIndex: 0 },
-        { category: '03 • ORDER DETAILS', title: 'Tell us your order details:', subtitle: 'Explain the quantity, size, preferences, and special notes for the seller.', placeholder: 'Example: 50 coffee packaging boxes, matte finish, logo sticker on the front...', defaultValue: 'I want eco-friendly packaging for a specialty coffee product with a modern, warm feel.' },
-        { category: '04 • DELIVERY TARGET', title: 'What is your target delivery date?', subtitle: 'We will adjust the production schedule based on this date.', defaultValue: '2026-12-15' },
-        { category: '05 • ORDER REFERENCE', title: 'Upload a reference or paste a document link:', subtitle: 'You may use an image/PDF file or a Drive/Figma link you have prepared.', placeholder: 'https://drive.google.com/...' }
+        { category: '03 Ã¢â‚¬Â¢ ORDER DETAILS', title: 'Tell us your order details:', subtitle: 'Explain the quantity, size, preferences, and special notes for the seller.', placeholder: 'Example: 50 coffee packaging boxes, matte finish, logo sticker on the front...', defaultValue: 'I want eco-friendly packaging for a specialty coffee product with a modern, warm feel.' },
+        { category: '04 Ã¢â‚¬Â¢ DELIVERY TARGET', title: 'What is your target delivery date?', subtitle: 'We will adjust the production schedule based on this date.', defaultValue: '2026-12-15' },
+        { category: '05 Ã¢â‚¬Â¢ ORDER REFERENCE', title: 'Upload a reference or paste a document link:', subtitle: 'You may use an image/PDF file or a Drive/Figma link you have prepared.', placeholder: 'https://drive.google.com/...' }
       ]
     },
     class: {
       companyName: 'Nusantara Creative Academy',
-      subText: 'Class & Training Registration • Connected to Google Sheet',
+      subText: 'Class & Training Registration Ã¢â‚¬Â¢ Connected to Google Sheet',
       categoryTag: 'CLASS REGISTRATION 2026',
       categoryLabel: 'Class / Course Registration',
       categoryDesc: 'Class, training, workshop, and learning program registration.',
       slug: 'creative-class-registration-2026',
       questions: [
-        { category: '01 • PARTICIPANT DETAILS', title: 'What is the participant’s full name?', subtitle: 'This name will appear on the certificate and class roster.', placeholder: 'Participant full name...', defaultValue: 'Raka Pratama' },
-        { category: '02 • PARTICIPANT CONTACT', title: 'WhatsApp number for class schedule updates:', subtitle: 'Class announcements and materials will be sent to this number.', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-2222-3333' },
-        { category: '03 • PROGRAM PREFERENCE', title: 'Choose the learning program you want to join:', subtitle: 'Each program has a different mentor, modules, and case studies.', options: [
-          { hotkey: 'A', icon: '🎨', title: 'UI/UX Design Fundamentals', desc: 'Research, wireframes, prototypes, and visual design' },
-          { hotkey: 'B', icon: '💻', title: 'Fullstack Development', desc: 'Frontend, backend, database, and deployment' },
-          { hotkey: 'C', icon: '📈', title: 'Digital Marketing', desc: 'SEO, paid ads, analytics, and content' }
+        { category: '01 Ã¢â‚¬Â¢ PARTICIPANT DETAILS', title: 'What is the participantÃ¢â‚¬â„¢s full name?', subtitle: 'This name will appear on the certificate and class roster.', placeholder: 'Participant full name...', defaultValue: 'Raka Pratama' },
+        { category: '02 Ã¢â‚¬Â¢ PARTICIPANT CONTACT', title: 'WhatsApp number for class schedule updates:', subtitle: 'Class announcements and materials will be sent to this number.', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-2222-3333' },
+        { category: '03 Ã¢â‚¬Â¢ PROGRAM PREFERENCE', title: 'Choose the learning program you want to join:', subtitle: 'Each program has a different mentor, modules, and case studies.', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'UI/UX Design Fundamentals', desc: 'Research, wireframes, prototypes, and visual design' },
+          { hotkey: 'B', icon: 'Ã°Å¸â€™Â»', title: 'Fullstack Development', desc: 'Frontend, backend, database, and deployment' },
+          { hotkey: 'C', icon: 'Ã°Å¸â€œË†', title: 'Digital Marketing', desc: 'SEO, paid ads, analytics, and content' }
         ], defaultIndex: 0 },
-        { category: '04 • START LEARNING', title: 'When do you want to start learning?', subtitle: 'We will place you in the nearest cohort.', defaultValue: '2026-12-05' },
-        { category: '05 • LEARNING GOAL', title: 'Briefly describe your learning goal:', subtitle: 'Tell us what you want to achieve after joining this program.', placeholder: 'Example: build a UI/UX portfolio and be ready to apply for jobs...', defaultValue: 'I want to master digital product design and build a professional portfolio.' }
+        { category: '04 Ã¢â‚¬Â¢ START LEARNING', title: 'When do you want to start learning?', subtitle: 'We will place you in the nearest cohort.', defaultValue: '2026-12-05' },
+        { category: '05 Ã¢â‚¬Â¢ LEARNING GOAL', title: 'Briefly describe your learning goal:', subtitle: 'Tell us what you want to achieve after joining this program.', placeholder: 'Example: build a UI/UX portfolio and be ready to apply for jobs...', defaultValue: 'I want to master digital product design and build a professional portfolio.' }
       ]
     },
     survey: {
       companyName: 'Customer Research & Experience Team',
-      subText: 'Short Survey & Customer Feedback • Data goes to Google Sheet',
+      subText: 'Short Survey & Customer Feedback Ã¢â‚¬Â¢ Data goes to Google Sheet',
       categoryTag: 'CUSTOMER INSIGHT SURVEY',
       categoryLabel: 'Survey & Customer Feedback',
       categoryDesc: 'Feedback, reviews, short surveys, and satisfaction measurement.',
       slug: 'customer-feedback-survey',
       questions: [
-        { category: '01 • RESPONDENT IDENTITY', title: 'Respondent name (may be anonymous):', subtitle: 'Use a nickname or leave it blank if you prefer to stay anonymous.', placeholder: 'Example: Loyal Customer', defaultValue: 'Loyal Customer' },
-        { category: '02 • INFORMATION SOURCE', title: 'Where did you first hear about us?', subtitle: 'Pick the one source you remember most.', options: [
-          { hotkey: 'A', icon: '📱', title: 'Social Media', desc: 'Instagram, TikTok, or similar platforms' },
-          { hotkey: 'B', icon: '🤝', title: 'Friend Recommendation', desc: 'Stories from friends, family, or colleagues' },
-          { hotkey: 'C', icon: '📧', title: 'Ad / Email', desc: 'Digital ads, newsletters, or email promotions' },
-          { hotkey: 'D', icon: '✨', title: 'Other', desc: 'Any other source not listed here' }
+        { category: '01 Ã¢â‚¬Â¢ RESPONDENT IDENTITY', title: 'Respondent name (may be anonymous):', subtitle: 'Use a nickname or leave it blank if you prefer to stay anonymous.', placeholder: 'Example: Loyal Customer', defaultValue: 'Loyal Customer' },
+        { category: '02 Ã¢â‚¬Â¢ INFORMATION SOURCE', title: 'Where did you first hear about us?', subtitle: 'Pick the one source you remember most.', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸â€œÂ±', title: 'Social Media', desc: 'Instagram, TikTok, or similar platforms' },
+          { hotkey: 'B', icon: 'Ã°Å¸Â¤Â', title: 'Friend Recommendation', desc: 'Stories from friends, family, or colleagues' },
+          { hotkey: 'C', icon: 'Ã°Å¸â€œÂ§', title: 'Ad / Email', desc: 'Digital ads, newsletters, or email promotions' },
+          { hotkey: 'D', icon: 'Ã¢Å“Â¨', title: 'Other', desc: 'Any other source not listed here' }
         ], defaultIndex: 0 },
-        { category: '03 • RATING', title: 'How satisfied are you with our service? (1–5)', subtitle: '1 = unsatisfied, 5 = very satisfied.', defaultValue: 4 },
-        { category: '04 • VISIT DATE', title: 'When did you last use our service?', subtitle: 'This helps us link feedback to a specific period.', defaultValue: '2026-11-20' },
-        { category: '05 • OPEN FEEDBACK', title: 'What could we improve?', subtitle: 'Describe your experience in your own words.', placeholder: 'Write your feedback, suggestions, or appreciation here...', defaultValue: 'Friendly service and a fast process. More menu variations would be even better.' }
+        { category: '03 Ã¢â‚¬Â¢ RATING', title: 'How satisfied are you with our service? (1Ã¢â‚¬â€œ5)', subtitle: '1 = unsatisfied, 5 = very satisfied.', defaultValue: 4 },
+        { category: '04 Ã¢â‚¬Â¢ VISIT DATE', title: 'When did you last use our service?', subtitle: 'This helps us link feedback to a specific period.', defaultValue: '2026-11-20' },
+        { category: '05 Ã¢â‚¬Â¢ OPEN FEEDBACK', title: 'What could we improve?', subtitle: 'Describe your experience in your own words.', placeholder: 'Write your feedback, suggestions, or appreciation here...', defaultValue: 'Friendly service and a fast process. More menu variations would be even better.' }
       ]
     },
     brief: {
       companyName: 'Creative Brief & Services Studio',
-      subText: 'Project Brief & Service Request Portal • Connected to Google Sheet',
+      subText: 'Project Brief & Service Request Portal Ã¢â‚¬Â¢ Connected to Google Sheet',
       categoryTag: 'CLIENT BRIEF PORTAL',
       categoryLabel: 'Client Brief & Service Request',
       categoryDesc: 'Project briefs, service requests, and client order targets.',
       slug: 'client-brief-services',
       questions: [
-        { category: '01 • CLIENT CONTACT', title: 'What is your name?', subtitle: 'This name is used for project follow-up communication.', placeholder: 'Full name or preferred name...', defaultValue: 'Dimas Creative' },
-        { category: '02 • BUSINESS NAME', title: 'What is your business or brand name?', subtitle: 'Enter your brand, business, or organization name.', placeholder: 'Example: Kopi Senja Roastery', defaultValue: 'Studio Dimas' },
-        { category: '03 • SERVICE TYPE', title: 'Choose the service you need:', subtitle: 'Select one main service as the focus of the work.', options: [
-          { hotkey: 'A', icon: '🎨', title: 'Brand & Logo', desc: 'Visual identity, brand guide, and basic assets' },
-          { hotkey: 'B', icon: '🌐', title: 'Website & Landing Page', desc: 'Responsive web design and development' },
-          { hotkey: 'C', icon: '📣', title: 'Content & Campaign', desc: 'Promotional materials, feeds, and digital ads' }
+        { category: '01 Ã¢â‚¬Â¢ CLIENT CONTACT', title: 'What is your name?', subtitle: 'This name is used for project follow-up communication.', placeholder: 'Full name or preferred name...', defaultValue: 'Dimas Creative' },
+        { category: '02 Ã¢â‚¬Â¢ BUSINESS NAME', title: 'What is your business or brand name?', subtitle: 'Enter your brand, business, or organization name.', placeholder: 'Example: Kopi Senja Roastery', defaultValue: 'Studio Dimas' },
+        { category: '03 Ã¢â‚¬Â¢ SERVICE TYPE', title: 'Choose the service you need:', subtitle: 'Select one main service as the focus of the work.', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'Brand & Logo', desc: 'Visual identity, brand guide, and basic assets' },
+          { hotkey: 'B', icon: 'Ã°Å¸Å’Â', title: 'Website & Landing Page', desc: 'Responsive web design and development' },
+          { hotkey: 'C', icon: 'Ã°Å¸â€œÂ£', title: 'Content & Campaign', desc: 'Promotional materials, feeds, and digital ads' }
         ], defaultIndex: 0 },
-        { category: '04 • DELIVERY TARGET', title: 'What is your project delivery target?', subtitle: 'We will adjust estimates and the production schedule.', defaultValue: '2026-12-20' },
-        { category: '05 • BRIEF DETAILS', title: 'Describe your project needs:', subtitle: 'Explain the goal, audience, style, and things to avoid.', placeholder: 'Example: a minimalist brand identity for a local coffee product...', defaultValue: 'I need a minimalist brand identity for a local coffee product with a warm, modern feel.' },
-        { category: '06 • BRIEF ATTACHMENT', title: 'Upload an attachment or paste a reference link:', subtitle: 'Use a PDF/image file or a Drive/Figma link containing references.', placeholder: 'https://drive.google.com/...' }
+        { category: '04 Ã¢â‚¬Â¢ DELIVERY TARGET', title: 'What is your project delivery target?', subtitle: 'We will adjust estimates and the production schedule.', defaultValue: '2026-12-20' },
+        { category: '05 Ã¢â‚¬Â¢ BRIEF DETAILS', title: 'Describe your project needs:', subtitle: 'Explain the goal, audience, style, and things to avoid.', placeholder: 'Example: a minimalist brand identity for a local coffee product...', defaultValue: 'I need a minimalist brand identity for a local coffee product with a warm, modern feel.' },
+        { category: '06 Ã¢â‚¬Â¢ BRIEF ATTACHMENT', title: 'Upload an attachment or paste a reference link:', subtitle: 'Use a PDF/image file or a Drive/Figma link containing references.', placeholder: 'https://drive.google.com/...' }
       ]
     },
     custom: {
       companyName: 'Custom Form',
-      subText: 'Set your own title, purpose, and form details • Data goes straight to Google Sheet',
+      subText: 'Set your own title, purpose, and form details Ã¢â‚¬Â¢ Data goes straight to Google Sheet',
       categoryTag: 'CUSTOM FORM BUILDER',
       categoryLabel: 'Custom',
       categoryDesc: 'Define your own form title, purpose, and questions.',
       slug: 'custom-form',
       questions: [
-        { category: '01 • FORM TITLE', title: 'What is your custom form title?', subtitle: 'This title becomes the main identity of your form.', placeholder: 'Example: Community Registration Form', defaultValue: 'My Custom Form' },
-        { category: '02 • FORM PURPOSE', title: 'What is the main purpose of this form?', subtitle: 'Briefly explain why it exists and who should fill it in.', placeholder: 'Example: collecting participants and community feedback...', defaultValue: 'Collecting participants and feedback from my audience.' },
-        { category: '03 • COORDINATOR CONTACT', title: 'Contact number that can be reached:', subtitle: 'Used only as supporting information in the data summary.', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-0000-0000' },
-        { category: '04 • USAGE DATE', title: 'When is this form needed?', subtitle: 'Set the start date or usage deadline for the form.', defaultValue: '2026-12-15' },
-        { category: '05 • ADDITIONAL DETAILS', title: 'Add any other important details:', subtitle: 'Include special instructions, criteria, or notes for respondents.', placeholder: 'Example: describe your experience in two paragraphs...', defaultValue: 'Fill this with instructions specific to your needs.' }
+        { category: '01 Ã¢â‚¬Â¢ FORM TITLE', title: 'What is your custom form title?', subtitle: 'This title becomes the main identity of your form.', placeholder: 'Example: Community Registration Form', defaultValue: 'My Custom Form' },
+        { category: '02 Ã¢â‚¬Â¢ FORM PURPOSE', title: 'What is the main purpose of this form?', subtitle: 'Briefly explain why it exists and who should fill it in.', placeholder: 'Example: collecting participants and community feedback...', defaultValue: 'Collecting participants and feedback from my audience.' },
+        { category: '03 Ã¢â‚¬Â¢ COORDINATOR CONTACT', title: 'Contact number that can be reached:', subtitle: 'Used only as supporting information in the data summary.', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-0000-0000' },
+        { category: '04 Ã¢â‚¬Â¢ USAGE DATE', title: 'When is this form needed?', subtitle: 'Set the start date or usage deadline for the form.', defaultValue: '2026-12-15' },
+        { category: '05 Ã¢â‚¬Â¢ ADDITIONAL DETAILS', title: 'Add any other important details:', subtitle: 'Include special instructions, criteria, or notes for respondents.', placeholder: 'Example: describe your experience in two paragraphs...', defaultValue: 'Fill this with instructions specific to your needs.' }
       ]
     }
   },
   zh: {
     recruit: {
       companyName: 'PT Digital Nusantara Indonesia',
-      subText: '官方招聘门户 • 2026 科技人才 • 安全连接至 Google Sheet',
-      categoryTag: '官方招聘门户',
-      categoryLabel: '招聘与求职申请',
-      categoryDesc: '候选人申请、作品集与面试安排。',
-      slug: '数字招聘-2026',
+      subText: 'Ã¥Â®ËœÃ¦â€“Â¹Ã¦â€¹â€ºÃ¨ÂËœÃ©â€”Â¨Ã¦Ë†Â· Ã¢â‚¬Â¢ 2026 Ã§Â§â€˜Ã¦Å â‚¬Ã¤ÂºÂºÃ¦â€°Â Ã¢â‚¬Â¢ Ã¥Â®â€°Ã¥â€¦Â¨Ã¨Â¿Å¾Ã¦Å½Â¥Ã¨â€¡Â³ Google Sheet',
+      categoryTag: 'Ã¥Â®ËœÃ¦â€“Â¹Ã¦â€¹â€ºÃ¨ÂËœÃ©â€”Â¨Ã¦Ë†Â·',
+      categoryLabel: 'Ã¦â€¹â€ºÃ¨ÂËœÃ¤Â¸Å½Ã¦Â±â€šÃ¨ÂÅ’Ã§â€Â³Ã¨Â¯Â·',
+      categoryDesc: 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ§â€Â³Ã¨Â¯Â·Ã£â‚¬ÂÃ¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ Ã¤Â¸Å½Ã©ÂÂ¢Ã¨Â¯â€¢Ã¥Â®â€°Ã¦Å½â€™Ã£â‚¬â€š',
+      slug: 'Ã¦â€¢Â°Ã¥Â­â€”Ã¦â€¹â€ºÃ¨ÂËœ-2026',
       questions: [
-        { category: '01 • 候选人信息', title: '请问您的全名是？', subtitle: '请输入简历或身份证件上的正式姓名。', placeholder: '请在此输入全名...', defaultValue: 'Nadia Utami' },
-        { category: '02 • 直接联系方式', title: '您的常用 WhatsApp 号码是？', subtitle: '我们的文化与人才团队会通过 WhatsApp 通知面试安排。', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
-        { category: '03 • 职位意向', title: '请选择您想申请的专业方向：', subtitle: '请选择与您最强经历最相关的职位。', options: [
-          { hotkey: 'A', icon: '💻', title: '全栈开发负责人', desc: 'React、Node.js、Go 与微服务架构' },
-          { hotkey: 'B', icon: '👩‍💼', title: '人力资源招聘负责人', desc: '全流程科技招聘、KPI 与雇主品牌' },
-          { hotkey: 'C', icon: '🚀', title: '增长营销负责人', desc: '效果广告、ROAS 分析与用户增长' }
+        { category: '01 Ã¢â‚¬Â¢ Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¤Â¿Â¡Ã¦ÂÂ¯', title: 'Ã¨Â¯Â·Ã©â€”Â®Ã¦â€šÂ¨Ã§Å¡â€žÃ¥â€¦Â¨Ã¥ÂÂÃ¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â·Ã¨Â¾â€œÃ¥â€¦Â¥Ã§Â®â‚¬Ã¥Å½â€ Ã¦Ë†â€“Ã¨ÂºÂ«Ã¤Â»Â½Ã¨Â¯ÂÃ¤Â»Â¶Ã¤Â¸Å Ã§Å¡â€žÃ¦Â­Â£Ã¥Â¼ÂÃ¥Â§â€œÃ¥ÂÂÃ£â‚¬â€š', placeholder: 'Ã¨Â¯Â·Ã¥Å“Â¨Ã¦Â­Â¤Ã¨Â¾â€œÃ¥â€¦Â¥Ã¥â€¦Â¨Ã¥ÂÂ...', defaultValue: 'Nadia Utami' },
+        { category: '02 Ã¢â‚¬Â¢ Ã§â€ºÂ´Ã¦Å½Â¥Ã¨Ââ€Ã§Â³Â»Ã¦â€“Â¹Ã¥Â¼Â', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â¸Â¸Ã§â€Â¨ WhatsApp Ã¥ÂÂ·Ã§Â ÂÃ¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã¦Ë†â€˜Ã¤Â»Â¬Ã§Å¡â€žÃ¦â€“â€¡Ã¥Å’â€“Ã¤Â¸Å½Ã¤ÂºÂºÃ¦â€°ÂÃ¥â€ºÂ¢Ã©ËœÅ¸Ã¤Â¼Å¡Ã©â‚¬Å¡Ã¨Â¿â€¡ WhatsApp Ã©â‚¬Å¡Ã§Å¸Â¥Ã©ÂÂ¢Ã¨Â¯â€¢Ã¥Â®â€°Ã¦Å½â€™Ã£â‚¬â€š', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-3456-7890' },
+        { category: '03 Ã¢â‚¬Â¢ Ã¨ÂÅ’Ã¤Â½ÂÃ¦â€žÂÃ¥Ââ€˜', title: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€šÂ¨Ã¦Æ’Â³Ã§â€Â³Ã¨Â¯Â·Ã§Å¡â€žÃ¤Â¸â€œÃ¤Â¸Å¡Ã¦â€“Â¹Ã¥Ââ€˜Ã¯Â¼Å¡', subtitle: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¤Â¸Å½Ã¦â€šÂ¨Ã¦Å“â‚¬Ã¥Â¼ÂºÃ§Â»ÂÃ¥Å½â€ Ã¦Å“â‚¬Ã§â€ºÂ¸Ã¥â€¦Â³Ã§Å¡â€žÃ¨ÂÅ’Ã¤Â½ÂÃ£â‚¬â€š', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸â€™Â»', title: 'Ã¥â€¦Â¨Ã¦Â Ë†Ã¥Â¼â‚¬Ã¥Ââ€˜Ã¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº', desc: 'ReactÃ£â‚¬ÂNode.jsÃ£â‚¬ÂGo Ã¤Â¸Å½Ã¥Â¾Â®Ã¦Å“ÂÃ¥Å Â¡Ã¦Å¾Â¶Ã¦Å¾â€ž' },
+          { hotkey: 'B', icon: 'Ã°Å¸â€˜Â©Ã¢â‚¬ÂÃ°Å¸â€™Â¼', title: 'Ã¤ÂºÂºÃ¥Å â€ºÃ¨Âµâ€žÃ¦ÂºÂÃ¦â€¹â€ºÃ¨ÂËœÃ¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº', desc: 'Ã¥â€¦Â¨Ã¦ÂµÂÃ§Â¨â€¹Ã§Â§â€˜Ã¦Å â‚¬Ã¦â€¹â€ºÃ¨ÂËœÃ£â‚¬ÂKPI Ã¤Â¸Å½Ã©â€ºâ€¡Ã¤Â¸Â»Ã¥â€œÂÃ§â€°Å’' },
+          { hotkey: 'C', icon: 'Ã°Å¸Å¡â‚¬', title: 'Ã¥Â¢Å¾Ã©â€¢Â¿Ã¨ÂÂ¥Ã©â€â‚¬Ã¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº', desc: 'Ã¦â€¢Ë†Ã¦Å¾Å“Ã¥Â¹Â¿Ã¥â€˜Å Ã£â‚¬ÂROAS Ã¥Ë†â€ Ã¦Å¾ÂÃ¤Â¸Å½Ã§â€Â¨Ã¦Ë†Â·Ã¥Â¢Å¾Ã©â€¢Â¿' }
         ], defaultIndex: 0 },
-        { category: '04 • 到岗时间', title: '您什么时候可以开始工作？', subtitle: '请输入入职日期或可以加入团队的时间。', defaultValue: '2026-12-01' },
-        { category: '05 • 支持文件', title: '上传简历或粘贴文档链接：', subtitle: '从设备选择文件，或提供 Google Drive/作品集链接。', placeholder: 'https://drive.google.com/...' }
+        { category: '04 Ã¢â‚¬Â¢ Ã¥Ë†Â°Ã¥Â²â€”Ã¦â€”Â¶Ã©â€”Â´', title: 'Ã¦â€šÂ¨Ã¤Â»â‚¬Ã¤Â¹Ë†Ã¦â€”Â¶Ã¥â‚¬â„¢Ã¥ÂÂ¯Ã¤Â»Â¥Ã¥Â¼â‚¬Ã¥Â§â€¹Ã¥Â·Â¥Ã¤Â½Å“Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â·Ã¨Â¾â€œÃ¥â€¦Â¥Ã¥â€¦Â¥Ã¨ÂÅ’Ã¦â€”Â¥Ã¦Å“Å¸Ã¦Ë†â€“Ã¥ÂÂ¯Ã¤Â»Â¥Ã¥Å Â Ã¥â€¦Â¥Ã¥â€ºÂ¢Ã©ËœÅ¸Ã§Å¡â€žÃ¦â€”Â¶Ã©â€”Â´Ã£â‚¬â€š', defaultValue: '2026-12-01' },
+        { category: '05 Ã¢â‚¬Â¢ Ã¦â€Â¯Ã¦Å’ÂÃ¦â€“â€¡Ã¤Â»Â¶', title: 'Ã¤Â¸Å Ã¤Â¼Â Ã§Â®â‚¬Ã¥Å½â€ Ã¦Ë†â€“Ã§Â²ËœÃ¨Â´Â´Ã¦â€“â€¡Ã¦Â¡Â£Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å¡', subtitle: 'Ã¤Â»Å½Ã¨Â®Â¾Ã¥Â¤â€¡Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€“â€¡Ã¤Â»Â¶Ã¯Â¼Å’Ã¦Ë†â€“Ã¦ÂÂÃ¤Â¾â€º Google Drive/Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š', placeholder: 'https://drive.google.com/...' }
       ]
     },
     event: {
-      companyName: '2026 雅加达日落 10K 活动',
-      subText: '官方活动报名门户 • 连接组委会 Google Sheet',
-      categoryTag: '2026 活动报名',
-      categoryLabel: '活动与赛事报名',
-      categoryDesc: '跑步、研讨会、社群活动与电子门票。',
-      slug: '雅加达日落跑-2026',
+      companyName: '2026 Ã©â€ºâ€¦Ã¥Å Â Ã¨Â¾Â¾Ã¦â€”Â¥Ã¨ÂÂ½ 10K Ã¦Â´Â»Ã¥Å Â¨',
+      subText: 'Ã¥Â®ËœÃ¦â€“Â¹Ã¦Â´Â»Ã¥Å Â¨Ã¦Å Â¥Ã¥ÂÂÃ©â€”Â¨Ã¦Ë†Â· Ã¢â‚¬Â¢ Ã¨Â¿Å¾Ã¦Å½Â¥Ã§Â»â€žÃ¥Â§â€Ã¤Â¼Å¡ Google Sheet',
+      categoryTag: '2026 Ã¦Â´Â»Ã¥Å Â¨Ã¦Å Â¥Ã¥ÂÂ',
+      categoryLabel: 'Ã¦Â´Â»Ã¥Å Â¨Ã¤Â¸Å½Ã¨Âµâ€ºÃ¤Âºâ€¹Ã¦Å Â¥Ã¥ÂÂ',
+      categoryDesc: 'Ã¨Â·â€˜Ã¦Â­Â¥Ã£â‚¬ÂÃ§Â â€Ã¨Â®Â¨Ã¤Â¼Å¡Ã£â‚¬ÂÃ§Â¤Â¾Ã§Â¾Â¤Ã¦Â´Â»Ã¥Å Â¨Ã¤Â¸Å½Ã§â€ÂµÃ¥Â­ÂÃ©â€”Â¨Ã§Â¥Â¨Ã£â‚¬â€š',
+      slug: 'Ã©â€ºâ€¦Ã¥Å Â Ã¨Â¾Â¾Ã¦â€”Â¥Ã¨ÂÂ½Ã¨Â·â€˜-2026',
       questions: [
-        { category: '01 • 参与者信息', title: '证书上应显示什么姓名？', subtitle: '该姓名将印在号码布和完赛奖牌上。', placeholder: '参与者全名...', defaultValue: 'Budi Pratama' },
-        { category: '02 • 电子票确认', title: '用于接收活动门票的 WhatsApp 号码：', subtitle: '领取比赛包的二维码将发送至该号码。', placeholder: '0813-xxxx-xxxx', defaultValue: '0813-9988-7766' },
-        { category: '03 • 挑战组别', title: '请选择活动距离：', subtitle: '在截止时间前完赛的选手均可获得官方奖牌。', options: [
-          { hotkey: 'A', icon: '👟', title: '5K 欢乐跑', desc: '轻松、新手友好路线（截止：60 分钟）' },
-          { hotkey: 'B', icon: '🏅', title: '10K 挑战跑', desc: '正式竞技路线（截止：120 分钟）' },
-          { hotkey: 'C', icon: '⚡', title: '21K 半程马拉松', desc: '适合训练选手的耐力挑战（截止：3 小时）' }
+        { category: '01 Ã¢â‚¬Â¢ Ã¥Ââ€šÃ¤Â¸Å½Ã¨â‚¬â€¦Ã¤Â¿Â¡Ã¦ÂÂ¯', title: 'Ã¨Â¯ÂÃ¤Â¹Â¦Ã¤Â¸Å Ã¥Âºâ€Ã¦ËœÂ¾Ã§Â¤ÂºÃ¤Â»â‚¬Ã¤Â¹Ë†Ã¥Â§â€œÃ¥ÂÂÃ¯Â¼Å¸', subtitle: 'Ã¨Â¯Â¥Ã¥Â§â€œÃ¥ÂÂÃ¥Â°â€ Ã¥ÂÂ°Ã¥Å“Â¨Ã¥ÂÂ·Ã§Â ÂÃ¥Â¸Æ’Ã¥â€™Å’Ã¥Â®Å’Ã¨Âµâ€ºÃ¥Â¥â€“Ã§â€°Å’Ã¤Â¸Å Ã£â‚¬â€š', placeholder: 'Ã¥Ââ€šÃ¤Â¸Å½Ã¨â‚¬â€¦Ã¥â€¦Â¨Ã¥ÂÂ...', defaultValue: 'Budi Pratama' },
+        { category: '02 Ã¢â‚¬Â¢ Ã§â€ÂµÃ¥Â­ÂÃ§Â¥Â¨Ã§Â¡Â®Ã¨Â®Â¤', title: 'Ã§â€Â¨Ã¤ÂºÅ½Ã¦Å½Â¥Ã¦â€Â¶Ã¦Â´Â»Ã¥Å Â¨Ã©â€”Â¨Ã§Â¥Â¨Ã§Å¡â€ž WhatsApp Ã¥ÂÂ·Ã§Â ÂÃ¯Â¼Å¡', subtitle: 'Ã©Â¢â€ Ã¥Ââ€“Ã¦Â¯â€Ã¨Âµâ€ºÃ¥Å’â€¦Ã§Å¡â€žÃ¤ÂºÅ’Ã§Â»Â´Ã§Â ÂÃ¥Â°â€ Ã¥Ââ€˜Ã©â‚¬ÂÃ¨â€¡Â³Ã¨Â¯Â¥Ã¥ÂÂ·Ã§Â ÂÃ£â‚¬â€š', placeholder: '0813-xxxx-xxxx', defaultValue: '0813-9988-7766' },
+        { category: '03 Ã¢â‚¬Â¢ Ã¦Å’â€˜Ã¦Ë†ËœÃ§Â»â€žÃ¥Ë†Â«', title: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¦Â´Â»Ã¥Å Â¨Ã¨Â·ÂÃ§Â¦Â»Ã¯Â¼Å¡', subtitle: 'Ã¥Å“Â¨Ã¦Ë†ÂªÃ¦Â­Â¢Ã¦â€”Â¶Ã©â€”Â´Ã¥â€°ÂÃ¥Â®Å’Ã¨Âµâ€ºÃ§Å¡â€žÃ©â‚¬â€°Ã¦â€°â€¹Ã¥Ââ€¡Ã¥ÂÂ¯Ã¨Å½Â·Ã¥Â¾â€”Ã¥Â®ËœÃ¦â€“Â¹Ã¥Â¥â€“Ã§â€°Å’Ã£â‚¬â€š', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸â€˜Å¸', title: '5K Ã¦Â¬Â¢Ã¤Â¹ÂÃ¨Â·â€˜', desc: 'Ã¨Â½Â»Ã¦ÂÂ¾Ã£â‚¬ÂÃ¦â€“Â°Ã¦â€°â€¹Ã¥Ââ€¹Ã¥Â¥Â½Ã¨Â·Â¯Ã§ÂºÂ¿Ã¯Â¼Ë†Ã¦Ë†ÂªÃ¦Â­Â¢Ã¯Â¼Å¡60 Ã¥Ë†â€ Ã©â€™Å¸Ã¯Â¼â€°' },
+          { hotkey: 'B', icon: 'Ã°Å¸Ââ€¦', title: '10K Ã¦Å’â€˜Ã¦Ë†ËœÃ¨Â·â€˜', desc: 'Ã¦Â­Â£Ã¥Â¼ÂÃ§Â«Å¾Ã¦Å â‚¬Ã¨Â·Â¯Ã§ÂºÂ¿Ã¯Â¼Ë†Ã¦Ë†ÂªÃ¦Â­Â¢Ã¯Â¼Å¡120 Ã¥Ë†â€ Ã©â€™Å¸Ã¯Â¼â€°' },
+          { hotkey: 'C', icon: 'Ã¢Å¡Â¡', title: '21K Ã¥ÂÅ Ã§Â¨â€¹Ã©Â©Â¬Ã¦â€¹â€°Ã¦ÂÂ¾', desc: 'Ã©â‚¬â€šÃ¥ÂË†Ã¨Â®Â­Ã§Â»Æ’Ã©â‚¬â€°Ã¦â€°â€¹Ã§Å¡â€žÃ¨â‚¬ÂÃ¥Å â€ºÃ¦Å’â€˜Ã¦Ë†ËœÃ¯Â¼Ë†Ã¦Ë†ÂªÃ¦Â­Â¢Ã¯Â¼Å¡3 Ã¥Â°ÂÃ¦â€”Â¶Ã¯Â¼â€°' }
         ], defaultIndex: 1 },
-        { category: '04 • 出生日期', title: '您的出生日期是？', subtitle: '用于年龄组验证和证书发放。', defaultValue: '1994-08-15' },
-        { category: '05 • 跑步经验', title: '您多久跑一次步？（1–5）', subtitle: '1 = 新手，5 = 每周跑步超过三次。', defaultValue: 3 }
+        { category: '04 Ã¢â‚¬Â¢ Ã¥â€¡ÂºÃ§â€Å¸Ã¦â€”Â¥Ã¦Å“Å¸', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¥â€¡ÂºÃ§â€Å¸Ã¦â€”Â¥Ã¦Å“Å¸Ã¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã§â€Â¨Ã¤ÂºÅ½Ã¥Â¹Â´Ã©Â¾â€žÃ§Â»â€žÃ©ÂªÅ’Ã¨Â¯ÂÃ¥â€™Å’Ã¨Â¯ÂÃ¤Â¹Â¦Ã¥Ââ€˜Ã¦â€Â¾Ã£â‚¬â€š', defaultValue: '1994-08-15' },
+        { category: '05 Ã¢â‚¬Â¢ Ã¨Â·â€˜Ã¦Â­Â¥Ã§Â»ÂÃ©ÂªÅ’', title: 'Ã¦â€šÂ¨Ã¥Â¤Å¡Ã¤Â¹â€¦Ã¨Â·â€˜Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¦Â­Â¥Ã¯Â¼Å¸Ã¯Â¼Ë†1Ã¢â‚¬â€œ5Ã¯Â¼â€°', subtitle: '1 = Ã¦â€“Â°Ã¦â€°â€¹Ã¯Â¼Å’5 = Ã¦Â¯ÂÃ¥â€˜Â¨Ã¨Â·â€˜Ã¦Â­Â¥Ã¨Â¶â€¦Ã¨Â¿â€¡Ã¤Â¸â€°Ã¦Â¬Â¡Ã£â‚¬â€š', defaultValue: 3 }
       ]
     },
     order: {
-      companyName: '创意工作室预售与订单',
-      subText: '订单与预售门户 • 直接记录在 Google Sheet',
-      categoryTag: '预售与订单',
-      categoryLabel: '订单与预售',
-      categoryDesc: '产品订单、预售、预约与付款确认。',
-      slug: '订单与预售',
+      companyName: 'Ã¥Ë†â€ºÃ¦â€žÂÃ¥Â·Â¥Ã¤Â½Å“Ã¥Â®Â¤Ã©Â¢â€žÃ¥â€Â®Ã¤Â¸Å½Ã¨Â®Â¢Ã¥Ââ€¢',
+      subText: 'Ã¨Â®Â¢Ã¥Ââ€¢Ã¤Â¸Å½Ã©Â¢â€žÃ¥â€Â®Ã©â€”Â¨Ã¦Ë†Â· Ã¢â‚¬Â¢ Ã§â€ºÂ´Ã¦Å½Â¥Ã¨Â®Â°Ã¥Â½â€¢Ã¥Å“Â¨ Google Sheet',
+      categoryTag: 'Ã©Â¢â€žÃ¥â€Â®Ã¤Â¸Å½Ã¨Â®Â¢Ã¥Ââ€¢',
+      categoryLabel: 'Ã¨Â®Â¢Ã¥Ââ€¢Ã¤Â¸Å½Ã©Â¢â€žÃ¥â€Â®',
+      categoryDesc: 'Ã¤ÂºÂ§Ã¥â€œÂÃ¨Â®Â¢Ã¥Ââ€¢Ã£â‚¬ÂÃ©Â¢â€žÃ¥â€Â®Ã£â‚¬ÂÃ©Â¢â€žÃ§ÂºÂ¦Ã¤Â¸Å½Ã¤Â»ËœÃ¦Â¬Â¾Ã§Â¡Â®Ã¨Â®Â¤Ã£â‚¬â€š',
+      slug: 'Ã¨Â®Â¢Ã¥Ââ€¢Ã¤Â¸Å½Ã©Â¢â€žÃ¥â€Â®',
       questions: [
-        { category: '01 • 订购人信息', title: '您的姓名或公司名称是？', subtitle: '该名称用于订单身份和发票。', placeholder: '示例：Nadia Creative Studio', defaultValue: 'Nadia Creative Studio' },
-        { category: '02 • 订单类型', title: '请选择您想订购的产品或服务：', subtitle: '请选择最符合您需求的主要订单。', options: [
-          { hotkey: 'A', icon: '🎨', title: '品牌与标志设计', desc: '视觉识别包、品牌指南与基础素材' },
-          { hotkey: 'B', icon: '📦', title: '产品包装', desc: '包装盒、标签与可印刷样机' },
-          { hotkey: 'C', icon: '📱', title: '数字内容与 campaign', desc: 'Instagram 图文、横幅与广告素材' }
+        { category: '01 Ã¢â‚¬Â¢ Ã¨Â®Â¢Ã¨Â´Â­Ã¤ÂºÂºÃ¤Â¿Â¡Ã¦ÂÂ¯', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â§â€œÃ¥ÂÂÃ¦Ë†â€“Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¥ÂÂÃ§Â§Â°Ã¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â¥Ã¥ÂÂÃ§Â§Â°Ã§â€Â¨Ã¤ÂºÅ½Ã¨Â®Â¢Ã¥Ââ€¢Ã¨ÂºÂ«Ã¤Â»Â½Ã¥â€™Å’Ã¥Ââ€˜Ã§Â¥Â¨Ã£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Nadia Creative Studio', defaultValue: 'Nadia Creative Studio' },
+        { category: '02 Ã¢â‚¬Â¢ Ã¨Â®Â¢Ã¥Ââ€¢Ã§Â±Â»Ã¥Å¾â€¹', title: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€šÂ¨Ã¦Æ’Â³Ã¨Â®Â¢Ã¨Â´Â­Ã§Å¡â€žÃ¤ÂºÂ§Ã¥â€œÂÃ¦Ë†â€“Ã¦Å“ÂÃ¥Å Â¡Ã¯Â¼Å¡', subtitle: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¦Å“â‚¬Ã§Â¬Â¦Ã¥ÂË†Ã¦â€šÂ¨Ã©Å“â‚¬Ã¦Â±â€šÃ§Å¡â€žÃ¤Â¸Â»Ã¨Â¦ÂÃ¨Â®Â¢Ã¥Ââ€¢Ã£â‚¬â€š', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'Ã¥â€œÂÃ§â€°Å’Ã¤Â¸Å½Ã¦Â â€¡Ã¥Â¿â€”Ã¨Â®Â¾Ã¨Â®Â¡', desc: 'Ã¨Â§â€ Ã¨Â§â€°Ã¨Â¯â€ Ã¥Ë†Â«Ã¥Å’â€¦Ã£â‚¬ÂÃ¥â€œÂÃ§â€°Å’Ã¦Å’â€¡Ã¥Ââ€”Ã¤Â¸Å½Ã¥Å¸ÂºÃ§Â¡â‚¬Ã§Â´Â Ã¦ÂÂ' },
+          { hotkey: 'B', icon: 'Ã°Å¸â€œÂ¦', title: 'Ã¤ÂºÂ§Ã¥â€œÂÃ¥Å’â€¦Ã¨Â£â€¦', desc: 'Ã¥Å’â€¦Ã¨Â£â€¦Ã§â€ºâ€™Ã£â‚¬ÂÃ¦Â â€¡Ã§Â­Â¾Ã¤Â¸Å½Ã¥ÂÂ¯Ã¥ÂÂ°Ã¥Ë†Â·Ã¦Â Â·Ã¦Å“Âº' },
+          { hotkey: 'C', icon: 'Ã°Å¸â€œÂ±', title: 'Ã¦â€¢Â°Ã¥Â­â€”Ã¥â€ â€¦Ã¥Â®Â¹Ã¤Â¸Å½ campaign', desc: 'Instagram Ã¥â€ºÂ¾Ã¦â€“â€¡Ã£â‚¬ÂÃ¦Â¨ÂªÃ¥Â¹â€¦Ã¤Â¸Å½Ã¥Â¹Â¿Ã¥â€˜Å Ã§Â´Â Ã¦ÂÂ' }
         ], defaultIndex: 0 },
-        { category: '03 • 订单详情', title: '请说明您的订单详情：', subtitle: '请说明数量、尺寸、偏好以及给卖家的特别备注。', placeholder: '示例：50 个咖啡包装盒，哑光工艺，正面有标志贴纸...', defaultValue: '我希望为精品咖啡产品制作环保包装，呈现现代而温暖的感觉。' },
-        { category: '04 • 交付目标', title: '您的目标交付日期是？', subtitle: '我们会根据此日期调整生产安排。', defaultValue: '2026-12-15' },
-        { category: '05 • 订单参考', title: '上传参考文件或粘贴文档链接：', subtitle: '可以使用图片/PDF 文件，或已准备好的 Drive/Figma 链接。', placeholder: 'https://drive.google.com/...' }
+        { category: '03 Ã¢â‚¬Â¢ Ã¨Â®Â¢Ã¥Ââ€¢Ã¨Â¯Â¦Ã¦Æ’â€¦', title: 'Ã¨Â¯Â·Ã¨Â¯Â´Ã¦ËœÅ½Ã¦â€šÂ¨Ã§Å¡â€žÃ¨Â®Â¢Ã¥Ââ€¢Ã¨Â¯Â¦Ã¦Æ’â€¦Ã¯Â¼Å¡', subtitle: 'Ã¨Â¯Â·Ã¨Â¯Â´Ã¦ËœÅ½Ã¦â€¢Â°Ã©â€¡ÂÃ£â‚¬ÂÃ¥Â°ÂºÃ¥Â¯Â¸Ã£â‚¬ÂÃ¥ÂÂÃ¥Â¥Â½Ã¤Â»Â¥Ã¥ÂÅ Ã§Â»â„¢Ã¥Ââ€“Ã¥Â®Â¶Ã§Å¡â€žÃ§â€°Â¹Ã¥Ë†Â«Ã¥Â¤â€¡Ã¦Â³Â¨Ã£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡50 Ã¤Â¸ÂªÃ¥â€™â€“Ã¥â€¢Â¡Ã¥Å’â€¦Ã¨Â£â€¦Ã§â€ºâ€™Ã¯Â¼Å’Ã¥â€œâ€˜Ã¥â€¦â€°Ã¥Â·Â¥Ã¨â€°ÂºÃ¯Â¼Å’Ã¦Â­Â£Ã©ÂÂ¢Ã¦Å“â€°Ã¦Â â€¡Ã¥Â¿â€”Ã¨Â´Â´Ã§ÂºÂ¸...', defaultValue: 'Ã¦Ë†â€˜Ã¥Â¸Å’Ã¦Å“â€ºÃ¤Â¸ÂºÃ§Â²Â¾Ã¥â€œÂÃ¥â€™â€“Ã¥â€¢Â¡Ã¤ÂºÂ§Ã¥â€œÂÃ¥Ë†Â¶Ã¤Â½Å“Ã§Å½Â¯Ã¤Â¿ÂÃ¥Å’â€¦Ã¨Â£â€¦Ã¯Â¼Å’Ã¥â€˜Ë†Ã§Å½Â°Ã§Å½Â°Ã¤Â»Â£Ã¨â‚¬Å’Ã¦Â¸Â©Ã¦Å¡â€“Ã§Å¡â€žÃ¦â€žÅ¸Ã¨Â§â€°Ã£â‚¬â€š' },
+        { category: '04 Ã¢â‚¬Â¢ Ã¤ÂºÂ¤Ã¤Â»ËœÃ§â€ºÂ®Ã¦Â â€¡', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ§â€ºÂ®Ã¦Â â€¡Ã¤ÂºÂ¤Ã¤Â»ËœÃ¦â€”Â¥Ã¦Å“Å¸Ã¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã¦Ë†â€˜Ã¤Â»Â¬Ã¤Â¼Å¡Ã¦Â Â¹Ã¦ÂÂ®Ã¦Â­Â¤Ã¦â€”Â¥Ã¦Å“Å¸Ã¨Â°Æ’Ã¦â€¢Â´Ã§â€Å¸Ã¤ÂºÂ§Ã¥Â®â€°Ã¦Å½â€™Ã£â‚¬â€š', defaultValue: '2026-12-15' },
+        { category: '05 Ã¢â‚¬Â¢ Ã¨Â®Â¢Ã¥Ââ€¢Ã¥Ââ€šÃ¨â‚¬Æ’', title: 'Ã¤Â¸Å Ã¤Â¼Â Ã¥Ââ€šÃ¨â‚¬Æ’Ã¦â€“â€¡Ã¤Â»Â¶Ã¦Ë†â€“Ã§Â²ËœÃ¨Â´Â´Ã¦â€“â€¡Ã¦Â¡Â£Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å¡', subtitle: 'Ã¥ÂÂ¯Ã¤Â»Â¥Ã¤Â½Â¿Ã§â€Â¨Ã¥â€ºÂ¾Ã§â€°â€¡/PDF Ã¦â€“â€¡Ã¤Â»Â¶Ã¯Â¼Å’Ã¦Ë†â€“Ã¥Â·Â²Ã¥â€¡â€ Ã¥Â¤â€¡Ã¥Â¥Â½Ã§Å¡â€ž Drive/Figma Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š', placeholder: 'https://drive.google.com/...' }
       ]
     },
     class: {
-      companyName: '努山塔拉创意学院',
-      subText: '课程与培训报名 • 连接 Google Sheet',
-      categoryTag: '2026 课程报名',
-      categoryLabel: '课程 / 培训班报名',
-      categoryDesc: '课程、培训、工作坊与学习计划报名。',
-      slug: '创意课程报名-2026',
+      companyName: 'Ã¥Å ÂªÃ¥Â±Â±Ã¥Â¡â€Ã¦â€¹â€°Ã¥Ë†â€ºÃ¦â€žÂÃ¥Â­Â¦Ã©â„¢Â¢',
+      subText: 'Ã¨Â¯Â¾Ã§Â¨â€¹Ã¤Â¸Å½Ã¥Å¸Â¹Ã¨Â®Â­Ã¦Å Â¥Ã¥ÂÂ Ã¢â‚¬Â¢ Ã¨Â¿Å¾Ã¦Å½Â¥ Google Sheet',
+      categoryTag: '2026 Ã¨Â¯Â¾Ã§Â¨â€¹Ã¦Å Â¥Ã¥ÂÂ',
+      categoryLabel: 'Ã¨Â¯Â¾Ã§Â¨â€¹ / Ã¥Å¸Â¹Ã¨Â®Â­Ã§ÂÂ­Ã¦Å Â¥Ã¥ÂÂ',
+      categoryDesc: 'Ã¨Â¯Â¾Ã§Â¨â€¹Ã£â‚¬ÂÃ¥Å¸Â¹Ã¨Â®Â­Ã£â‚¬ÂÃ¥Â·Â¥Ã¤Â½Å“Ã¥ÂÅ Ã¤Â¸Å½Ã¥Â­Â¦Ã¤Â¹Â Ã¨Â®Â¡Ã¥Ë†â€™Ã¦Å Â¥Ã¥ÂÂÃ£â‚¬â€š',
+      slug: 'Ã¥Ë†â€ºÃ¦â€žÂÃ¨Â¯Â¾Ã§Â¨â€¹Ã¦Å Â¥Ã¥ÂÂ-2026',
       questions: [
-        { category: '01 • 参与者信息', title: '学员全名是？', subtitle: '该姓名将出现在证书和班级名单上。', placeholder: '参与者全名...', defaultValue: 'Raka Pratama' },
-        { category: '02 • 参与者联系方式', title: '用于接收课程安排通知的 WhatsApp 号码：', subtitle: '课程通知和资料将发送至该号码。', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-2222-3333' },
-        { category: '03 • 课程意向', title: '请选择您想参加的学习项目：', subtitle: '每个项目的导师、模块和案例都不同。', options: [
-          { hotkey: 'A', icon: '🎨', title: 'UI/UX 设计基础', desc: '调研、线框图、原型与视觉设计' },
-          { hotkey: 'B', icon: '💻', title: '全栈开发', desc: '前端、后端、数据库与部署' },
-          { hotkey: 'C', icon: '📈', title: '数字营销', desc: 'SEO、付费广告、数据分析与内容' }
+        { category: '01 Ã¢â‚¬Â¢ Ã¥Ââ€šÃ¤Â¸Å½Ã¨â‚¬â€¦Ã¤Â¿Â¡Ã¦ÂÂ¯', title: 'Ã¥Â­Â¦Ã¥â€˜ËœÃ¥â€¦Â¨Ã¥ÂÂÃ¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â¥Ã¥Â§â€œÃ¥ÂÂÃ¥Â°â€ Ã¥â€¡ÂºÃ§Å½Â°Ã¥Å“Â¨Ã¨Â¯ÂÃ¤Â¹Â¦Ã¥â€™Å’Ã§ÂÂ­Ã§ÂºÂ§Ã¥ÂÂÃ¥Ââ€¢Ã¤Â¸Å Ã£â‚¬â€š', placeholder: 'Ã¥Ââ€šÃ¤Â¸Å½Ã¨â‚¬â€¦Ã¥â€¦Â¨Ã¥ÂÂ...', defaultValue: 'Raka Pratama' },
+        { category: '02 Ã¢â‚¬Â¢ Ã¥Ââ€šÃ¤Â¸Å½Ã¨â‚¬â€¦Ã¨Ââ€Ã§Â³Â»Ã¦â€“Â¹Ã¥Â¼Â', title: 'Ã§â€Â¨Ã¤ÂºÅ½Ã¦Å½Â¥Ã¦â€Â¶Ã¨Â¯Â¾Ã§Â¨â€¹Ã¥Â®â€°Ã¦Å½â€™Ã©â‚¬Å¡Ã§Å¸Â¥Ã§Å¡â€ž WhatsApp Ã¥ÂÂ·Ã§Â ÂÃ¯Â¼Å¡', subtitle: 'Ã¨Â¯Â¾Ã§Â¨â€¹Ã©â‚¬Å¡Ã§Å¸Â¥Ã¥â€™Å’Ã¨Âµâ€žÃ¦â€“â„¢Ã¥Â°â€ Ã¥Ââ€˜Ã©â‚¬ÂÃ¨â€¡Â³Ã¨Â¯Â¥Ã¥ÂÂ·Ã§Â ÂÃ£â‚¬â€š', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-2222-3333' },
+        { category: '03 Ã¢â‚¬Â¢ Ã¨Â¯Â¾Ã§Â¨â€¹Ã¦â€žÂÃ¥Ââ€˜', title: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€šÂ¨Ã¦Æ’Â³Ã¥Ââ€šÃ¥Å Â Ã§Å¡â€žÃ¥Â­Â¦Ã¤Â¹Â Ã©Â¡Â¹Ã§â€ºÂ®Ã¯Â¼Å¡', subtitle: 'Ã¦Â¯ÂÃ¤Â¸ÂªÃ©Â¡Â¹Ã§â€ºÂ®Ã§Å¡â€žÃ¥Â¯Â¼Ã¥Â¸Ë†Ã£â‚¬ÂÃ¦Â¨Â¡Ã¥Ââ€”Ã¥â€™Å’Ã¦Â¡Ë†Ã¤Â¾â€¹Ã©Æ’Â½Ã¤Â¸ÂÃ¥ÂÅ’Ã£â‚¬â€š', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'UI/UX Ã¨Â®Â¾Ã¨Â®Â¡Ã¥Å¸ÂºÃ§Â¡â‚¬', desc: 'Ã¨Â°Æ’Ã§Â â€Ã£â‚¬ÂÃ§ÂºÂ¿Ã¦Â¡â€ Ã¥â€ºÂ¾Ã£â‚¬ÂÃ¥Å½Å¸Ã¥Å¾â€¹Ã¤Â¸Å½Ã¨Â§â€ Ã¨Â§â€°Ã¨Â®Â¾Ã¨Â®Â¡' },
+          { hotkey: 'B', icon: 'Ã°Å¸â€™Â»', title: 'Ã¥â€¦Â¨Ã¦Â Ë†Ã¥Â¼â‚¬Ã¥Ââ€˜', desc: 'Ã¥â€°ÂÃ§Â«Â¯Ã£â‚¬ÂÃ¥ÂÅ½Ã§Â«Â¯Ã£â‚¬ÂÃ¦â€¢Â°Ã¦ÂÂ®Ã¥Âºâ€œÃ¤Â¸Å½Ã©Æ’Â¨Ã§Â½Â²' },
+          { hotkey: 'C', icon: 'Ã°Å¸â€œË†', title: 'Ã¦â€¢Â°Ã¥Â­â€”Ã¨ÂÂ¥Ã©â€â‚¬', desc: 'SEOÃ£â‚¬ÂÃ¤Â»ËœÃ¨Â´Â¹Ã¥Â¹Â¿Ã¥â€˜Å Ã£â‚¬ÂÃ¦â€¢Â°Ã¦ÂÂ®Ã¥Ë†â€ Ã¦Å¾ÂÃ¤Â¸Å½Ã¥â€ â€¦Ã¥Â®Â¹' }
         ], defaultIndex: 0 },
-        { category: '04 • 开始学习', title: '您想什么时候开始学习？', subtitle: '我们会将您安排到最近的班级。', defaultValue: '2026-12-05' },
-        { category: '05 • 学习目标', title: '请简要说明您的学习目标：', subtitle: '告诉我们您完成该项目后想达成什么。', placeholder: '示例：建立 UI/UX 作品集并为求职做好准备...', defaultValue: '我想掌握数字产品设计并建立专业作品集。' }
+        { category: '04 Ã¢â‚¬Â¢ Ã¥Â¼â‚¬Ã¥Â§â€¹Ã¥Â­Â¦Ã¤Â¹Â ', title: 'Ã¦â€šÂ¨Ã¦Æ’Â³Ã¤Â»â‚¬Ã¤Â¹Ë†Ã¦â€”Â¶Ã¥â‚¬â„¢Ã¥Â¼â‚¬Ã¥Â§â€¹Ã¥Â­Â¦Ã¤Â¹Â Ã¯Â¼Å¸', subtitle: 'Ã¦Ë†â€˜Ã¤Â»Â¬Ã¤Â¼Å¡Ã¥Â°â€ Ã¦â€šÂ¨Ã¥Â®â€°Ã¦Å½â€™Ã¥Ë†Â°Ã¦Å“â‚¬Ã¨Â¿â€˜Ã§Å¡â€žÃ§ÂÂ­Ã§ÂºÂ§Ã£â‚¬â€š', defaultValue: '2026-12-05' },
+        { category: '05 Ã¢â‚¬Â¢ Ã¥Â­Â¦Ã¤Â¹Â Ã§â€ºÂ®Ã¦Â â€¡', title: 'Ã¨Â¯Â·Ã§Â®â‚¬Ã¨Â¦ÂÃ¨Â¯Â´Ã¦ËœÅ½Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â­Â¦Ã¤Â¹Â Ã§â€ºÂ®Ã¦Â â€¡Ã¯Â¼Å¡', subtitle: 'Ã¥â€˜Å Ã¨Â¯â€°Ã¦Ë†â€˜Ã¤Â»Â¬Ã¦â€šÂ¨Ã¥Â®Å’Ã¦Ë†ÂÃ¨Â¯Â¥Ã©Â¡Â¹Ã§â€ºÂ®Ã¥ÂÅ½Ã¦Æ’Â³Ã¨Â¾Â¾Ã¦Ë†ÂÃ¤Â»â‚¬Ã¤Â¹Ë†Ã£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Ã¥Â»ÂºÃ§Â«â€¹ UI/UX Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ Ã¥Â¹Â¶Ã¤Â¸ÂºÃ¦Â±â€šÃ¨ÂÅ’Ã¥ÂÅ¡Ã¥Â¥Â½Ã¥â€¡â€ Ã¥Â¤â€¡...', defaultValue: 'Ã¦Ë†â€˜Ã¦Æ’Â³Ã¦Å½Å’Ã¦ÂÂ¡Ã¦â€¢Â°Ã¥Â­â€”Ã¤ÂºÂ§Ã¥â€œÂÃ¨Â®Â¾Ã¨Â®Â¡Ã¥Â¹Â¶Ã¥Â»ÂºÃ§Â«â€¹Ã¤Â¸â€œÃ¤Â¸Å¡Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ Ã£â‚¬â€š' }
       ]
     },
     survey: {
-      companyName: '客户研究与体验团队',
-      subText: '简短问卷与客户反馈 • 数据进入 Google Sheet',
-      categoryTag: '客户洞察问卷',
-      categoryLabel: '问卷与客户反馈',
-      categoryDesc: '反馈、评价、简短问卷与满意度测量。',
-      slug: '客户反馈问卷',
+      companyName: 'Ã¥Â®Â¢Ã¦Ë†Â·Ã§Â â€Ã§Â©Â¶Ã¤Â¸Å½Ã¤Â½â€œÃ©ÂªÅ’Ã¥â€ºÂ¢Ã©ËœÅ¸',
+      subText: 'Ã§Â®â‚¬Ã§Å¸Â­Ã©â€”Â®Ã¥ÂÂ·Ã¤Â¸Å½Ã¥Â®Â¢Ã¦Ë†Â·Ã¥ÂÂÃ©Â¦Ë† Ã¢â‚¬Â¢ Ã¦â€¢Â°Ã¦ÂÂ®Ã¨Â¿â€ºÃ¥â€¦Â¥ Google Sheet',
+      categoryTag: 'Ã¥Â®Â¢Ã¦Ë†Â·Ã¦Â´Å¾Ã¥Â¯Å¸Ã©â€”Â®Ã¥ÂÂ·',
+      categoryLabel: 'Ã©â€”Â®Ã¥ÂÂ·Ã¤Â¸Å½Ã¥Â®Â¢Ã¦Ë†Â·Ã¥ÂÂÃ©Â¦Ë†',
+      categoryDesc: 'Ã¥ÂÂÃ©Â¦Ë†Ã£â‚¬ÂÃ¨Â¯â€žÃ¤Â»Â·Ã£â‚¬ÂÃ§Â®â‚¬Ã§Å¸Â­Ã©â€”Â®Ã¥ÂÂ·Ã¤Â¸Å½Ã¦Â»Â¡Ã¦â€žÂÃ¥ÂºÂ¦Ã¦Âµâ€¹Ã©â€¡ÂÃ£â‚¬â€š',
+      slug: 'Ã¥Â®Â¢Ã¦Ë†Â·Ã¥ÂÂÃ©Â¦Ë†Ã©â€”Â®Ã¥ÂÂ·',
       questions: [
-        { category: '01 • 受访者信息', title: '受访者姓名（可匿名）：', subtitle: '可以填写昵称；如需匿名请留空。', placeholder: '示例：忠实客户', defaultValue: '忠实客户' },
-        { category: '02 • 信息来源', title: '您第一次从哪里了解到我们？', subtitle: '请选择您印象最深的一个来源。', options: [
-          { hotkey: 'A', icon: '📱', title: '社交媒体', desc: 'Instagram、TikTok 或类似平台' },
-          { hotkey: 'B', icon: '🤝', title: '朋友推荐', desc: '来自朋友、家人或同事的分享' },
-          { hotkey: 'C', icon: '📧', title: '广告 / 邮件', desc: '数字广告、新闻邮件或邮件促销' },
-          { hotkey: 'D', icon: '✨', title: '其他', desc: '此处未列出的其他来源' }
+        { category: '01 Ã¢â‚¬Â¢ Ã¥Ââ€”Ã¨Â®Â¿Ã¨â‚¬â€¦Ã¤Â¿Â¡Ã¦ÂÂ¯', title: 'Ã¥Ââ€”Ã¨Â®Â¿Ã¨â‚¬â€¦Ã¥Â§â€œÃ¥ÂÂÃ¯Â¼Ë†Ã¥ÂÂ¯Ã¥Å’Â¿Ã¥ÂÂÃ¯Â¼â€°Ã¯Â¼Å¡', subtitle: 'Ã¥ÂÂ¯Ã¤Â»Â¥Ã¥Â¡Â«Ã¥â€ â„¢Ã¦ËœÂµÃ§Â§Â°Ã¯Â¼â€ºÃ¥Â¦â€šÃ©Å“â‚¬Ã¥Å’Â¿Ã¥ÂÂÃ¨Â¯Â·Ã§â€¢â„¢Ã§Â©ÂºÃ£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Ã¥Â¿Â Ã¥Â®Å¾Ã¥Â®Â¢Ã¦Ë†Â·', defaultValue: 'Ã¥Â¿Â Ã¥Â®Å¾Ã¥Â®Â¢Ã¦Ë†Â·' },
+        { category: '02 Ã¢â‚¬Â¢ Ã¤Â¿Â¡Ã¦ÂÂ¯Ã¦ÂÂ¥Ã¦ÂºÂ', title: 'Ã¦â€šÂ¨Ã§Â¬Â¬Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¤Â»Å½Ã¥â€œÂªÃ©â€¡Å’Ã¤Âºâ€ Ã¨Â§Â£Ã¥Ë†Â°Ã¦Ë†â€˜Ã¤Â»Â¬Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€šÂ¨Ã¥ÂÂ°Ã¨Â±Â¡Ã¦Å“â‚¬Ã¦Â·Â±Ã§Å¡â€žÃ¤Â¸â‚¬Ã¤Â¸ÂªÃ¦ÂÂ¥Ã¦ÂºÂÃ£â‚¬â€š', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸â€œÂ±', title: 'Ã§Â¤Â¾Ã¤ÂºÂ¤Ã¥Âªâ€™Ã¤Â½â€œ', desc: 'InstagramÃ£â‚¬ÂTikTok Ã¦Ë†â€“Ã§Â±Â»Ã¤Â¼Â¼Ã¥Â¹Â³Ã¥ÂÂ°' },
+          { hotkey: 'B', icon: 'Ã°Å¸Â¤Â', title: 'Ã¦Å“â€¹Ã¥Ââ€¹Ã¦Å½Â¨Ã¨ÂÂ', desc: 'Ã¦ÂÂ¥Ã¨â€¡ÂªÃ¦Å“â€¹Ã¥Ââ€¹Ã£â‚¬ÂÃ¥Â®Â¶Ã¤ÂºÂºÃ¦Ë†â€“Ã¥ÂÅ’Ã¤Âºâ€¹Ã§Å¡â€žÃ¥Ë†â€ Ã¤ÂºÂ«' },
+          { hotkey: 'C', icon: 'Ã°Å¸â€œÂ§', title: 'Ã¥Â¹Â¿Ã¥â€˜Å  / Ã©â€šÂ®Ã¤Â»Â¶', desc: 'Ã¦â€¢Â°Ã¥Â­â€”Ã¥Â¹Â¿Ã¥â€˜Å Ã£â‚¬ÂÃ¦â€“Â°Ã©â€”Â»Ã©â€šÂ®Ã¤Â»Â¶Ã¦Ë†â€“Ã©â€šÂ®Ã¤Â»Â¶Ã¤Â¿Æ’Ã©â€â‚¬' },
+          { hotkey: 'D', icon: 'Ã¢Å“Â¨', title: 'Ã¥â€¦Â¶Ã¤Â»â€“', desc: 'Ã¦Â­Â¤Ã¥Â¤â€žÃ¦Å“ÂªÃ¥Ë†â€”Ã¥â€¡ÂºÃ§Å¡â€žÃ¥â€¦Â¶Ã¤Â»â€“Ã¦ÂÂ¥Ã¦ÂºÂ' }
         ], defaultIndex: 0 },
-        { category: '03 • 评分', title: '您对我们的服务满意吗？（1–5）', subtitle: '1 = 不满意，5 = 非常满意。', defaultValue: 4 },
-        { category: '04 • 访问日期', title: '您最近一次使用我们的服务是什么时候？', subtitle: '有助于我们将反馈关联到特定时间段。', defaultValue: '2026-11-20' },
-        { category: '05 • 开放反馈', title: '我们可以改进什么？', subtitle: '请用您自己的语言描述体验。', placeholder: '请在此写下反馈、建议或肯定...', defaultValue: '服务友好、流程快速。如果菜单选择更多就更好了。' }
+        { category: '03 Ã¢â‚¬Â¢ Ã¨Â¯â€žÃ¥Ë†â€ ', title: 'Ã¦â€šÂ¨Ã¥Â¯Â¹Ã¦Ë†â€˜Ã¤Â»Â¬Ã§Å¡â€žÃ¦Å“ÂÃ¥Å Â¡Ã¦Â»Â¡Ã¦â€žÂÃ¥Ââ€”Ã¯Â¼Å¸Ã¯Â¼Ë†1Ã¢â‚¬â€œ5Ã¯Â¼â€°', subtitle: '1 = Ã¤Â¸ÂÃ¦Â»Â¡Ã¦â€žÂÃ¯Â¼Å’5 = Ã©ÂÅ¾Ã¥Â¸Â¸Ã¦Â»Â¡Ã¦â€žÂÃ£â‚¬â€š', defaultValue: 4 },
+        { category: '04 Ã¢â‚¬Â¢ Ã¨Â®Â¿Ã©â€”Â®Ã¦â€”Â¥Ã¦Å“Å¸', title: 'Ã¦â€šÂ¨Ã¦Å“â‚¬Ã¨Â¿â€˜Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¤Â½Â¿Ã§â€Â¨Ã¦Ë†â€˜Ã¤Â»Â¬Ã§Å¡â€žÃ¦Å“ÂÃ¥Å Â¡Ã¦ËœÂ¯Ã¤Â»â‚¬Ã¤Â¹Ë†Ã¦â€”Â¶Ã¥â‚¬â„¢Ã¯Â¼Å¸', subtitle: 'Ã¦Å“â€°Ã¥Å Â©Ã¤ÂºÅ½Ã¦Ë†â€˜Ã¤Â»Â¬Ã¥Â°â€ Ã¥ÂÂÃ©Â¦Ë†Ã¥â€¦Â³Ã¨Ââ€Ã¥Ë†Â°Ã§â€°Â¹Ã¥Â®Å¡Ã¦â€”Â¶Ã©â€”Â´Ã¦Â®ÂµÃ£â‚¬â€š', defaultValue: '2026-11-20' },
+        { category: '05 Ã¢â‚¬Â¢ Ã¥Â¼â‚¬Ã¦â€Â¾Ã¥ÂÂÃ©Â¦Ë†', title: 'Ã¦Ë†â€˜Ã¤Â»Â¬Ã¥ÂÂ¯Ã¤Â»Â¥Ã¦â€Â¹Ã¨Â¿â€ºÃ¤Â»â‚¬Ã¤Â¹Ë†Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â·Ã§â€Â¨Ã¦â€šÂ¨Ã¨â€¡ÂªÃ¥Â·Â±Ã§Å¡â€žÃ¨Â¯Â­Ã¨Â¨â‚¬Ã¦ÂÂÃ¨Â¿Â°Ã¤Â½â€œÃ©ÂªÅ’Ã£â‚¬â€š', placeholder: 'Ã¨Â¯Â·Ã¥Å“Â¨Ã¦Â­Â¤Ã¥â€ â„¢Ã¤Â¸â€¹Ã¥ÂÂÃ©Â¦Ë†Ã£â‚¬ÂÃ¥Â»ÂºÃ¨Â®Â®Ã¦Ë†â€“Ã¨â€šÂ¯Ã¥Â®Å¡...', defaultValue: 'Ã¦Å“ÂÃ¥Å Â¡Ã¥Ââ€¹Ã¥Â¥Â½Ã£â‚¬ÂÃ¦ÂµÂÃ§Â¨â€¹Ã¥Â¿Â«Ã©â‚¬Å¸Ã£â‚¬â€šÃ¥Â¦â€šÃ¦Å¾Å“Ã¨ÂÅ“Ã¥Ââ€¢Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€ºÂ´Ã¥Â¤Å¡Ã¥Â°Â±Ã¦â€ºÂ´Ã¥Â¥Â½Ã¤Âºâ€ Ã£â‚¬â€š' }
       ]
     },
     brief: {
-      companyName: '创意 Brief 与服务工作室',
-      subText: '项目 Brief 与服务请求门户 • 连接 Google Sheet',
-      categoryTag: '客户 Brief 门户',
-      categoryLabel: '客户 Brief 与服务请求',
-      categoryDesc: '项目 brief、服务请求与客户订单目标。',
-      slug: '客户-brief-服务',
+      companyName: 'Ã¥Ë†â€ºÃ¦â€žÂ Brief Ã¤Â¸Å½Ã¦Å“ÂÃ¥Å Â¡Ã¥Â·Â¥Ã¤Â½Å“Ã¥Â®Â¤',
+      subText: 'Ã©Â¡Â¹Ã§â€ºÂ® Brief Ã¤Â¸Å½Ã¦Å“ÂÃ¥Å Â¡Ã¨Â¯Â·Ã¦Â±â€šÃ©â€”Â¨Ã¦Ë†Â· Ã¢â‚¬Â¢ Ã¨Â¿Å¾Ã¦Å½Â¥ Google Sheet',
+      categoryTag: 'Ã¥Â®Â¢Ã¦Ë†Â· Brief Ã©â€”Â¨Ã¦Ë†Â·',
+      categoryLabel: 'Ã¥Â®Â¢Ã¦Ë†Â· Brief Ã¤Â¸Å½Ã¦Å“ÂÃ¥Å Â¡Ã¨Â¯Â·Ã¦Â±â€š',
+      categoryDesc: 'Ã©Â¡Â¹Ã§â€ºÂ® briefÃ£â‚¬ÂÃ¦Å“ÂÃ¥Å Â¡Ã¨Â¯Â·Ã¦Â±â€šÃ¤Â¸Å½Ã¥Â®Â¢Ã¦Ë†Â·Ã¨Â®Â¢Ã¥Ââ€¢Ã§â€ºÂ®Ã¦Â â€¡Ã£â‚¬â€š',
+      slug: 'Ã¥Â®Â¢Ã¦Ë†Â·-brief-Ã¦Å“ÂÃ¥Å Â¡',
       questions: [
-        { category: '01 • 客户联系人', title: '请问您的姓名是？', subtitle: '该姓名用于项目后续沟通。', placeholder: '全名或称呼...', defaultValue: 'Dimas Creative' },
-        { category: '02 • 企业名称', title: '您的企业或品牌名称是？', subtitle: '请填写品牌、企业或组织名称。', placeholder: '示例：Kopi Senja Roastery', defaultValue: 'Studio Dimas' },
-        { category: '03 • 服务类型', title: '请选择您需要的服务：', subtitle: '请选择一项主要服务作为工作重点。', options: [
-          { hotkey: 'A', icon: '🎨', title: '品牌与标志', desc: '视觉识别、品牌指南与基础素材' },
-          { hotkey: 'B', icon: '🌐', title: '网站与落地页', desc: '响应式网站设计与开发' },
-          { hotkey: 'C', icon: '📣', title: '内容与 campaign', desc: '推广素材、图文与数字广告' }
+        { category: '01 Ã¢â‚¬Â¢ Ã¥Â®Â¢Ã¦Ë†Â·Ã¨Ââ€Ã§Â³Â»Ã¤ÂºÂº', title: 'Ã¨Â¯Â·Ã©â€”Â®Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â§â€œÃ¥ÂÂÃ¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â¥Ã¥Â§â€œÃ¥ÂÂÃ§â€Â¨Ã¤ÂºÅ½Ã©Â¡Â¹Ã§â€ºÂ®Ã¥ÂÅ½Ã§Â»Â­Ã¦Â²Å¸Ã©â‚¬Å¡Ã£â‚¬â€š', placeholder: 'Ã¥â€¦Â¨Ã¥ÂÂÃ¦Ë†â€“Ã§Â§Â°Ã¥â€˜Â¼...', defaultValue: 'Dimas Creative' },
+        { category: '02 Ã¢â‚¬Â¢ Ã¤Â¼ÂÃ¤Â¸Å¡Ã¥ÂÂÃ§Â§Â°', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¤Â¼ÂÃ¤Â¸Å¡Ã¦Ë†â€“Ã¥â€œÂÃ§â€°Å’Ã¥ÂÂÃ§Â§Â°Ã¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â·Ã¥Â¡Â«Ã¥â€ â„¢Ã¥â€œÂÃ§â€°Å’Ã£â‚¬ÂÃ¤Â¼ÂÃ¤Â¸Å¡Ã¦Ë†â€“Ã§Â»â€žÃ§Â»â€¡Ã¥ÂÂÃ§Â§Â°Ã£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Kopi Senja Roastery', defaultValue: 'Studio Dimas' },
+        { category: '03 Ã¢â‚¬Â¢ Ã¦Å“ÂÃ¥Å Â¡Ã§Â±Â»Ã¥Å¾â€¹', title: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€šÂ¨Ã©Å“â‚¬Ã¨Â¦ÂÃ§Å¡â€žÃ¦Å“ÂÃ¥Å Â¡Ã¯Â¼Å¡', subtitle: 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¤Â¸â‚¬Ã©Â¡Â¹Ã¤Â¸Â»Ã¨Â¦ÂÃ¦Å“ÂÃ¥Å Â¡Ã¤Â½Å“Ã¤Â¸ÂºÃ¥Â·Â¥Ã¤Â½Å“Ã©â€¡ÂÃ§â€šÂ¹Ã£â‚¬â€š', options: [
+          { hotkey: 'A', icon: 'Ã°Å¸Å½Â¨', title: 'Ã¥â€œÂÃ§â€°Å’Ã¤Â¸Å½Ã¦Â â€¡Ã¥Â¿â€”', desc: 'Ã¨Â§â€ Ã¨Â§â€°Ã¨Â¯â€ Ã¥Ë†Â«Ã£â‚¬ÂÃ¥â€œÂÃ§â€°Å’Ã¦Å’â€¡Ã¥Ââ€”Ã¤Â¸Å½Ã¥Å¸ÂºÃ§Â¡â‚¬Ã§Â´Â Ã¦ÂÂ' },
+          { hotkey: 'B', icon: 'Ã°Å¸Å’Â', title: 'Ã§Â½â€˜Ã§Â«â„¢Ã¤Â¸Å½Ã¨ÂÂ½Ã¥Å“Â°Ã©Â¡Âµ', desc: 'Ã¥â€œÂÃ¥Âºâ€Ã¥Â¼ÂÃ§Â½â€˜Ã§Â«â„¢Ã¨Â®Â¾Ã¨Â®Â¡Ã¤Â¸Å½Ã¥Â¼â‚¬Ã¥Ââ€˜' },
+          { hotkey: 'C', icon: 'Ã°Å¸â€œÂ£', title: 'Ã¥â€ â€¦Ã¥Â®Â¹Ã¤Â¸Å½ campaign', desc: 'Ã¦Å½Â¨Ã¥Â¹Â¿Ã§Â´Â Ã¦ÂÂÃ£â‚¬ÂÃ¥â€ºÂ¾Ã¦â€“â€¡Ã¤Â¸Å½Ã¦â€¢Â°Ã¥Â­â€”Ã¥Â¹Â¿Ã¥â€˜Å ' }
         ], defaultIndex: 0 },
-        { category: '04 • 交付目标', title: '项目的交付目标是？', subtitle: '我们会据此调整预估和生产安排。', defaultValue: '2026-12-20' },
-        { category: '05 • Brief 详情', title: '请描述您的项目需求：', subtitle: '请说明目标、受众、风格以及需要避免的事项。', placeholder: '示例：为本地咖啡产品打造极简品牌形象...', defaultValue: '我需要为本地咖啡产品打造极简品牌形象，呈现温暖而现代的感觉。' },
-        { category: '06 • Brief 附件', title: '上传附件或粘贴参考链接：', subtitle: '可使用 PDF/图片文件或包含参考内容的 Drive/Figma 链接。', placeholder: 'https://drive.google.com/...' }
+        { category: '04 Ã¢â‚¬Â¢ Ã¤ÂºÂ¤Ã¤Â»ËœÃ§â€ºÂ®Ã¦Â â€¡', title: 'Ã©Â¡Â¹Ã§â€ºÂ®Ã§Å¡â€žÃ¤ÂºÂ¤Ã¤Â»ËœÃ§â€ºÂ®Ã¦Â â€¡Ã¦ËœÂ¯Ã¯Â¼Å¸', subtitle: 'Ã¦Ë†â€˜Ã¤Â»Â¬Ã¤Â¼Å¡Ã¦ÂÂ®Ã¦Â­Â¤Ã¨Â°Æ’Ã¦â€¢Â´Ã©Â¢â€žÃ¤Â¼Â°Ã¥â€™Å’Ã§â€Å¸Ã¤ÂºÂ§Ã¥Â®â€°Ã¦Å½â€™Ã£â‚¬â€š', defaultValue: '2026-12-20' },
+        { category: '05 Ã¢â‚¬Â¢ Brief Ã¨Â¯Â¦Ã¦Æ’â€¦', title: 'Ã¨Â¯Â·Ã¦ÂÂÃ¨Â¿Â°Ã¦â€šÂ¨Ã§Å¡â€žÃ©Â¡Â¹Ã§â€ºÂ®Ã©Å“â‚¬Ã¦Â±â€šÃ¯Â¼Å¡', subtitle: 'Ã¨Â¯Â·Ã¨Â¯Â´Ã¦ËœÅ½Ã§â€ºÂ®Ã¦Â â€¡Ã£â‚¬ÂÃ¥Ââ€”Ã¤Â¼â€”Ã£â‚¬ÂÃ©Â£Å½Ã¦Â Â¼Ã¤Â»Â¥Ã¥ÂÅ Ã©Å“â‚¬Ã¨Â¦ÂÃ©ÂÂ¿Ã¥â€¦ÂÃ§Å¡â€žÃ¤Âºâ€¹Ã©Â¡Â¹Ã£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Ã¤Â¸ÂºÃ¦Å“Â¬Ã¥Å“Â°Ã¥â€™â€“Ã¥â€¢Â¡Ã¤ÂºÂ§Ã¥â€œÂÃ¦â€°â€œÃ©â‚¬Â Ã¦Å¾ÂÃ§Â®â‚¬Ã¥â€œÂÃ§â€°Å’Ã¥Â½Â¢Ã¨Â±Â¡...', defaultValue: 'Ã¦Ë†â€˜Ã©Å“â‚¬Ã¨Â¦ÂÃ¤Â¸ÂºÃ¦Å“Â¬Ã¥Å“Â°Ã¥â€™â€“Ã¥â€¢Â¡Ã¤ÂºÂ§Ã¥â€œÂÃ¦â€°â€œÃ©â‚¬Â Ã¦Å¾ÂÃ§Â®â‚¬Ã¥â€œÂÃ§â€°Å’Ã¥Â½Â¢Ã¨Â±Â¡Ã¯Â¼Å’Ã¥â€˜Ë†Ã§Å½Â°Ã¦Â¸Â©Ã¦Å¡â€“Ã¨â‚¬Å’Ã§Å½Â°Ã¤Â»Â£Ã§Å¡â€žÃ¦â€žÅ¸Ã¨Â§â€°Ã£â‚¬â€š' },
+        { category: '06 Ã¢â‚¬Â¢ Brief Ã©â„¢â€žÃ¤Â»Â¶', title: 'Ã¤Â¸Å Ã¤Â¼Â Ã©â„¢â€žÃ¤Â»Â¶Ã¦Ë†â€“Ã§Â²ËœÃ¨Â´Â´Ã¥Ââ€šÃ¨â‚¬Æ’Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å¡', subtitle: 'Ã¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨ PDF/Ã¥â€ºÂ¾Ã§â€°â€¡Ã¦â€“â€¡Ã¤Â»Â¶Ã¦Ë†â€“Ã¥Å’â€¦Ã¥ÂÂ«Ã¥Ââ€šÃ¨â‚¬Æ’Ã¥â€ â€¦Ã¥Â®Â¹Ã§Å¡â€ž Drive/Figma Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š', placeholder: 'https://drive.google.com/...' }
       ]
     },
     custom: {
-      companyName: '自选表单',
-      subText: '自行设置标题、目的和表单细节 • 数据直接进入 Google Sheet',
-      categoryTag: '自定义表单构建器',
-      categoryLabel: '自选',
-      categoryDesc: '自定义表单标题、目的和问题。',
-      slug: '自定义表单',
+      companyName: 'Ã¨â€¡ÂªÃ©â‚¬â€°Ã¨Â¡Â¨Ã¥Ââ€¢',
+      subText: 'Ã¨â€¡ÂªÃ¨Â¡Å’Ã¨Â®Â¾Ã§Â½Â®Ã¦Â â€¡Ã©Â¢ËœÃ£â‚¬ÂÃ§â€ºÂ®Ã§Å¡â€žÃ¥â€™Å’Ã¨Â¡Â¨Ã¥Ââ€¢Ã§Â»â€ Ã¨Å â€š Ã¢â‚¬Â¢ Ã¦â€¢Â°Ã¦ÂÂ®Ã§â€ºÂ´Ã¦Å½Â¥Ã¨Â¿â€ºÃ¥â€¦Â¥ Google Sheet',
+      categoryTag: 'Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¨Â¡Â¨Ã¥Ââ€¢Ã¦Å¾â€žÃ¥Â»ÂºÃ¥â„¢Â¨',
+      categoryLabel: 'Ã¨â€¡ÂªÃ©â‚¬â€°',
+      categoryDesc: 'Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¨Â¡Â¨Ã¥Ââ€¢Ã¦Â â€¡Ã©Â¢ËœÃ£â‚¬ÂÃ§â€ºÂ®Ã§Å¡â€žÃ¥â€™Å’Ã©â€”Â®Ã©Â¢ËœÃ£â‚¬â€š',
+      slug: 'Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¨Â¡Â¨Ã¥Ââ€¢',
       questions: [
-        { category: '01 • 表单标题', title: '您的自定义表单标题是什么？', subtitle: '该标题将成为表单的主要标识。', placeholder: '示例：社群报名表', defaultValue: '我的自定义表单' },
-        { category: '02 • 表单目的', title: '这个表单的主要目的是什么？', subtitle: '简要说明为什么创建它以及谁应填写。', placeholder: '示例：收集参与者和社群反馈...', defaultValue: '收集参与者和受众反馈。' },
-        { category: '03 • 协调人联系方式', title: '可联系的电话号码：', subtitle: '仅作为数据摘要中的辅助信息。', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-0000-0000' },
-        { category: '04 • 使用时间', title: '什么时候需要这个表单？', subtitle: '设置表单的开始日期或使用截止时间。', defaultValue: '2026-12-15' },
-        { category: '05 • 其他详情', title: '添加其他重要细节：', subtitle: '填写给受访者的特别说明、标准或备注。', placeholder: '示例：请用两段话描述您的经历...', defaultValue: '请根据您的具体需求填写说明。' }
+        { category: '01 Ã¢â‚¬Â¢ Ã¨Â¡Â¨Ã¥Ââ€¢Ã¦Â â€¡Ã©Â¢Ëœ', title: 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¨Â¡Â¨Ã¥Ââ€¢Ã¦Â â€¡Ã©Â¢ËœÃ¦ËœÂ¯Ã¤Â»â‚¬Ã¤Â¹Ë†Ã¯Â¼Å¸', subtitle: 'Ã¨Â¯Â¥Ã¦Â â€¡Ã©Â¢ËœÃ¥Â°â€ Ã¦Ë†ÂÃ¤Â¸ÂºÃ¨Â¡Â¨Ã¥Ââ€¢Ã§Å¡â€žÃ¤Â¸Â»Ã¨Â¦ÂÃ¦Â â€¡Ã¨Â¯â€ Ã£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Ã§Â¤Â¾Ã§Â¾Â¤Ã¦Å Â¥Ã¥ÂÂÃ¨Â¡Â¨', defaultValue: 'Ã¦Ë†â€˜Ã§Å¡â€žÃ¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¨Â¡Â¨Ã¥Ââ€¢' },
+        { category: '02 Ã¢â‚¬Â¢ Ã¨Â¡Â¨Ã¥Ââ€¢Ã§â€ºÂ®Ã§Å¡â€ž', title: 'Ã¨Â¿â„¢Ã¤Â¸ÂªÃ¨Â¡Â¨Ã¥Ââ€¢Ã§Å¡â€žÃ¤Â¸Â»Ã¨Â¦ÂÃ§â€ºÂ®Ã§Å¡â€žÃ¦ËœÂ¯Ã¤Â»â‚¬Ã¤Â¹Ë†Ã¯Â¼Å¸', subtitle: 'Ã§Â®â‚¬Ã¨Â¦ÂÃ¨Â¯Â´Ã¦ËœÅ½Ã¤Â¸ÂºÃ¤Â»â‚¬Ã¤Â¹Ë†Ã¥Ë†â€ºÃ¥Â»ÂºÃ¥Â®Æ’Ã¤Â»Â¥Ã¥ÂÅ Ã¨Â°ÂÃ¥Âºâ€Ã¥Â¡Â«Ã¥â€ â„¢Ã£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Ã¦â€Â¶Ã©â€ºâ€ Ã¥Ââ€šÃ¤Â¸Å½Ã¨â‚¬â€¦Ã¥â€™Å’Ã§Â¤Â¾Ã§Â¾Â¤Ã¥ÂÂÃ©Â¦Ë†...', defaultValue: 'Ã¦â€Â¶Ã©â€ºâ€ Ã¥Ââ€šÃ¤Â¸Å½Ã¨â‚¬â€¦Ã¥â€™Å’Ã¥Ââ€”Ã¤Â¼â€”Ã¥ÂÂÃ©Â¦Ë†Ã£â‚¬â€š' },
+        { category: '03 Ã¢â‚¬Â¢ Ã¥ÂÂÃ¨Â°Æ’Ã¤ÂºÂºÃ¨Ââ€Ã§Â³Â»Ã¦â€“Â¹Ã¥Â¼Â', title: 'Ã¥ÂÂ¯Ã¨Ââ€Ã§Â³Â»Ã§Å¡â€žÃ§â€ÂµÃ¨Â¯ÂÃ¥ÂÂ·Ã§Â ÂÃ¯Â¼Å¡', subtitle: 'Ã¤Â»â€¦Ã¤Â½Å“Ã¤Â¸ÂºÃ¦â€¢Â°Ã¦ÂÂ®Ã¦â€˜ËœÃ¨Â¦ÂÃ¤Â¸Â­Ã§Å¡â€žÃ¨Â¾â€¦Ã¥Å Â©Ã¤Â¿Â¡Ã¦ÂÂ¯Ã£â‚¬â€š', placeholder: '0812-xxxx-xxxx', defaultValue: '0812-0000-0000' },
+        { category: '04 Ã¢â‚¬Â¢ Ã¤Â½Â¿Ã§â€Â¨Ã¦â€”Â¶Ã©â€”Â´', title: 'Ã¤Â»â‚¬Ã¤Â¹Ë†Ã¦â€”Â¶Ã¥â‚¬â„¢Ã©Å“â‚¬Ã¨Â¦ÂÃ¨Â¿â„¢Ã¤Â¸ÂªÃ¨Â¡Â¨Ã¥Ââ€¢Ã¯Â¼Å¸', subtitle: 'Ã¨Â®Â¾Ã§Â½Â®Ã¨Â¡Â¨Ã¥Ââ€¢Ã§Å¡â€žÃ¥Â¼â‚¬Ã¥Â§â€¹Ã¦â€”Â¥Ã¦Å“Å¸Ã¦Ë†â€“Ã¤Â½Â¿Ã§â€Â¨Ã¦Ë†ÂªÃ¦Â­Â¢Ã¦â€”Â¶Ã©â€”Â´Ã£â‚¬â€š', defaultValue: '2026-12-15' },
+        { category: '05 Ã¢â‚¬Â¢ Ã¥â€¦Â¶Ã¤Â»â€“Ã¨Â¯Â¦Ã¦Æ’â€¦', title: 'Ã¦Â·Â»Ã¥Å Â Ã¥â€¦Â¶Ã¤Â»â€“Ã©â€¡ÂÃ¨Â¦ÂÃ§Â»â€ Ã¨Å â€šÃ¯Â¼Å¡', subtitle: 'Ã¥Â¡Â«Ã¥â€ â„¢Ã§Â»â„¢Ã¥Ââ€”Ã¨Â®Â¿Ã¨â‚¬â€¦Ã§Å¡â€žÃ§â€°Â¹Ã¥Ë†Â«Ã¨Â¯Â´Ã¦ËœÅ½Ã£â‚¬ÂÃ¦Â â€¡Ã¥â€¡â€ Ã¦Ë†â€“Ã¥Â¤â€¡Ã¦Â³Â¨Ã£â‚¬â€š', placeholder: 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡Ã¨Â¯Â·Ã§â€Â¨Ã¤Â¸Â¤Ã¦Â®ÂµÃ¨Â¯ÂÃ¦ÂÂÃ¨Â¿Â°Ã¦â€šÂ¨Ã§Å¡â€žÃ§Â»ÂÃ¥Å½â€ ...', defaultValue: 'Ã¨Â¯Â·Ã¦Â Â¹Ã¦ÂÂ®Ã¦â€šÂ¨Ã§Å¡â€žÃ¥â€¦Â·Ã¤Â½â€œÃ©Å“â‚¬Ã¦Â±â€šÃ¥Â¡Â«Ã¥â€ â„¢Ã¨Â¯Â´Ã¦ËœÅ½Ã£â‚¬â€š' }
       ]
     }
   }
@@ -982,7 +1021,7 @@ const ROLE_KEYWORDS = {
 
 const I18N = {
   id: {
-    'meta.title': 'iziForm — Form SaaS Multibahasa',
+    'meta.title': 'iziForm Ã¢â‚¬â€ Form SaaS Multibahasa',
     'brand.tier': 'SaaS Studio',
     'nav.aria': 'Navigasi utama',
     'nav.categories': 'Kategori',
@@ -1001,7 +1040,7 @@ const I18N = {
     'common.chooseFile': 'Choose File',
     'lang.label': 'Bahasa',
     'lang.aria': 'Pilih bahasa tampilan',
-    'lang.allTiers': 'Bahasa sistem ID / EN / 中文 tersedia untuk semua tier & kedua sisi',
+    'lang.allTiers': 'Bahasa sistem ID / EN / Ã¤Â¸Â­Ã¦â€“â€¡ tersedia untuk semua tier & kedua sisi',
     'controls.display': 'Tampilan',
     'controls.displayAria': 'Buka pengaturan tampilan',
     'controls.theme': 'Aksen UI',
@@ -1015,7 +1054,7 @@ const I18N = {
     'font.outfit': 'Outfit (Tech Ceria)',
     'font.space': 'Space Grotesk (Trendy)',
     'font.playfair': 'Playfair (Mewah & Serif)',
-    'hero.eyebrow': 'Form berkelas • Data otomatis • Sheet milik Anda',
+    'hero.eyebrow': 'Form berkelas Ã¢â‚¬Â¢ Data otomatis Ã¢â‚¬Â¢ Sheet milik Anda',
     'hero.title': 'Mau bikin form untuk apa hari ini?',
     'hero.desc': 'Ubah pertanyaan yang kaku menjadi pengalaman form yang mewah dan menyenangkan. Setiap jawaban masuk langsung ke Google Sheet akun Anda sendiri.',
     'hero.choose': 'Pilih Kategori',
@@ -1056,11 +1095,11 @@ const I18N = {
     'custom.lightDesc': 'Penyesuaian field & struktur kolom Google Sheet terarah.',
     'custom.lightBorder': 'Scope & revisi ringan: 1 putaran terarah.',
     'custom.load': 'Estimasi load',
-    'custom.loadLight': '1–3 hari kerja',
+    'custom.loadLight': '1Ã¢â‚¬â€œ3 hari kerja',
     'custom.complex': 'Kompleks',
     'custom.complexDesc': 'Logika/alur form & struktur data lebih mendalam.',
     'custom.complexBorder': 'Scope terkunci di awal & revisi terarah 2 putaran.',
-    'custom.loadComplex': '3–5 hari kerja / sesuai slot',
+    'custom.loadComplex': '3Ã¢â‚¬â€œ5 hari kerja / sesuai slot',
     'custom.bordering': 'Batas ruang lingkup',
     'custom.borderNote': 'Perubahan di luar scope yang disepakati akan masuk penyesuaian terpisah.',
     'custom.startSelf': 'Buka Custom Sendiri',
@@ -1121,27 +1160,27 @@ const I18N = {
     'hr.uiTemplateLabel': 'Template UI HR',
     'hr.uiPreviewLabel': 'Pratinjau langsung',
     'hr.uiTier': 'Tier',
-    'hr.uiTemplate.clean01': 'Free Tier — Netral',
-    'hr.uiTemplate.clean02': 'Free Tier — Kertas Simpel',
-    'hr.uiTemplate.softDusk': 'Free Tier — Gelap Lembut',
+    'hr.uiTemplate.clean01': 'Free Tier Ã¢â‚¬â€ Netral',
+    'hr.uiTemplate.clean02': 'Free Tier Ã¢â‚¬â€ Kertas Simpel',
+    'hr.uiTemplate.softDusk': 'Free Tier Ã¢â‚¬â€ Gelap Lembut',
     'hr.uiTemplateSelect': 'Pilih template UI',
     'hr.uiPreviewLarge': 'Preview besar',
     'hr.uiPreviewLargeTitle': 'Pratinjau template UI',
     'hr.uiApplyPortal': 'Terapkan ke Portal Kandidat',
     'hr.uiPreviewTagline': 'Tampilan portal kandidat mengikuti template yang dipilih.',
-    'hr.capabilityFree': 'Free: form standar & dokumen dasar • tanpa auto-fill CV atau skor kecocokan • template dasar • Bahasa Indonesia',
-    'hr.capabilityPro': 'Pro: auto-fill CV ringkas • kecocokan Tinggi/Sedang/Rendah • rekap terstruktur • template Pro • output bahasa Google Sheet pelamar (ID/EN/中文)',
-    'hr.capabilityBusiness': 'Business: screening menyeluruh • seleksi lanjutan • semua template termasuk Veilo • output bahasa Google Sheet pelamar (ID/EN/中文)',
+    'hr.capabilityFree': 'Free: form standar & dokumen dasar Ã¢â‚¬Â¢ tanpa auto-fill CV atau skor kecocokan Ã¢â‚¬Â¢ template dasar Ã¢â‚¬Â¢ Bahasa Indonesia',
+    'hr.capabilityPro': 'Pro: auto-fill CV ringkas Ã¢â‚¬Â¢ kecocokan Tinggi/Sedang/Rendah Ã¢â‚¬Â¢ rekap terstruktur Ã¢â‚¬Â¢ template Pro Ã¢â‚¬Â¢ output bahasa Google Sheet pelamar (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡)',
+    'hr.capabilityBusiness': 'Business: screening menyeluruh Ã¢â‚¬Â¢ seleksi lanjutan Ã¢â‚¬Â¢ semua template termasuk Veilo Ã¢â‚¬Â¢ output bahasa Google Sheet pelamar (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡)',
     'hr.templateAccess': 'Akses template: {tier}',
     'hr.templateLocked': 'Template {tier} memerlukan paket {tier}. Pilih paket tersebut untuk membukanya.',
-    'hr.templateLockedOption': 'Terkunci • {tier}',
-    'hr.uiTemplate.pro01': 'Pro — Warm Editorial Batik Accent',
-    'hr.uiTemplate.pro02': 'Pro — Crisp Studio Frame',
-    'hr.uiTemplate.pro03': 'Pro — Soft Executive Heritage',
-    'hr.uiTemplate.business01': 'Business Tier — Obsidian Executive',
-    'hr.uiTemplate.business02': 'Business Tier — Ivory & Champagne Atelier',
-    'hr.uiTemplate.business03': 'Business Tier — Nordic Slate & Cobalt',
-    'hr.uiTemplate.business04': 'Business Tier — Veilo',
+    'hr.templateLockedOption': 'Terkunci Ã¢â‚¬Â¢ {tier}',
+    'hr.uiTemplate.pro01': 'Pro Ã¢â‚¬â€ Warm Editorial Batik Accent',
+    'hr.uiTemplate.pro02': 'Pro Ã¢â‚¬â€ Crisp Studio Frame',
+    'hr.uiTemplate.pro03': 'Pro Ã¢â‚¬â€ Soft Executive Heritage',
+    'hr.uiTemplate.business01': 'Business Tier Ã¢â‚¬â€ Obsidian Executive',
+    'hr.uiTemplate.business02': 'Business Tier Ã¢â‚¬â€ Ivory & Champagne Atelier',
+    'hr.uiTemplate.business03': 'Business Tier Ã¢â‚¬â€ Nordic Slate & Cobalt',
+    'hr.uiTemplate.business04': 'Business Tier Ã¢â‚¬â€ Veilo',
     'hr.veiloLineTwo': 'Karier yang jelas, langkah yang percaya diri.',
     'hr.veiloLineThree': 'Tumbuh bersama tim yang tepat.',
     'hr.fontPairLabel': 'Font pairing Portal Kandidat',
@@ -1168,8 +1207,8 @@ const I18N = {
     'portal.certificationLabel': 'Sertifikasi',
     'portal.plusPointsLabel': 'Nilai plus',
     'portal.cvDropTitle': 'Tarik & lepas CV PDF di sini',
-    'portal.cvDropHint': 'atau klik untuk memilih berkas • auto-fill otomatis',
-    'portal.cvDropHintFree': 'atau klik untuk memilih berkas • unggah dokumen dasar',
+    'portal.cvDropHint': 'atau klik untuk memilih berkas Ã¢â‚¬Â¢ auto-fill otomatis',
+    'portal.cvDropHintFree': 'atau klik untuk memilih berkas Ã¢â‚¬Â¢ unggah dokumen dasar',
     'portal.cvDragActive': 'Lepaskan untuk memindai CV',
     'portal.applicationPanel': 'Formulir Lamaran',
     'portal.companyLabel': 'Perusahaan',
@@ -1221,13 +1260,13 @@ const I18N = {
     'hr.packageFreeSwitch': 'Ganti ke Free',
     'hr.packageSelect': 'Pilih',
     'hr.packageFreeLabel': 'Free',
-    'hr.packageFreeSummary': '1 form aktif · 50 respon/bulan · Google Sheet milik HR · watermark iziForm.',
+    'hr.packageFreeSummary': '1 form aktif Ã‚Â· 50 respon/bulan Ã‚Â· Google Sheet milik HR Ã‚Â· watermark iziForm.',
     'hr.starterName': 'Pro Tier',
     'hr.packageDraft': 'Paket belum diaktivasi',
     'hr.packageActive': 'Paket aktif',
-    'hr.packageActiveTier': 'Paket aktif · {tier}',
-    'hr.packageSelectedTier': '{tier} Tier · Dipilih',
-    'hr.packageSelectedPending': 'Menunggu pembayaran — ringkasan form tetap bisa dibuka.',
+    'hr.packageActiveTier': 'Paket aktif Ã‚Â· {tier}',
+    'hr.packageSelectedTier': '{tier} Tier Ã‚Â· Dipilih',
+    'hr.packageSelectedPending': 'Menunggu pembayaran Ã¢â‚¬â€ ringkasan form tetap bisa dibuka.',
     'hr.packageReady': 'Form HR siap digunakan',
     'hr.packageChange': 'Ubah paket',
     'hr.packageContinue': 'Lanjutkan paket ini',
@@ -1265,42 +1304,42 @@ const I18N = {
     'hr.finishingReady': 'Siap Pakai',
     'hr.finishingDraft': 'Belum Selesai',
     'hr.finishingPackage': 'Paket & pembayaran',
-    'hr.finishingPaymentConfirmed': 'Aktif · pembayaran terkonfirmasi',
-    'hr.finishingPaymentFree': 'Aktif · tanpa pembayaran',
+    'hr.finishingPaymentConfirmed': 'Aktif Ã‚Â· pembayaran terkonfirmasi',
+    'hr.finishingPaymentFree': 'Aktif Ã‚Â· tanpa pembayaran',
     'hr.finishingPaymentPending': 'Menunggu pembayaran',
     'hr.finishingPaymentStatus': 'Status pembayaran',
     'hr.finishingRole': 'Posisi & perusahaan',
     'hr.finishingFields': 'Field pelamar',
-    'hr.finishingFieldsCount': '{visible} dari {total} field tampil · {custom} kolom tambahan · {required} wajib',
+    'hr.finishingFieldsCount': '{visible} dari {total} field tampil Ã‚Â· {custom} kolom tambahan Ã‚Â· {required} wajib',
     'hr.finishingAppearance': 'Template & font',
     'hr.finishingStorage': 'Tujuan penyimpanan HR',
-    'hr.finishingSheetDetail': '1 Google Sheet milik HR · Rekap Kandidat, Screening, Detail',
-    'hr.finishingDriveDetail': 'Google Drive milik HR · CV & surat lamaran',
+    'hr.finishingSheetDetail': '1 Google Sheet milik HR Ã‚Â· Rekap Kandidat, Screening, Detail',
+    'hr.finishingDriveDetail': 'Google Drive milik HR Ã‚Â· CV & surat lamaran',
     'hr.finishingPreview': 'Lihat Portal Pelamar',
     'hr.finishingCopy': 'Salin Link Form',
     'hr.finishingBack': 'Kembali ke Pengaturan HR',
     'hr.finishingNoteDraft': 'Lanjutkan konfirmasi paket agar status Siap Pakai dan link siap dibagikan.',
-    'hr.finishingFreeTierDesc': 'Paket gratis siap dipakai — form HR & portal kandidat dapat langsung digunakan.',
+    'hr.finishingFreeTierDesc': 'Paket gratis siap dipakai Ã¢â‚¬â€ form HR & portal kandidat dapat langsung digunakan.',
     'hr.finishingCopied': 'Ringkasan HR dan link portal disalin.',
     'hr.finishingCopyFailed': 'Clipboard tidak tersedia. Link portal: {url}',
     'hr.finishingSummaryTitle': 'Ringkasan Setup HR',
     'hr.finishingPortalLink': 'Link portal',
-    'hr.cardboxAlignment': 'Cardbox mengikuti {plan} · {capability}',
+    'hr.cardboxAlignment': 'Cardbox mengikuti {plan} Ã‚Â· {capability}',
     'hr.sheetIntegrationTitle': 'Kesiapan Google Sheet HR',
-    'hr.sheetIntegrationHint': 'Atur endpoint Apps Script dan akun Google HR. Link pelamar membawa pengaturan ini agar submission masuk ke Sheet Anda. Untuk Pro/Business, pilih bahasa output Sheet pelamar (ID/EN/中文).',
+    'hr.sheetIntegrationHint': 'Atur endpoint Apps Script dan akun Google HR. Link pelamar membawa pengaturan ini agar submission masuk ke Sheet Anda. Untuk Pro/Business, pilih bahasa output Sheet pelamar (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡).',
     'hr.sheetEmailLabel': 'Email akun Google HR',
     'hr.sheetEndpointLabel': 'Web App URL / Sheet endpoint',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
     'hr.sheetDriveLabel': 'Folder Google Drive HR (opsional)',
     'hr.sheetOutputLanguageLabel': 'Bahasa output Google Sheet pelamar',
-    'hr.sheetOutputLanguageHint': 'Fitur bahasa output Sheet pelamar (ID/EN/中文) tersedia di paket Pro & Business. Bahasa sistem tetap tersedia untuk semua tier & kedua sisi.',
+    'hr.sheetOutputLanguageHint': 'Fitur bahasa output Sheet pelamar (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡) tersedia di paket Pro & Business. Bahasa sistem tetap tersedia untuk semua tier & kedua sisi.',
     'hr.sheetOutputLanguageLocked': 'Tersedia di Pro/Business',
     'hr.sheetTest': 'Tes Koneksi',
     'hr.sheetSave': 'Simpan Integrasi',
     'hr.sheetTabsTitle': 'Struktur tab Google Sheet',
-    'hr.sheetTabsHint': 'Kolom otomatis menyesuaikan paket aktif dan cardbox yang tampil. Label output Sheet bisa memakai bahasa ID/EN/中文 pada paket Pro/Business.',
+    'hr.sheetTabsHint': 'Kolom otomatis menyesuaikan paket aktif dan cardbox yang tampil. Label output Sheet bisa memakai bahasa ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ pada paket Pro/Business.',
     'hr.sheetStatusIdle': 'Belum diuji. Endpoint kosong berarti mode simulasi.',
-    'hr.sheetStatusReady': 'Tersambung · {message}',
+    'hr.sheetStatusReady': 'Tersambung Ã‚Â· {message}',
     'hr.sheetStatusFailed': 'Endpoint tersimpan, tetapi tes gagal: {message}',
     'hr.finishingLinkLabel': 'Link portal pelamar (siap dibagikan)',
     'hr.finishingLinkHint': 'Link ini membawa posisi, pertanyaan, bahasa sistem, template, dan integrasi Sheet HR. Bahasa output Sheet pelamar mengikuti paket & pengaturan HR.',
@@ -1317,8 +1356,8 @@ const I18N = {
     'hr.tierBusinessCta': 'Business Tier',
     'hr.tierProNote': 'Mohon untuk menyelesaikan pembayaran Pro agar paket aktif dan form HR siap dipakai.',
     'hr.tierBusinessNote': 'Mohon untuk menyelesaikan pembayaran Business agar paket aktif dan form HR siap dipakai.',
-    'hr.tierProPaymentCta': 'Pro — Lanjut Pembayaran',
-    'hr.tierBusinessPaymentCta': 'Business — Lanjut Pembayaran',
+    'hr.tierProPaymentCta': 'Pro Ã¢â‚¬â€ Lanjut Pembayaran',
+    'hr.tierBusinessPaymentCta': 'Business Ã¢â‚¬â€ Lanjut Pembayaran',
     'hr.templatePaymentRequired': 'Template {template} membutuhkan paket {tier} Tier. Silakan selesaikan pembayaran untuk menggunakannya.',
     'hr.packageStorageStatus': 'Status Storage HR',
     'hr.packageSheetReady': 'Google Sheet HR: aktif',
@@ -1375,10 +1414,10 @@ const I18N = {
     'hr.docCover': 'Surat lamaran',
     'hr.benefitPortal': 'Portal lamaran Portal Kandidat aktif',
     'hr.benefitCv': 'Auto-fill PDF CV + kecocokan Tinggi/Sedang/Rendah',
-    'hr.benefitSheet': 'Rekap 1 Google Sheet HR + output bahasa pelamar (ID/EN/中文)',
+    'hr.benefitSheet': 'Rekap 1 Google Sheet HR + output bahasa pelamar (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡)',
     'hr.benefitMultiRole': 'Multi-posisi & tim HR',
     'hr.benefitBusinessTemplate': 'Template portal karier Business',
-    'hr.benefitFilter': 'Rekap & penyaringan kandidat + output bahasa Sheet pelamar (ID/EN/中文)',
+    'hr.benefitFilter': 'Rekap & penyaringan kandidat + output bahasa Sheet pelamar (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡)',
     'hr.noCandidate': 'Belum ada kandidat masuk. Kirim link portal untuk mulai menerima lamaran.',
     'hr.colCandidate': 'Kandidat',
     'hr.colMatch': 'Kecocokan',
@@ -1421,17 +1460,17 @@ const I18N = {
     'sync.googleEmpty': 'Belum diisi',
     'sync.sheetFilled': 'Webhook aktif',
     'sync.sheetEmpty': 'Belum diisi',
-    'sync.hintReady': 'Status: webhook aktif — submission dikirim ke Sheet Anda.',
-    'sync.hintSimulated': 'Status: webhook belum diisi — submission berjalan dalam mode simulasi lokal.',
+    'sync.hintReady': 'Status: webhook aktif Ã¢â‚¬â€ submission dikirim ke Sheet Anda.',
+    'sync.hintSimulated': 'Status: webhook belum diisi Ã¢â‚¬â€ submission berjalan dalam mode simulasi lokal.',
     'sync.pasteActive': 'Webhook: aktif',
     'sync.pasteSimulated': 'Webhook: belum diisi (mode simulasi)',
     'sync.headerConnected': 'Google & Sheet terhubung',
     'sync.headerEmailOnly': 'Email Google terhubung',
     'sync.headerSheetOnly': 'Sheet terhubung',
-    'sync.sendSimulated': 'Webhook belum diisi — data tersimpan sebagai simulasi lokal.',
+    'sync.sendSimulated': 'Webhook belum diisi Ã¢â‚¬â€ data tersimpan sebagai simulasi lokal.',
     'sync.sendOk': 'Data JSON berhasil dikirim ke webhook Google Sheet.',
     'sync.sendHttpError': 'Gagal mengirim ke webhook (HTTP {status}).',
-    'sync.sendUnreachable': 'Webhook tidak dapat dijangkau — periksa URL atau CORS.',
+    'sync.sendUnreachable': 'Webhook tidak dapat dijangkau Ã¢â‚¬â€ periksa URL atau CORS.',
     'security.eyebrow': 'Keamanan Data',
     'security.title': 'Data tetap milik Anda, dari awal sampai akhir.',
     'security.desc': 'Alurnya sederhana dan transparan: jawaban dikirim langsung dari browser ke webhook Google Sheet yang Anda pasang sendiri.',
@@ -1463,8 +1502,8 @@ const I18N = {
     'showcase.surveyDesc': 'Rating, masukan, dan ringkasan otomatis.',
     'pricing.eyebrow': 'Harga',
     'pricing.title': 'Bayar sekali, langsung pakai.',
-    'pricing.desc': 'Bahasa sistem ID/EN/中文 tersedia di semua paket & kedua sisi. Paket Pro/Business menambah output bahasa di Google Sheet pelamar. Data tetap masuk ke Google Sheet akun Anda sendiri.',
-    'pricing.compactNote': 'Sekali pakai tanpa langganan · Free tetap tersedia',
+    'pricing.desc': 'Bahasa sistem ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ tersedia di semua paket & kedua sisi. Paket Pro/Business menambah output bahasa di Google Sheet pelamar. Data tetap masuk ke Google Sheet akun Anda sendiri.',
+    'pricing.compactNote': 'Sekali pakai tanpa langganan Ã‚Â· Free tetap tersedia',
     'pricing.singlePass': 'Sekali Pakai',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
     'pricing.perForm': '/form',
@@ -1494,8 +1533,8 @@ const I18N = {
     'pricing.businessBenefit4': 'Prioritas Support',
     'pricing.chooseBusiness': 'Pilih Business',
     'payment.aria': 'Pilih metode pembayaran dan mata uang',
-    'payment.idr': 'QRIS · IDR',
-    'payment.usd': 'Global · USD',
+    'payment.idr': 'QRIS Ã‚Â· IDR',
+    'payment.usd': 'Global Ã‚Â· USD',
     'checkout.eyebrow': 'Checkout Paket',
     'checkout.title': 'Pilih metode pembayaran',
     'checkout.desc': 'Ringkasan paket terpilih dan harga sesuai kurs aktif. Anda bisa mengganti metode di sini.',
@@ -1530,7 +1569,7 @@ const I18N = {
     'faq.q3': 'Bagaimana jika webhook belum diisi?',
     'faq.a3': 'Form tetap bisa dicoba. Submission akan berstatus simulasi lokal sampai Anda menyimpan webhook Google Sheet yang aktif.',
     'faq.q4': 'Bisakah mengganti tema dan bahasa?',
-    'faq.a4': 'Bisa. Bahasa sistem ID/EN/中文 tersedia sejak awal untuk semua tier dan kedua sisi. Fitur bahasa output di Google Sheet pelamar (ID/EN/中文) tersedia pada paket Pro dan Business.',
+    'faq.a4': 'Bisa. Bahasa sistem ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ tersedia sejak awal untuk semua tier dan kedua sisi. Fitur bahasa output di Google Sheet pelamar (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡) tersedia pada paket Pro dan Business.',
     'faq.q5': 'Apa bedanya Pro dan Business?',
     'faq.a5': 'Pro fokus pada satu form atau satu batch. Business untuk tim serta kampanye/event besar, dengan multi-form, kolaborasi tim, dan kerapian operasional.',
     'faq.q6': 'Apakah Free benar-benar tetap tersedia?',
@@ -1546,7 +1585,7 @@ const I18N = {
     'form.change': 'Ganti Kategori',
     'form.bannerAlt': 'Brand Banner',
     'form.ribbonTitle': 'Official Career Portal',
-    'form.ribbonStatus': 'PT Digital Nusantara Indonesia • Talent Acquisition 2026',
+    'form.ribbonStatus': 'PT Digital Nusantara Indonesia Ã¢â‚¬Â¢ Talent Acquisition 2026',
     'form.open': 'Open Registration',
     'form.verified': 'Terverifikasi',
     'form.previous': 'Sebelumnya',
@@ -1561,15 +1600,16 @@ const I18N = {
     'form.noDocument': 'Belum ada dokumen dipilih',
     'form.linkPrefix': 'Link: {value}',
     'footer.desc': 'Form berkelas, data tetap di Google Sheet Anda.',
-    'footer.copy': '© 2026 iziForm. Dibuat untuk form yang lebih manusiawi.',
+    'footer.copy': 'Ã‚Â© 2026 iziForm. Dibuat untuk form yang lebih manusiawi.',
     'modal.eyebrow': 'Pengaturan Akun & Sheet',
     'modal.title': 'Hubungkan Google Sheet Anda',
     'modal.desc': 'Isi identitas email Google, tautan form, dan webhook Apps Script. Data submission dikirim ke webhook ini.',
     'modal.save': 'Simpan Pengaturan',
+    'modal.resetSheet': '断开 / 重置 Sheet',
     'success.title': 'Form berhasil dikirim!',
     'success.desc': 'Payload JSON jawaban responden dikirim ke webhook Google Sheet yang Anda simpan. Jika webhook kosong, statusnya adalah simulasi lokal.',
     'success.summary': 'Data Ringkasan:',
-    'success.respondent': 'Responden: {name} • Form: {form}',
+    'success.respondent': 'Responden: {name} Ã¢â‚¬Â¢ Form: {form}',
     'success.sending': 'Status sync: menyiapkan payload...',
     'success.statusPrefix': 'Status sync: ',
     'success.applicantLink': 'Link form: {url}',
@@ -1611,11 +1651,12 @@ const I18N = {
     'toast.hrSheetTestOk': 'Koneksi Sheet HR berhasil diuji.',
     'toast.hrSheetTestFailed': 'Tes koneksi gagal. Endpoint tetap tersimpan.',
     'toast.sharedConfigLoaded': 'Konfigurasi HR dari link pelamar diterapkan.',
-    'toast.settingsSavedWebhook': 'Pengaturan tersimpan. Webhook aktif — data dikirim saat submit.',
-    'toast.settingsSavedSim': 'Pengaturan tersimpan. Webhook kosong — submission berstatus simulasi.',
+    'toast.settingsSavedWebhook': 'Pengaturan tersimpan. Webhook aktif Ã¢â‚¬â€ data dikirim saat submit.',
+    'toast.settingsSavedSim': 'Pengaturan tersimpan. Webhook kosong Ã¢â‚¬â€ submission berstatus simulasi.',
     'toast.backDashboard': 'Kembali ke dashboard kategori',
+    'toast.sheetReset': 'Koneksi Google Sheet direset. Isi ulang saat siap terhubung.',
     'toast.switchCategory': 'Beralih ke kategori: {name}',
-    'toast.simulationStarted': 'Mode simulasi aktif — data contoh sudah diisi.',
+    'toast.simulationStarted': 'Mode simulasi aktif Ã¢â‚¬â€ data contoh sudah diisi.',
     'toast.simulationFinished': 'Simulasi selesai. Periksa ringkasan pengiriman.',
     'toast.pdfReading': 'Membaca teks PDF CV di browser...',
     'toast.pdfAutofilled': 'CV terbaca. Data pelamar diisi otomatis.',
@@ -1624,21 +1665,21 @@ const I18N = {
     'toast.cvRequired': 'CV PDF wajib diunggah sebelum melanjutkan.',
     'toast.required': 'Field ini wajib diisi',
     'toast.requiredFieldsMissing': 'Lengkapi kolom wajib sebelum mengirim',
-    'toast.hrFreeMode': 'Mode dasar Free aktif — template Netral dipilih.',
-    'toast.hrPackageSelected': 'Paket {plan} dipilih — lanjutkan pembayaran di ringkasan.',
-    'toast.hrPackageCancelled': 'Paket {plan} dibatalkan — kembali ke Free.',
-    'toast.hrFreeFinishingConfirmed': 'Free Tier dikonfirmasi — form HR siap dipakai.',
+    'toast.hrFreeMode': 'Mode dasar Free aktif Ã¢â‚¬â€ template Netral dipilih.',
+    'toast.hrPackageSelected': 'Paket {plan} dipilih Ã¢â‚¬â€ lanjutkan pembayaran di ringkasan.',
+    'toast.hrPackageCancelled': 'Paket {plan} dibatalkan Ã¢â‚¬â€ kembali ke Free.',
+    'toast.hrFreeFinishingConfirmed': 'Free Tier dikonfirmasi Ã¢â‚¬â€ form HR siap dipakai.',
     'toast.hrPackageConfirmed': 'Paket {plan} aktif. Form HR siap digunakan.',
     'toast.theme': 'Tema UI diubah: {name}',
     'toast.font': 'Font aktif: {name}',
     'toast.language': 'Bahasa diubah: {name}',
-    'toast.languageLocked': 'Bahasa sistem ID/EN/中文 tersedia untuk semua tier.',
+    'toast.languageLocked': 'Bahasa sistem ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ tersedia untuk semua tier.',
     'toast.copied': 'Link tersalin: {url}',
     'toast.link': 'Link: {url}',
     'toast.copyFailed': 'Salin otomatis tidak tersedia. Gunakan link yang ditampilkan.'
   },
   en: {
-    'meta.title': 'iziForm — Multilingual Form SaaS',
+    'meta.title': 'iziForm Ã¢â‚¬â€ Multilingual Form SaaS',
     'brand.tier': 'SaaS Studio',
     'nav.aria': 'Main navigation',
     'nav.categories': 'Categories',
@@ -1657,7 +1698,7 @@ const I18N = {
     'common.chooseFile': 'Choose File',
     'lang.label': 'Language',
     'lang.aria': 'Choose display language',
-    'lang.allTiers': 'System languages ID / EN / 中文 are available for all tiers & both sides',
+    'lang.allTiers': 'System languages ID / EN / Ã¤Â¸Â­Ã¦â€“â€¡ are available for all tiers & both sides',
     'controls.display': 'Appearance',
     'controls.displayAria': 'Open appearance settings',
     'controls.theme': 'UI accent',
@@ -1671,7 +1712,7 @@ const I18N = {
     'font.outfit': 'Outfit (Playful Tech)',
     'font.space': 'Space Grotesk (Trendy)',
     'font.playfair': 'Playfair (Luxury Serif)',
-    'hero.eyebrow': 'Elegant forms • Automatic data • Your own Sheet',
+    'hero.eyebrow': 'Elegant forms Ã¢â‚¬Â¢ Automatic data Ã¢â‚¬Â¢ Your own Sheet',
     'hero.title': 'What form do you want to create today?',
     'hero.desc': 'Turn rigid questions into a polished, enjoyable form experience. Every answer goes straight into your own Google Sheet account.',
     'hero.choose': 'Choose a category',
@@ -1712,11 +1753,11 @@ const I18N = {
     'custom.lightDesc': 'Targeted field and Google Sheet column structure adjustments.',
     'custom.lightBorder': 'Scope & light revision: 1 focused round.',
     'custom.load': 'Estimated load',
-    'custom.loadLight': '1–3 business days',
+    'custom.loadLight': '1Ã¢â‚¬â€œ3 business days',
     'custom.complex': 'Complex',
     'custom.complexDesc': 'Deeper form logic/flow and data structure.',
     'custom.complexBorder': 'Scope locked up front & 2 focused revision rounds.',
-    'custom.loadComplex': '3–5 business days / by slot',
+    'custom.loadComplex': '3Ã¢â‚¬â€œ5 business days / by slot',
     'custom.bordering': 'Scope boundary',
     'custom.borderNote': 'Changes outside the agreed scope are handled as a separate adjustment.',
     'custom.startSelf': 'Open DIY Custom',
@@ -1777,27 +1818,27 @@ const I18N = {
     'hr.uiTemplateLabel': 'HR UI template',
     'hr.uiPreviewLabel': 'Live preview',
     'hr.uiTier': 'Tier',
-    'hr.uiTemplate.clean01': 'Free Tier — Neutral',
-    'hr.uiTemplate.clean02': 'Free Tier — Simple Paper',
-    'hr.uiTemplate.softDusk': 'Free Tier — Soft Dusk',
+    'hr.uiTemplate.clean01': 'Free Tier Ã¢â‚¬â€ Neutral',
+    'hr.uiTemplate.clean02': 'Free Tier Ã¢â‚¬â€ Simple Paper',
+    'hr.uiTemplate.softDusk': 'Free Tier Ã¢â‚¬â€ Soft Dusk',
     'hr.uiTemplateSelect': 'Choose UI template',
     'hr.uiPreviewLarge': 'Large preview',
     'hr.uiPreviewLargeTitle': 'UI template preview',
     'hr.uiApplyPortal': 'Apply to candidate portal',
     'hr.uiPreviewTagline': 'The candidate portal follows the selected template.',
-    'hr.capabilityFree': 'Free: standard form & basic documents • no CV autofill or match score • basic templates • Indonesian only',
-    'hr.capabilityPro': 'Pro: concise CV autofill • High/Medium/Low match • structured recap • Pro templates • applicant Google Sheet language output (ID/EN/中文)',
-    'hr.capabilityBusiness': 'Business: deeper screening • advanced selection • all templates including Veilo • applicant Google Sheet language output (ID/EN/中文)',
+    'hr.capabilityFree': 'Free: standard form & basic documents Ã¢â‚¬Â¢ no CV autofill or match score Ã¢â‚¬Â¢ basic templates Ã¢â‚¬Â¢ Indonesian only',
+    'hr.capabilityPro': 'Pro: concise CV autofill Ã¢â‚¬Â¢ High/Medium/Low match Ã¢â‚¬Â¢ structured recap Ã¢â‚¬Â¢ Pro templates Ã¢â‚¬Â¢ applicant Google Sheet language output (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡)',
+    'hr.capabilityBusiness': 'Business: deeper screening Ã¢â‚¬Â¢ advanced selection Ã¢â‚¬Â¢ all templates including Veilo Ã¢â‚¬Â¢ applicant Google Sheet language output (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡)',
     'hr.templateAccess': 'Template access: {tier}',
     'hr.templateLocked': 'The {tier} template requires the {tier} plan. Choose that plan to unlock it.',
-    'hr.templateLockedOption': 'Locked • {tier}',
-    'hr.uiTemplate.pro01': 'Pro — Warm Editorial Batik Accent',
-    'hr.uiTemplate.pro02': 'Pro — Crisp Studio Frame',
-    'hr.uiTemplate.pro03': 'Pro — Soft Executive Heritage',
-    'hr.uiTemplate.business01': 'Business Tier — Obsidian Executive',
-    'hr.uiTemplate.business02': 'Business Tier — Ivory & Champagne Atelier',
-    'hr.uiTemplate.business03': 'Business Tier — Nordic Slate & Cobalt',
-    'hr.uiTemplate.business04': 'Business Tier — Veilo',
+    'hr.templateLockedOption': 'Locked Ã¢â‚¬Â¢ {tier}',
+    'hr.uiTemplate.pro01': 'Pro Ã¢â‚¬â€ Warm Editorial Batik Accent',
+    'hr.uiTemplate.pro02': 'Pro Ã¢â‚¬â€ Crisp Studio Frame',
+    'hr.uiTemplate.pro03': 'Pro Ã¢â‚¬â€ Soft Executive Heritage',
+    'hr.uiTemplate.business01': 'Business Tier Ã¢â‚¬â€ Obsidian Executive',
+    'hr.uiTemplate.business02': 'Business Tier Ã¢â‚¬â€ Ivory & Champagne Atelier',
+    'hr.uiTemplate.business03': 'Business Tier Ã¢â‚¬â€ Nordic Slate & Cobalt',
+    'hr.uiTemplate.business04': 'Business Tier Ã¢â‚¬â€ Veilo',
     'hr.veiloLineTwo': 'A clearer career move, made simple.',
     'hr.veiloLineThree': 'Grow with the right team.',
     'hr.fontPairLabel': 'Candidate portal font pairing',
@@ -1824,8 +1865,8 @@ const I18N = {
     'portal.certificationLabel': 'Certification',
     'portal.plusPointsLabel': 'Plus points',
     'portal.cvDropTitle': 'Drag & drop your PDF CV here',
-    'portal.cvDropHint': 'or click to choose a file • automatic auto-fill',
-    'portal.cvDropHintFree': 'or click to choose a file • basic document upload',
+    'portal.cvDropHint': 'or click to choose a file Ã¢â‚¬Â¢ automatic auto-fill',
+    'portal.cvDropHintFree': 'or click to choose a file Ã¢â‚¬Â¢ basic document upload',
     'portal.cvDragActive': 'Release to scan the CV',
     'portal.applicationPanel': 'Application Form',
     'portal.companyLabel': 'Company',
@@ -1877,13 +1918,13 @@ const I18N = {
     'hr.packageFreeSwitch': 'Switch to Free',
     'hr.packageSelect': 'Select',
     'hr.packageFreeLabel': 'Free',
-    'hr.packageFreeSummary': '1 active form · 50 responses/month · HR-owned Google Sheet · iziForm watermark.',
+    'hr.packageFreeSummary': '1 active form Ã‚Â· 50 responses/month Ã‚Â· HR-owned Google Sheet Ã‚Â· iziForm watermark.',
     'hr.starterName': 'Pro Tier',
     'hr.packageDraft': 'Package not activated',
     'hr.packageActive': 'Package active',
-    'hr.packageActiveTier': 'Active package · {tier}',
-    'hr.packageSelectedTier': '{tier} Tier · Selected',
-    'hr.packageSelectedPending': 'Payment pending — the form recap stays accessible.',
+    'hr.packageActiveTier': 'Active package Ã‚Â· {tier}',
+    'hr.packageSelectedTier': '{tier} Tier Ã‚Â· Selected',
+    'hr.packageSelectedPending': 'Payment pending Ã¢â‚¬â€ the form recap stays accessible.',
     'hr.packageReady': 'HR form is ready to use',
     'hr.packageChange': 'Change package',
     'hr.packageContinue': 'Continue this package',
@@ -1921,42 +1962,42 @@ const I18N = {
     'hr.finishingReady': 'Ready to Use',
     'hr.finishingDraft': 'Not Finished',
     'hr.finishingPackage': 'Package & payment',
-    'hr.finishingPaymentConfirmed': 'Active · payment confirmed',
-    'hr.finishingPaymentFree': 'Active · no payment',
+    'hr.finishingPaymentConfirmed': 'Active Ã‚Â· payment confirmed',
+    'hr.finishingPaymentFree': 'Active Ã‚Â· no payment',
     'hr.finishingPaymentPending': 'Payment pending',
     'hr.finishingPaymentStatus': 'Payment status',
     'hr.finishingRole': 'Position & company',
     'hr.finishingFields': 'Applicant fields',
-    'hr.finishingFieldsCount': '{visible} of {total} fields shown · {custom} custom fields · {required} required',
+    'hr.finishingFieldsCount': '{visible} of {total} fields shown Ã‚Â· {custom} custom fields Ã‚Â· {required} required',
     'hr.finishingAppearance': 'Template & font',
     'hr.finishingStorage': 'HR storage destination',
-    'hr.finishingSheetDetail': '1 HR-owned Google Sheet · Candidate Recap, Screening, Details',
-    'hr.finishingDriveDetail': 'HR-owned Google Drive · CV & cover letter',
+    'hr.finishingSheetDetail': '1 HR-owned Google Sheet Ã‚Â· Candidate Recap, Screening, Details',
+    'hr.finishingDriveDetail': 'HR-owned Google Drive Ã‚Â· CV & cover letter',
     'hr.finishingPreview': 'View Applicant Portal',
     'hr.finishingCopy': 'Copy Form Link',
     'hr.finishingBack': 'Back to HR Settings',
     'hr.finishingNoteDraft': 'Continue the package confirmation to mark it Ready to Use and share the portal link.',
-    'hr.finishingFreeTierDesc': 'Free Tier is ready — the HR form and candidate portal can be used right away.',
+    'hr.finishingFreeTierDesc': 'Free Tier is ready Ã¢â‚¬â€ the HR form and candidate portal can be used right away.',
     'hr.finishingCopied': 'HR recap and portal link copied.',
     'hr.finishingCopyFailed': 'Clipboard unavailable. Portal link: {url}',
     'hr.finishingSummaryTitle': 'HR Setup Recap',
     'hr.finishingPortalLink': 'Portal link',
-    'hr.cardboxAlignment': 'Cardboxes follow {plan} · {capability}',
+    'hr.cardboxAlignment': 'Cardboxes follow {plan} Ã‚Â· {capability}',
     'hr.sheetIntegrationTitle': 'HR Google Sheet readiness',
-    'hr.sheetIntegrationHint': 'Set the Apps Script endpoint and HR Google account. The applicant link carries this setup. For Pro/Business, choose applicant Sheet output language (ID/EN/中文).',
+    'hr.sheetIntegrationHint': 'Set the Apps Script endpoint and HR Google account. The applicant link carries this setup. For Pro/Business, choose applicant Sheet output language (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡).',
     'hr.sheetEmailLabel': 'HR Google account email',
     'hr.sheetEndpointLabel': 'Web App URL / Sheet endpoint',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
     'hr.sheetDriveLabel': 'HR Google Drive folder (optional)',
     'hr.sheetOutputLanguageLabel': 'Applicant Google Sheet output language',
-    'hr.sheetOutputLanguageHint': 'Applicant Sheet output language (ID/EN/中文) is available on Pro & Business. System language remains available for all tiers & both sides.',
+    'hr.sheetOutputLanguageHint': 'Applicant Sheet output language (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡) is available on Pro & Business. System language remains available for all tiers & both sides.',
     'hr.sheetOutputLanguageLocked': 'Available on Pro/Business',
     'hr.sheetTest': 'Test Connection',
     'hr.sheetSave': 'Save Integration',
     'hr.sheetTabsTitle': 'Google Sheet tab structure',
-    'hr.sheetTabsHint': 'Columns follow the active package and visible cardboxes. Sheet output labels can use ID/EN/中文 on Pro/Business.',
+    'hr.sheetTabsHint': 'Columns follow the active package and visible cardboxes. Sheet output labels can use ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ on Pro/Business.',
     'hr.sheetStatusIdle': 'Not tested yet. An empty endpoint means simulation mode.',
-    'hr.sheetStatusReady': 'Connected · {message}',
+    'hr.sheetStatusReady': 'Connected Ã‚Â· {message}',
     'hr.sheetStatusFailed': 'Endpoint saved, but the test failed: {message}',
     'hr.finishingLinkLabel': 'Applicant portal link (ready to share)',
     'hr.finishingLinkHint': 'This link carries position, questions, system language, template, and HR Sheet integration. Applicant Sheet output language follows the package & HR setting.',
@@ -1973,8 +2014,8 @@ const I18N = {
     'hr.tierBusinessCta': 'Business Tier',
     'hr.tierProNote': 'Please complete the Pro payment so the package is active and the HR form is ready.',
     'hr.tierBusinessNote': 'Please complete the Business payment so the package is active and the HR form is ready.',
-    'hr.tierProPaymentCta': 'Pro — Continue to Payment',
-    'hr.tierBusinessPaymentCta': 'Business — Continue to Payment',
+    'hr.tierProPaymentCta': 'Pro Ã¢â‚¬â€ Continue to Payment',
+    'hr.tierBusinessPaymentCta': 'Business Ã¢â‚¬â€ Continue to Payment',
     'hr.templatePaymentRequired': 'The {template} template requires the {tier} Tier package. Please complete the payment to use it.',
     'hr.packageStorageStatus': 'HR Storage Status',
     'hr.packageSheetReady': 'HR Google Sheet: active',
@@ -2031,10 +2072,10 @@ const I18N = {
     'hr.docCover': 'Cover letter',
     'hr.benefitPortal': 'Candidate Portal application enabled',
     'hr.benefitCv': 'PDF CV auto-fill + High/Medium/Low match',
-    'hr.benefitSheet': 'Recap in 1 HR Google Sheet + applicant language output (ID/EN/中文)',
+    'hr.benefitSheet': 'Recap in 1 HR Google Sheet + applicant language output (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡)',
     'hr.benefitMultiRole': 'Multi-role & HR team',
     'hr.benefitBusinessTemplate': 'Business career portal template',
-    'hr.benefitFilter': 'Flexible recap and filtering + applicant Sheet language output (ID/EN/中文)',
+    'hr.benefitFilter': 'Flexible recap and filtering + applicant Sheet language output (ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡)',
     'hr.noCandidate': 'No candidate yet. Share the portal link to start receiving applications.',
     'hr.colCandidate': 'Candidate',
     'hr.colMatch': 'Match',
@@ -2057,7 +2098,7 @@ const I18N = {
     'showcase.hrBuilderDesc': 'HR requirements are reflected automatically in the candidate portal.',
     'sync.eyebrow': 'Google Account & Sheet Sync',
     'sync.title': 'Your data, your own Sheet.',
-    'sync.desc': 'Connect your Google email and Google Sheet webhook. Each submission is sent as JSON directly to each user’s own sheet.',
+    'sync.desc': 'Connect your Google email and Google Sheet webhook. Each submission is sent as JSON directly to each userÃ¢â‚¬â„¢s own sheet.',
     'sync.googleEmail': 'Google email',
     'sync.sheetWebhook': 'Sheet webhook',
     'sync.webhookUrl': 'Google Sheet webhook URL',
@@ -2077,17 +2118,17 @@ const I18N = {
     'sync.googleEmpty': 'Not set',
     'sync.sheetFilled': 'Webhook active',
     'sync.sheetEmpty': 'Not set',
-    'sync.hintReady': 'Status: webhook active — submissions are sent to your Sheet.',
-    'sync.hintSimulated': 'Status: webhook empty — submissions run in local simulation mode.',
+    'sync.hintReady': 'Status: webhook active Ã¢â‚¬â€ submissions are sent to your Sheet.',
+    'sync.hintSimulated': 'Status: webhook empty Ã¢â‚¬â€ submissions run in local simulation mode.',
     'sync.pasteActive': 'Webhook: active',
     'sync.pasteSimulated': 'Webhook: not set (simulation mode)',
     'sync.headerConnected': 'Google & Sheet connected',
     'sync.headerEmailOnly': 'Google email connected',
     'sync.headerSheetOnly': 'Sheet connected',
-    'sync.sendSimulated': 'Webhook is empty — data is kept as a local simulation.',
+    'sync.sendSimulated': 'Webhook is empty Ã¢â‚¬â€ data is kept as a local simulation.',
     'sync.sendOk': 'JSON data was sent to the Google Sheet webhook.',
     'sync.sendHttpError': 'Failed to send to webhook (HTTP {status}).',
-    'sync.sendUnreachable': 'Webhook is unreachable — check the URL or CORS.',
+    'sync.sendUnreachable': 'Webhook is unreachable Ã¢â‚¬â€ check the URL or CORS.',
     'security.eyebrow': 'Data Security',
     'security.title': 'Your data stays yours, end to end.',
     'security.desc': 'The flow is simple and transparent: answers travel from the browser straight to the Google Sheet webhook you set up.',
@@ -2119,8 +2160,8 @@ const I18N = {
     'showcase.surveyDesc': 'Rating, feedback, and automatic summary.',
     'pricing.eyebrow': 'Pricing',
     'pricing.title': 'Pay once, use it right away.',
-    'pricing.desc': 'System languages ID/EN/中文 are available on all plans & both sides. Pro/Business add applicant Google Sheet language output. Your data still flows into your own Google Sheet account.',
-    'pricing.compactNote': 'Single pass, no subscription · Free stays available',
+    'pricing.desc': 'System languages ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ are available on all plans & both sides. Pro/Business add applicant Google Sheet language output. Your data still flows into your own Google Sheet account.',
+    'pricing.compactNote': 'Single pass, no subscription Ã‚Â· Free stays available',
     'pricing.singlePass': 'Single Pass',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
     'pricing.perForm': '/form',
@@ -2150,8 +2191,8 @@ const I18N = {
     'pricing.businessBenefit4': 'Priority Support',
     'pricing.chooseBusiness': 'Choose Business',
     'payment.aria': 'Choose payment method and currency',
-    'payment.idr': 'QRIS · IDR',
-    'payment.usd': 'Global · USD',
+    'payment.idr': 'QRIS Ã‚Â· IDR',
+    'payment.usd': 'Global Ã‚Â· USD',
     'checkout.eyebrow': 'Package checkout',
     'checkout.title': 'Choose a payment method',
     'checkout.desc': 'Review your selected package and active-currency price. You can switch methods here.',
@@ -2202,7 +2243,7 @@ const I18N = {
     'form.change': 'Change category',
     'form.bannerAlt': 'Brand banner',
     'form.ribbonTitle': 'Official Career Portal',
-    'form.ribbonStatus': 'PT Digital Nusantara Indonesia • Talent Acquisition 2026',
+    'form.ribbonStatus': 'PT Digital Nusantara Indonesia Ã¢â‚¬Â¢ Talent Acquisition 2026',
     'form.open': 'Open Registration',
     'form.verified': 'Verified',
     'form.previous': 'Previous',
@@ -2217,15 +2258,16 @@ const I18N = {
     'form.noDocument': 'No document selected yet',
     'form.linkPrefix': 'Link: {value}',
     'footer.desc': 'Elegant forms, with data kept in your Google Sheet.',
-    'footer.copy': '© 2026 iziForm. Built for more human forms.',
+    'footer.copy': 'Ã‚Â© 2026 iziForm. Built for more human forms.',
     'modal.eyebrow': 'Account & Sheet settings',
     'modal.title': 'Connect your Google Sheet',
     'modal.desc': 'Fill in your Google email, form link, and Apps Script webhook. Submission data is sent to this webhook.',
     'modal.save': 'Save settings',
+    'modal.resetSheet': 'Disconnect / Reset Sheet',
     'success.title': 'Form submitted!',
-    'success.desc': 'The respondent’s JSON payload is sent to the Google Sheet webhook you saved. If the webhook is empty, it stays a local simulation.',
+    'success.desc': 'The respondentÃ¢â‚¬â„¢s JSON payload is sent to the Google Sheet webhook you saved. If the webhook is empty, it stays a local simulation.',
     'success.summary': 'Summary data:',
-    'success.respondent': 'Respondent: {name} • Form: {form}',
+    'success.respondent': 'Respondent: {name} Ã¢â‚¬Â¢ Form: {form}',
     'success.sending': 'Sync status: preparing payload...',
     'success.statusPrefix': 'Sync status: ',
     'success.applicantLink': 'Form link: {url}',
@@ -2267,11 +2309,12 @@ const I18N = {
     'toast.hrSheetTestOk': 'HR Sheet connection tested successfully.',
     'toast.hrSheetTestFailed': 'Connection test failed. The endpoint is still saved.',
     'toast.sharedConfigLoaded': 'HR configuration from the applicant link applied.',
-    'toast.settingsSavedWebhook': 'Settings saved. Webhook active — data is sent on submit.',
-    'toast.settingsSavedSim': 'Settings saved. Webhook empty — submissions stay in simulation mode.',
+    'toast.settingsSavedWebhook': 'Settings saved. Webhook active Ã¢â‚¬â€ data is sent on submit.',
+    'toast.settingsSavedSim': 'Settings saved. Webhook empty Ã¢â‚¬â€ submissions stay in simulation mode.',
     'toast.backDashboard': 'Back to the category dashboard',
+    'toast.sheetReset': 'Google Sheet connection reset. Fill it in again when ready to connect.',
     'toast.switchCategory': 'Switched to category: {name}',
-    'toast.simulationStarted': 'Simulation mode is on — sample data is prefilled.',
+    'toast.simulationStarted': 'Simulation mode is on Ã¢â‚¬â€ sample data is prefilled.',
     'toast.simulationFinished': 'Simulation finished. Check the delivery summary.',
     'toast.pdfReading': 'Reading CV PDF text in your browser...',
     'toast.pdfAutofilled': 'CV read. Applicant details were autofilled.',
@@ -2280,674 +2323,675 @@ const I18N = {
     'toast.cvRequired': 'A PDF CV is required before continuing.',
     'toast.required': 'This field is required',
     'toast.requiredFieldsMissing': 'Complete the required fields before submitting',
-    'toast.hrFreeMode': 'Free basic mode enabled — Neutral template selected.',
-    'toast.hrPackageSelected': '{plan} selected — continue payment from the recap.',
-    'toast.hrPackageCancelled': '{plan} cancelled — switched back to Free.',
-    'toast.hrFreeFinishingConfirmed': 'Free Tier confirmed — the HR form is ready to use.',
+    'toast.hrFreeMode': 'Free basic mode enabled Ã¢â‚¬â€ Neutral template selected.',
+    'toast.hrPackageSelected': '{plan} selected Ã¢â‚¬â€ continue payment from the recap.',
+    'toast.hrPackageCancelled': '{plan} cancelled Ã¢â‚¬â€ switched back to Free.',
+    'toast.hrFreeFinishingConfirmed': 'Free Tier confirmed Ã¢â‚¬â€ the HR form is ready to use.',
     'toast.hrPackageConfirmed': '{plan} is active. The HR form is ready to use.',
     'toast.theme': 'UI theme changed: {name}',
     'toast.font': 'Active font: {name}',
     'toast.language': 'Language changed: {name}',
-    'toast.languageLocked': 'System languages ID/EN/中文 are available for all tiers.',
+    'toast.languageLocked': 'System languages ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ are available for all tiers.',
     'toast.copied': 'Link copied: {url}',
     'toast.link': 'Link: {url}',
     'toast.copyFailed': 'Auto-copy is unavailable. Use the displayed link instead.'
   },
   zh: {
-    'meta.title': 'iziForm — 多语言表单 SaaS',
-    'brand.tier': 'SaaS 工作室',
-    'nav.aria': '主导航',
-    'nav.categories': '分类',
-    'nav.security': '数据安全',
-    'nav.how': '使用方法',
-    'nav.demo': '演示',
-    'nav.pricing': '价格',
-    'nav.faq': '常见问题',
-    'panel.back': '返回分类',
-    'panel.demoDesc': '在下方选择互动流程，即可使用示例数据体验表单，不会更改您的表格设置。',
-    'header.settings': '表格设置',
-    'common.copy': '复制',
-    'common.copyLink': '复制链接',
-    'common.close': '关闭',
-    'common.cancel': '取消',
-    'common.chooseFile': '选择文件',
-    'lang.label': '语言',
-    'lang.aria': '选择显示语言',
-    'lang.allTiers': '系统语言 ID / EN / 中文 对所有套餐与双方开放',
-    'controls.display': '外观',
-    'controls.displayAria': '打开外观设置',
-    'controls.theme': '界面配色',
-    'controls.font': '字体',
-    'controls.fontAria': '选择显示字体',
+    'meta.title': 'iziForm Ã¢â‚¬â€ Ã¥Â¤Å¡Ã¨Â¯Â­Ã¨Â¨â‚¬Ã¨Â¡Â¨Ã¥Ââ€¢ SaaS',
+    'brand.tier': 'SaaS Ã¥Â·Â¥Ã¤Â½Å“Ã¥Â®Â¤',
+    'nav.aria': 'Ã¤Â¸Â»Ã¥Â¯Â¼Ã¨Ë†Âª',
+    'nav.categories': 'Ã¥Ë†â€ Ã§Â±Â»',
+    'nav.security': 'Ã¦â€¢Â°Ã¦ÂÂ®Ã¥Â®â€°Ã¥â€¦Â¨',
+    'nav.how': 'Ã¤Â½Â¿Ã§â€Â¨Ã¦â€“Â¹Ã¦Â³â€¢',
+    'nav.demo': 'Ã¦Â¼â€Ã§Â¤Âº',
+    'nav.pricing': 'Ã¤Â»Â·Ã¦Â Â¼',
+    'nav.faq': 'Ã¥Â¸Â¸Ã¨Â§ÂÃ©â€”Â®Ã©Â¢Ëœ',
+    'panel.back': 'Ã¨Â¿â€Ã¥â€ºÅ¾Ã¥Ë†â€ Ã§Â±Â»',
+    'panel.demoDesc': 'Ã¥Å“Â¨Ã¤Â¸â€¹Ã¦â€“Â¹Ã©â‚¬â€°Ã¦â€¹Â©Ã¤Âºâ€™Ã¥Å Â¨Ã¦ÂµÂÃ§Â¨â€¹Ã¯Â¼Å’Ã¥ÂÂ³Ã¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨Ã§Â¤ÂºÃ¤Â¾â€¹Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â½â€œÃ©ÂªÅ’Ã¨Â¡Â¨Ã¥Ââ€¢Ã¯Â¼Å’Ã¤Â¸ÂÃ¤Â¼Å¡Ã¦â€ºÂ´Ã¦â€Â¹Ã¦â€šÂ¨Ã§Å¡â€žÃ¨Â¡Â¨Ã¦Â Â¼Ã¨Â®Â¾Ã§Â½Â®Ã£â‚¬â€š',
+    'header.settings': 'Ã¨Â¡Â¨Ã¦Â Â¼Ã¨Â®Â¾Ã§Â½Â®',
+    'common.copy': 'Ã¥Â¤ÂÃ¥Ë†Â¶',
+    'common.copyLink': 'Ã¥Â¤ÂÃ¥Ë†Â¶Ã©â€œÂ¾Ã¦Å½Â¥',
+    'common.close': 'Ã¥â€¦Â³Ã©â€”Â­',
+    'common.cancel': 'Ã¥Ââ€“Ã¦Â¶Ë†',
+    'common.chooseFile': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€“â€¡Ã¤Â»Â¶',
+    'lang.label': 'Ã¨Â¯Â­Ã¨Â¨â‚¬',
+    'lang.aria': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦ËœÂ¾Ã§Â¤ÂºÃ¨Â¯Â­Ã¨Â¨â‚¬',
+    'lang.allTiers': 'Ã§Â³Â»Ã§Â»Å¸Ã¨Â¯Â­Ã¨Â¨â‚¬ ID / EN / Ã¤Â¸Â­Ã¦â€“â€¡ Ã¥Â¯Â¹Ã¦â€°â‚¬Ã¦Å“â€°Ã¥Â¥â€”Ã©Â¤ÂÃ¤Â¸Å½Ã¥ÂÅ’Ã¦â€“Â¹Ã¥Â¼â‚¬Ã¦â€Â¾',
+    'controls.display': 'Ã¥Â¤â€“Ã¨Â§â€š',
+    'controls.displayAria': 'Ã¦â€°â€œÃ¥Â¼â‚¬Ã¥Â¤â€“Ã¨Â§â€šÃ¨Â®Â¾Ã§Â½Â®',
+    'controls.theme': 'Ã§â€¢Å’Ã©ÂÂ¢Ã©â€¦ÂÃ¨â€°Â²',
+    'controls.font': 'Ã¥Â­â€”Ã¤Â½â€œ',
+    'controls.fontAria': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦ËœÂ¾Ã§Â¤ÂºÃ¥Â­â€”Ã¤Â½â€œ',
     'theme.silicon': 'Silicon Clean',
     'theme.midnight': 'Midnight Gold',
     'theme.cyber': 'Cyber Neo',
     'theme.terracotta': 'Terracotta',
-    'font.jakarta': 'Jakarta Sans（现代）',
-    'font.outfit': 'Outfit（科技活泼）',
-    'font.space': 'Space Grotesk（潮流）',
-    'font.playfair': 'Playfair（优雅衬线）',
-    'hero.eyebrow': '精致表单 • 自动数据 • 属于您的表格',
-    'hero.title': '今天想创建什么表单？',
-    'hero.desc': '把生硬的问题变成精致又愉快的填写体验。每条回答都会直接进入您自己的 Google Sheet 账号。',
-    'hero.choose': '选择分类',
-    'hero.connect': '连接表格',
-    'hero.proofCategories': '<b>7</b> 个现成分类',
-    'hero.proofInputs': '<b>7</b> 种交互输入',
-    'hero.proofThemes': '<b>4</b> 套高级主题',
-    'hero.livePreview': '实时预览',
-    'hero.previewKicker': '招聘与求职申请',
-    'hero.previewQuestion': '请问您的全名是？',
+    'font.jakarta': 'Jakarta SansÃ¯Â¼Ë†Ã§Å½Â°Ã¤Â»Â£Ã¯Â¼â€°',
+    'font.outfit': 'OutfitÃ¯Â¼Ë†Ã§Â§â€˜Ã¦Å â‚¬Ã¦Â´Â»Ã¦Â³Â¼Ã¯Â¼â€°',
+    'font.space': 'Space GroteskÃ¯Â¼Ë†Ã¦Â½Â®Ã¦ÂµÂÃ¯Â¼â€°',
+    'font.playfair': 'PlayfairÃ¯Â¼Ë†Ã¤Â¼ËœÃ©â€ºâ€¦Ã¨Â¡Â¬Ã§ÂºÂ¿Ã¯Â¼â€°',
+    'hero.eyebrow': 'Ã§Â²Â¾Ã¨â€¡Â´Ã¨Â¡Â¨Ã¥Ââ€¢ Ã¢â‚¬Â¢ Ã¨â€¡ÂªÃ¥Å Â¨Ã¦â€¢Â°Ã¦ÂÂ® Ã¢â‚¬Â¢ Ã¥Â±Å¾Ã¤ÂºÅ½Ã¦â€šÂ¨Ã§Å¡â€žÃ¨Â¡Â¨Ã¦Â Â¼',
+    'hero.title': 'Ã¤Â»Å Ã¥Â¤Â©Ã¦Æ’Â³Ã¥Ë†â€ºÃ¥Â»ÂºÃ¤Â»â‚¬Ã¤Â¹Ë†Ã¨Â¡Â¨Ã¥Ââ€¢Ã¯Â¼Å¸',
+    'hero.desc': 'Ã¦Å Å Ã§â€Å¸Ã§Â¡Â¬Ã§Å¡â€žÃ©â€”Â®Ã©Â¢ËœÃ¥ÂËœÃ¦Ë†ÂÃ§Â²Â¾Ã¨â€¡Â´Ã¥ÂË†Ã¦â€žâ€°Ã¥Â¿Â«Ã§Å¡â€žÃ¥Â¡Â«Ã¥â€ â„¢Ã¤Â½â€œÃ©ÂªÅ’Ã£â‚¬â€šÃ¦Â¯ÂÃ¦ÂÂ¡Ã¥â€ºÅ¾Ã§Â­â€Ã©Æ’Â½Ã¤Â¼Å¡Ã§â€ºÂ´Ã¦Å½Â¥Ã¨Â¿â€ºÃ¥â€¦Â¥Ã¦â€šÂ¨Ã¨â€¡ÂªÃ¥Â·Â±Ã§Å¡â€ž Google Sheet Ã¨Â´Â¦Ã¥ÂÂ·Ã£â‚¬â€š',
+    'hero.choose': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¥Ë†â€ Ã§Â±Â»',
+    'hero.connect': 'Ã¨Â¿Å¾Ã¦Å½Â¥Ã¨Â¡Â¨Ã¦Â Â¼',
+    'hero.proofCategories': '<b>7</b> Ã¤Â¸ÂªÃ§Å½Â°Ã¦Ë†ÂÃ¥Ë†â€ Ã§Â±Â»',
+    'hero.proofInputs': '<b>7</b> Ã§Â§ÂÃ¤ÂºÂ¤Ã¤Âºâ€™Ã¨Â¾â€œÃ¥â€¦Â¥',
+    'hero.proofThemes': '<b>4</b> Ã¥Â¥â€”Ã©Â«ËœÃ§ÂºÂ§Ã¤Â¸Â»Ã©Â¢Ëœ',
+    'hero.livePreview': 'Ã¥Â®Å¾Ã¦â€”Â¶Ã©Â¢â€žÃ¨Â§Ë†',
+    'hero.previewKicker': 'Ã¦â€¹â€ºÃ¨ÂËœÃ¤Â¸Å½Ã¦Â±â€šÃ¨ÂÅ’Ã§â€Â³Ã¨Â¯Â·',
+    'hero.previewQuestion': 'Ã¨Â¯Â·Ã©â€”Â®Ã¦â€šÂ¨Ã§Å¡â€žÃ¥â€¦Â¨Ã¥ÂÂÃ¦ËœÂ¯Ã¯Â¼Å¸',
     'hero.previewAnswer': 'Nadia Utami',
-    'hero.previewOptionA': '<b>A</b> 全栈负责人',
-    'hero.previewOptionB': '<b>B</b> 人力资源负责人',
-    'hero.previewOptionC': '<b>C</b> 增长负责人',
-    'hero.previewSaved': '自动保存',
-    'hero.chipInteractive': '交互式',
+    'hero.previewOptionA': '<b>A</b> Ã¥â€¦Â¨Ã¦Â Ë†Ã¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº',
+    'hero.previewOptionB': '<b>B</b> Ã¤ÂºÂºÃ¥Å â€ºÃ¨Âµâ€žÃ¦ÂºÂÃ¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº',
+    'hero.previewOptionC': '<b>C</b> Ã¥Â¢Å¾Ã©â€¢Â¿Ã¨Â´Å¸Ã¨Â´Â£Ã¤ÂºÂº',
+    'hero.previewSaved': 'Ã¨â€¡ÂªÃ¥Å Â¨Ã¤Â¿ÂÃ¥Â­Ëœ',
+    'hero.chipInteractive': 'Ã¤ÂºÂ¤Ã¤Âºâ€™Ã¥Â¼Â',
     'hero.chipSheet': 'Google Sheet',
-    'categories.eyebrow': '选择分类',
-    'categories.title': '一个分类，一套完整表单流程。',
-    'categories.desc': '点击卡片打开表单，直接进入所选流程。也包含“自选分类”。',
-    'categories.open': '打开表单',
-    'pricing.startFrom': '起价',
-    'custom.eyebrow': '定制路径',
-    'custom.title': '选择最适合您的定制路径。',
-    'custom.desc': '自选定制由您自行完成；定制请求从一开始就锁定范围与工期预估。',
-    'custom.options': '查看定制选项',
-    'custom.selfLabel': '自选定制',
-    'custom.selfTitle': '由用户自行完成',
-    'custom.selfDesc': '选择基础版本或更完整的自助容量，无需等待团队处理。',
-    'custom.free': '免费（基础）',
-    'custom.selfFreeDesc': '标准字段、1 个使用中表单、每月 50 份回复。',
-    'custom.paid': '付费',
-    'custom.selfPaidDesc': '更多字段、更大容量及自助品牌选项。',
-    'custom.requestLabel': '定制请求',
-    'custom.requestTitle': '仅付费，范围从一开始即锁定',
-    'custom.requestDesc': '适用于需要团队在明确范围内准备数据结构或流程的情况。',
-    'custom.light': '轻量',
-    'custom.lightDesc': '针对性调整字段与 Google Sheet 列结构。',
-    'custom.lightBorder': '范围与轻量修订：1 轮定向调整。',
-    'custom.load': '预计工期',
-    'custom.loadLight': '1–3 个工作日',
-    'custom.complex': '复杂',
-    'custom.complexDesc': '更深入的表单逻辑/流程与数据结构。',
-    'custom.complexBorder': '范围先行锁定，含 2 轮定向修订。',
-    'custom.loadComplex': '3–5 个工作日 / 视排期',
-    'custom.bordering': '范围边界',
-    'custom.borderNote': '超出约定范围的修改将按单独调整处理。',
-    'custom.startSelf': '打开自选定制',
-    'custom.preview': '预览表单',
-    'hr.builderEyebrow': 'HR 构建器',
-    'hr.builderTitle': '设置好要求，候选人门户即刻同步。',
-    'hr.builderDesc': '定义职位详情与要求边界。候选人端会自动反映字段、标签与筛选问题。',
-    'hr.builderOption': '打开 HR 构建器',
-    'hr.companyName': '公司名称',
-    'hr.companyLogo': '公司标志 / 照片',
-    'hr.logoHint': '留空则使用自动首字母。',
-    'hr.logoClear': '清除标志',
-    'hr.sideA': 'HR 门户',
-    'hr.sideB': '候选人门户',
-    'hr.companyPresetLabel': '公司示例预设',
-    'hr.block.identity': '1. 身份与公司资料',
-    'hr.block.overview': '2. 职位概览',
-    'hr.block.requirement': '3. 任职要求',
-    'hr.block.qualification': '4. 资格条件',
-    'hr.block.screening': '5. 筛选问题与表单规则',
-    'hr.block.benefit': '6. 福利 / 待遇',
-    'hr.block.cardbox': '7. 候选人表单卡片列表',
-    'hr.industry': '行业 / 业务领域',
-    'hr.description': '公司简介',
-    'hr.website': '官方网站',
-    'hr.banner': '页眉横幅',
-    'hr.bannerHint': '留空则使用自动渐变。',
-    'hr.bannerClear': '清除横幅',
-    'hr.uploadDragLogo': '将标志拖到此处',
-    'hr.uploadDragBanner': '将横幅拖到此处',
-    'hr.uploadOrBrowse': '或点击选择文件',
-    'hr.uploadInvalidType': '仅支持 PNG、JPG、WEBP 或 SVG 图片文件。',
-    'hr.uploadTooLarge': '文件过大，最大 {size} MB。',
-    'hr.uploadReadError': '无法读取图片，请换一个文件。',
-    'hr.identityItemsTitle': '职位 / 公司资料自定义项',
-    'hr.identityItemsHint': '只有填写的项目会显示在候选人门户，并可随时删除。',
-    'hr.identityItemLabel': '项目名称',
-    'hr.identityItemValue': '项目内容',
-    'hr.identityItemNew': '新项目',
-    'hr.identityItemAdd': '添加详情项',
-    'hr.identityItemRemove': '删除项目',
-    'hr.identityItemsEmpty': '暂无自定义详情项。',
-    'hr.roleSummary': '职位摘要',
-    'hr.responsibilities': '主要职责',
-    'hr.jobType': '工作类型',
-    'hr.jobTypeFullTime': '全职',
-    'hr.jobTypeContract': '合同制',
-    'hr.jobTypeHybrid': '混合办公',
-    'hr.jobTypeOnsite': '现场办公',
-    'hr.jobTypePartTime': '兼职',
-    'hr.jobTypeInternship': '实习',
-    'hr.jobTypeRemote': '远程',
-    'hr.mustHave': '必备条件',
-    'hr.qualification': '背景资质',
-    'hr.certification': '证书',
-    'hr.plusPoints': '加分项',
-    'hr.matchThreshold': '匹配分门槛',
-    'hr.uiTemplateLabel': 'HR 界面模板',
-    'hr.uiPreviewLabel': '实时预览',
-    'hr.uiTier': '层级',
-    'hr.uiTemplate.clean01': 'Free Tier — 中性',
-    'hr.uiTemplate.clean02': 'Free Tier — 简洁纸张',
-    'hr.uiTemplate.softDusk': 'Free Tier — 柔和暗色',
-    'hr.uiTemplateSelect': '选择界面模板',
-    'hr.uiPreviewLarge': '大图预览',
-    'hr.uiPreviewLargeTitle': '界面模板预览',
-    'hr.uiApplyPortal': '应用到候选人端',
-    'hr.uiPreviewTagline': '候选人门户将跟随所选模板。',
-    'hr.capabilityFree': 'Free：标准表单与基础文档 • 无简历自动填充或匹配分数 • 基础模板 • 仅印尼语',
-    'hr.capabilityPro': 'Pro：简历自动填充 • 高/中/低匹配 • 结构化汇总 • Pro 模板 • 求职者 Google Sheet 语言输出（ID/EN/中文）',
-    'hr.capabilityBusiness': 'Business：深度筛选 • 高级选拔 • 全部模板含 Veilo • 求职者 Google Sheet 语言输出（ID/EN/中文）',
-    'hr.templateAccess': '模板权限：{tier}',
-    'hr.templateLocked': '{tier} 模板需要 {tier} 套餐。选择该套餐即可解锁。',
-    'hr.templateLockedOption': '已锁定 • {tier}',
-    'hr.uiTemplate.pro01': 'Pro — 暖色编辑蜡染',
-    'hr.uiTemplate.pro02': 'Pro — 清晰工作室框线',
-    'hr.uiTemplate.pro03': 'Pro — 柔和传承行政风',
-    'hr.uiTemplate.business01': 'Business Tier — 黑曜行政风',
-    'hr.uiTemplate.business02': 'Business Tier — 象牙香槟工坊',
-    'hr.uiTemplate.business03': 'Business Tier — 北欧石板钴蓝',
-    'hr.uiTemplate.business04': 'Business Tier — Veilo',
-    'hr.veiloLineTwo': '更清晰的职业下一步。',
-    'hr.veiloLineThree': '与合适的团队一起成长。',
-    'hr.fontPairLabel': '候选人门户字体搭配',
-    'hr.fontPairTemplate': '跟随模板',
-    'hr.fontPairEditorial': 'Fraunces 衬线 + Plus Jakarta Sans',
+    'categories.eyebrow': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¥Ë†â€ Ã§Â±Â»',
+    'categories.title': 'Ã¤Â¸â‚¬Ã¤Â¸ÂªÃ¥Ë†â€ Ã§Â±Â»Ã¯Â¼Å’Ã¤Â¸â‚¬Ã¥Â¥â€”Ã¥Â®Å’Ã¦â€¢Â´Ã¨Â¡Â¨Ã¥Ââ€¢Ã¦ÂµÂÃ§Â¨â€¹Ã£â‚¬â€š',
+    'categories.desc': 'Ã§â€šÂ¹Ã¥â€¡Â»Ã¥ÂÂ¡Ã§â€°â€¡Ã¦â€°â€œÃ¥Â¼â‚¬Ã¨Â¡Â¨Ã¥Ââ€¢Ã¯Â¼Å’Ã§â€ºÂ´Ã¦Å½Â¥Ã¨Â¿â€ºÃ¥â€¦Â¥Ã¦â€°â‚¬Ã©â‚¬â€°Ã¦ÂµÂÃ§Â¨â€¹Ã£â‚¬â€šÃ¤Â¹Å¸Ã¥Å’â€¦Ã¥ÂÂ«Ã¢â‚¬Å“Ã¨â€¡ÂªÃ©â‚¬â€°Ã¥Ë†â€ Ã§Â±Â»Ã¢â‚¬ÂÃ£â‚¬â€š',
+    'categories.open': 'Ã¦â€°â€œÃ¥Â¼â‚¬Ã¨Â¡Â¨Ã¥Ââ€¢',
+    'pricing.startFrom': 'Ã¨ÂµÂ·Ã¤Â»Â·',
+    'custom.eyebrow': 'Ã¥Â®Å¡Ã¥Ë†Â¶Ã¨Â·Â¯Ã¥Â¾â€ž',
+    'custom.title': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦Å“â‚¬Ã©â‚¬â€šÃ¥ÂË†Ã¦â€šÂ¨Ã§Å¡â€žÃ¥Â®Å¡Ã¥Ë†Â¶Ã¨Â·Â¯Ã¥Â¾â€žÃ£â‚¬â€š',
+    'custom.desc': 'Ã¨â€¡ÂªÃ©â‚¬â€°Ã¥Â®Å¡Ã¥Ë†Â¶Ã§â€Â±Ã¦â€šÂ¨Ã¨â€¡ÂªÃ¨Â¡Å’Ã¥Â®Å’Ã¦Ë†ÂÃ¯Â¼â€ºÃ¥Â®Å¡Ã¥Ë†Â¶Ã¨Â¯Â·Ã¦Â±â€šÃ¤Â»Å½Ã¤Â¸â‚¬Ã¥Â¼â‚¬Ã¥Â§â€¹Ã¥Â°Â±Ã©â€ÂÃ¥Â®Å¡Ã¨Å’Æ’Ã¥â€ºÂ´Ã¤Â¸Å½Ã¥Â·Â¥Ã¦Å“Å¸Ã©Â¢â€žÃ¤Â¼Â°Ã£â‚¬â€š',
+    'custom.options': 'Ã¦Å¸Â¥Ã§Å“â€¹Ã¥Â®Å¡Ã¥Ë†Â¶Ã©â‚¬â€°Ã©Â¡Â¹',
+    'custom.selfLabel': 'Ã¨â€¡ÂªÃ©â‚¬â€°Ã¥Â®Å¡Ã¥Ë†Â¶',
+    'custom.selfTitle': 'Ã§â€Â±Ã§â€Â¨Ã¦Ë†Â·Ã¨â€¡ÂªÃ¨Â¡Å’Ã¥Â®Å’Ã¦Ë†Â',
+    'custom.selfDesc': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¥Å¸ÂºÃ§Â¡â‚¬Ã§â€°Ë†Ã¦Å“Â¬Ã¦Ë†â€“Ã¦â€ºÂ´Ã¥Â®Å’Ã¦â€¢Â´Ã§Å¡â€žÃ¨â€¡ÂªÃ¥Å Â©Ã¥Â®Â¹Ã©â€¡ÂÃ¯Â¼Å’Ã¦â€”Â Ã©Å“â‚¬Ã§Â­â€°Ã¥Â¾â€¦Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¥Â¤â€žÃ§Ââ€ Ã£â‚¬â€š',
+    'custom.free': 'Ã¥â€¦ÂÃ¨Â´Â¹Ã¯Â¼Ë†Ã¥Å¸ÂºÃ§Â¡â‚¬Ã¯Â¼â€°',
+    'custom.selfFreeDesc': 'Ã¦Â â€¡Ã¥â€¡â€ Ã¥Â­â€”Ã¦Â®ÂµÃ£â‚¬Â1 Ã¤Â¸ÂªÃ¤Â½Â¿Ã§â€Â¨Ã¤Â¸Â­Ã¨Â¡Â¨Ã¥Ââ€¢Ã£â‚¬ÂÃ¦Â¯ÂÃ¦Å“Ë† 50 Ã¤Â»Â½Ã¥â€ºÅ¾Ã¥Â¤ÂÃ£â‚¬â€š',
+    'custom.paid': 'Ã¤Â»ËœÃ¨Â´Â¹',
+    'custom.selfPaidDesc': 'Ã¦â€ºÂ´Ã¥Â¤Å¡Ã¥Â­â€”Ã¦Â®ÂµÃ£â‚¬ÂÃ¦â€ºÂ´Ã¥Â¤Â§Ã¥Â®Â¹Ã©â€¡ÂÃ¥ÂÅ Ã¨â€¡ÂªÃ¥Å Â©Ã¥â€œÂÃ§â€°Å’Ã©â‚¬â€°Ã©Â¡Â¹Ã£â‚¬â€š',
+    'custom.requestLabel': 'Ã¥Â®Å¡Ã¥Ë†Â¶Ã¨Â¯Â·Ã¦Â±â€š',
+    'custom.requestTitle': 'Ã¤Â»â€¦Ã¤Â»ËœÃ¨Â´Â¹Ã¯Â¼Å’Ã¨Å’Æ’Ã¥â€ºÂ´Ã¤Â»Å½Ã¤Â¸â‚¬Ã¥Â¼â‚¬Ã¥Â§â€¹Ã¥ÂÂ³Ã©â€ÂÃ¥Â®Å¡',
+    'custom.requestDesc': 'Ã©â‚¬â€šÃ§â€Â¨Ã¤ÂºÅ½Ã©Å“â‚¬Ã¨Â¦ÂÃ¥â€ºÂ¢Ã©ËœÅ¸Ã¥Å“Â¨Ã¦ËœÅ½Ã§Â¡Â®Ã¨Å’Æ’Ã¥â€ºÂ´Ã¥â€ â€¦Ã¥â€¡â€ Ã¥Â¤â€¡Ã¦â€¢Â°Ã¦ÂÂ®Ã§Â»â€œÃ¦Å¾â€žÃ¦Ë†â€“Ã¦ÂµÂÃ§Â¨â€¹Ã§Å¡â€žÃ¦Æ’â€¦Ã¥â€ ÂµÃ£â‚¬â€š',
+    'custom.light': 'Ã¨Â½Â»Ã©â€¡Â',
+    'custom.lightDesc': 'Ã©â€™Ë†Ã¥Â¯Â¹Ã¦â‚¬Â§Ã¨Â°Æ’Ã¦â€¢Â´Ã¥Â­â€”Ã¦Â®ÂµÃ¤Â¸Å½ Google Sheet Ã¥Ë†â€”Ã§Â»â€œÃ¦Å¾â€žÃ£â‚¬â€š',
+    'custom.lightBorder': 'Ã¨Å’Æ’Ã¥â€ºÂ´Ã¤Â¸Å½Ã¨Â½Â»Ã©â€¡ÂÃ¤Â¿Â®Ã¨Â®Â¢Ã¯Â¼Å¡1 Ã¨Â½Â®Ã¥Â®Å¡Ã¥Ââ€˜Ã¨Â°Æ’Ã¦â€¢Â´Ã£â‚¬â€š',
+    'custom.load': 'Ã©Â¢â€žÃ¨Â®Â¡Ã¥Â·Â¥Ã¦Å“Å¸',
+    'custom.loadLight': '1Ã¢â‚¬â€œ3 Ã¤Â¸ÂªÃ¥Â·Â¥Ã¤Â½Å“Ã¦â€”Â¥',
+    'custom.complex': 'Ã¥Â¤ÂÃ¦Ââ€š',
+    'custom.complexDesc': 'Ã¦â€ºÂ´Ã¦Â·Â±Ã¥â€¦Â¥Ã§Å¡â€žÃ¨Â¡Â¨Ã¥Ââ€¢Ã©â‚¬Â»Ã¨Â¾â€˜/Ã¦ÂµÂÃ§Â¨â€¹Ã¤Â¸Å½Ã¦â€¢Â°Ã¦ÂÂ®Ã§Â»â€œÃ¦Å¾â€žÃ£â‚¬â€š',
+    'custom.complexBorder': 'Ã¨Å’Æ’Ã¥â€ºÂ´Ã¥â€¦Ë†Ã¨Â¡Å’Ã©â€ÂÃ¥Â®Å¡Ã¯Â¼Å’Ã¥ÂÂ« 2 Ã¨Â½Â®Ã¥Â®Å¡Ã¥Ââ€˜Ã¤Â¿Â®Ã¨Â®Â¢Ã£â‚¬â€š',
+    'custom.loadComplex': '3Ã¢â‚¬â€œ5 Ã¤Â¸ÂªÃ¥Â·Â¥Ã¤Â½Å“Ã¦â€”Â¥ / Ã¨Â§â€ Ã¦Å½â€™Ã¦Å“Å¸',
+    'custom.bordering': 'Ã¨Å’Æ’Ã¥â€ºÂ´Ã¨Â¾Â¹Ã§â€¢Å’',
+    'custom.borderNote': 'Ã¨Â¶â€¦Ã¥â€¡ÂºÃ§ÂºÂ¦Ã¥Â®Å¡Ã¨Å’Æ’Ã¥â€ºÂ´Ã§Å¡â€žÃ¤Â¿Â®Ã¦â€Â¹Ã¥Â°â€ Ã¦Å’â€°Ã¥Ââ€¢Ã§â€¹Â¬Ã¨Â°Æ’Ã¦â€¢Â´Ã¥Â¤â€žÃ§Ââ€ Ã£â‚¬â€š',
+    'custom.startSelf': 'Ã¦â€°â€œÃ¥Â¼â‚¬Ã¨â€¡ÂªÃ©â‚¬â€°Ã¥Â®Å¡Ã¥Ë†Â¶',
+    'custom.preview': 'Ã©Â¢â€žÃ¨Â§Ë†Ã¨Â¡Â¨Ã¥Ââ€¢',
+    'hr.builderEyebrow': 'HR Ã¦Å¾â€žÃ¥Â»ÂºÃ¥â„¢Â¨',
+    'hr.builderTitle': 'Ã¨Â®Â¾Ã§Â½Â®Ã¥Â¥Â½Ã¨Â¦ÂÃ¦Â±â€šÃ¯Â¼Å’Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã¥ÂÂ³Ã¥Ë†Â»Ã¥ÂÅ’Ã¦Â­Â¥Ã£â‚¬â€š',
+    'hr.builderDesc': 'Ã¥Â®Å¡Ã¤Â¹â€°Ã¨ÂÅ’Ã¤Â½ÂÃ¨Â¯Â¦Ã¦Æ’â€¦Ã¤Â¸Å½Ã¨Â¦ÂÃ¦Â±â€šÃ¨Â¾Â¹Ã§â€¢Å’Ã£â‚¬â€šÃ¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ§Â«Â¯Ã¤Â¼Å¡Ã¨â€¡ÂªÃ¥Å Â¨Ã¥ÂÂÃ¦ËœÂ Ã¥Â­â€”Ã¦Â®ÂµÃ£â‚¬ÂÃ¦Â â€¡Ã§Â­Â¾Ã¤Â¸Å½Ã§Â­â€ºÃ©â‚¬â€°Ã©â€”Â®Ã©Â¢ËœÃ£â‚¬â€š',
+    'hr.builderOption': 'Ã¦â€°â€œÃ¥Â¼â‚¬ HR Ã¦Å¾â€žÃ¥Â»ÂºÃ¥â„¢Â¨',
+    'hr.companyName': 'Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¥ÂÂÃ§Â§Â°',
+    'hr.companyLogo': 'Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¦Â â€¡Ã¥Â¿â€” / Ã§â€¦Â§Ã§â€°â€¡',
+    'hr.logoHint': 'Ã§â€¢â„¢Ã§Â©ÂºÃ¥Ë†â„¢Ã¤Â½Â¿Ã§â€Â¨Ã¨â€¡ÂªÃ¥Å Â¨Ã©Â¦â€“Ã¥Â­â€”Ã¦Â¯ÂÃ£â‚¬â€š',
+    'hr.logoClear': 'Ã¦Â¸â€¦Ã©â„¢Â¤Ã¦Â â€¡Ã¥Â¿â€”',
+    'hr.sideA': 'HR Ã©â€”Â¨Ã¦Ë†Â·',
+    'hr.sideB': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·',
+    'hr.companyPresetLabel': 'Ã¥â€¦Â¬Ã¥ÂÂ¸Ã§Â¤ÂºÃ¤Â¾â€¹Ã©Â¢â€žÃ¨Â®Â¾',
+    'hr.block.identity': '1. Ã¨ÂºÂ«Ã¤Â»Â½Ã¤Â¸Å½Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¨Âµâ€žÃ¦â€“â„¢',
+    'hr.block.overview': '2. Ã¨ÂÅ’Ã¤Â½ÂÃ¦Â¦â€šÃ¨Â§Ë†',
+    'hr.block.requirement': '3. Ã¤Â»Â»Ã¨ÂÅ’Ã¨Â¦ÂÃ¦Â±â€š',
+    'hr.block.qualification': '4. Ã¨Âµâ€žÃ¦Â Â¼Ã¦ÂÂ¡Ã¤Â»Â¶',
+    'hr.block.screening': '5. Ã§Â­â€ºÃ©â‚¬â€°Ã©â€”Â®Ã©Â¢ËœÃ¤Â¸Å½Ã¨Â¡Â¨Ã¥Ââ€¢Ã¨Â§â€žÃ¥Ë†â„¢',
+    'hr.block.benefit': '6. Ã§Â¦ÂÃ¥Ë†Â© / Ã¥Â¾â€¦Ã©Ââ€¡',
+    'hr.block.cardbox': '7. Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¨Â¡Â¨Ã¥Ââ€¢Ã¥ÂÂ¡Ã§â€°â€¡Ã¥Ë†â€”Ã¨Â¡Â¨',
+    'hr.industry': 'Ã¨Â¡Å’Ã¤Â¸Å¡ / Ã¤Â¸Å¡Ã¥Å Â¡Ã©Â¢â€ Ã¥Å¸Å¸',
+    'hr.description': 'Ã¥â€¦Â¬Ã¥ÂÂ¸Ã§Â®â‚¬Ã¤Â»â€¹',
+    'hr.website': 'Ã¥Â®ËœÃ¦â€“Â¹Ã§Â½â€˜Ã§Â«â„¢',
+    'hr.banner': 'Ã©Â¡ÂµÃ§Å“â€°Ã¦Â¨ÂªÃ¥Â¹â€¦',
+    'hr.bannerHint': 'Ã§â€¢â„¢Ã§Â©ÂºÃ¥Ë†â„¢Ã¤Â½Â¿Ã§â€Â¨Ã¨â€¡ÂªÃ¥Å Â¨Ã¦Â¸ÂÃ¥ÂËœÃ£â‚¬â€š',
+    'hr.bannerClear': 'Ã¦Â¸â€¦Ã©â„¢Â¤Ã¦Â¨ÂªÃ¥Â¹â€¦',
+    'hr.uploadDragLogo': 'Ã¥Â°â€ Ã¦Â â€¡Ã¥Â¿â€”Ã¦â€¹â€“Ã¥Ë†Â°Ã¦Â­Â¤Ã¥Â¤â€ž',
+    'hr.uploadDragBanner': 'Ã¥Â°â€ Ã¦Â¨ÂªÃ¥Â¹â€¦Ã¦â€¹â€“Ã¥Ë†Â°Ã¦Â­Â¤Ã¥Â¤â€ž',
+    'hr.uploadOrBrowse': 'Ã¦Ë†â€“Ã§â€šÂ¹Ã¥â€¡Â»Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€“â€¡Ã¤Â»Â¶',
+    'hr.uploadInvalidType': 'Ã¤Â»â€¦Ã¦â€Â¯Ã¦Å’Â PNGÃ£â‚¬ÂJPGÃ£â‚¬ÂWEBP Ã¦Ë†â€“ SVG Ã¥â€ºÂ¾Ã§â€°â€¡Ã¦â€“â€¡Ã¤Â»Â¶Ã£â‚¬â€š',
+    'hr.uploadTooLarge': 'Ã¦â€“â€¡Ã¤Â»Â¶Ã¨Â¿â€¡Ã¥Â¤Â§Ã¯Â¼Å’Ã¦Å“â‚¬Ã¥Â¤Â§ {size} MBÃ£â‚¬â€š',
+    'hr.uploadReadError': 'Ã¦â€”Â Ã¦Â³â€¢Ã¨Â¯Â»Ã¥Ââ€“Ã¥â€ºÂ¾Ã§â€°â€¡Ã¯Â¼Å’Ã¨Â¯Â·Ã¦ÂÂ¢Ã¤Â¸â‚¬Ã¤Â¸ÂªÃ¦â€“â€¡Ã¤Â»Â¶Ã£â‚¬â€š',
+    'hr.identityItemsTitle': 'Ã¨ÂÅ’Ã¤Â½Â / Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¨Âµâ€žÃ¦â€“â„¢Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã©Â¡Â¹',
+    'hr.identityItemsHint': 'Ã¥ÂÂªÃ¦Å“â€°Ã¥Â¡Â«Ã¥â€ â„¢Ã§Å¡â€žÃ©Â¡Â¹Ã§â€ºÂ®Ã¤Â¼Å¡Ã¦ËœÂ¾Ã§Â¤ÂºÃ¥Å“Â¨Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã¯Â¼Å’Ã¥Â¹Â¶Ã¥ÂÂ¯Ã©Å¡ÂÃ¦â€”Â¶Ã¥Ë†Â Ã©â„¢Â¤Ã£â‚¬â€š',
+    'hr.identityItemLabel': 'Ã©Â¡Â¹Ã§â€ºÂ®Ã¥ÂÂÃ§Â§Â°',
+    'hr.identityItemValue': 'Ã©Â¡Â¹Ã§â€ºÂ®Ã¥â€ â€¦Ã¥Â®Â¹',
+    'hr.identityItemNew': 'Ã¦â€“Â°Ã©Â¡Â¹Ã§â€ºÂ®',
+    'hr.identityItemAdd': 'Ã¦Â·Â»Ã¥Å Â Ã¨Â¯Â¦Ã¦Æ’â€¦Ã©Â¡Â¹',
+    'hr.identityItemRemove': 'Ã¥Ë†Â Ã©â„¢Â¤Ã©Â¡Â¹Ã§â€ºÂ®',
+    'hr.identityItemsEmpty': 'Ã¦Å¡â€šÃ¦â€”Â Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¨Â¯Â¦Ã¦Æ’â€¦Ã©Â¡Â¹Ã£â‚¬â€š',
+    'hr.roleSummary': 'Ã¨ÂÅ’Ã¤Â½ÂÃ¦â€˜ËœÃ¨Â¦Â',
+    'hr.responsibilities': 'Ã¤Â¸Â»Ã¨Â¦ÂÃ¨ÂÅ’Ã¨Â´Â£',
+    'hr.jobType': 'Ã¥Â·Â¥Ã¤Â½Å“Ã§Â±Â»Ã¥Å¾â€¹',
+    'hr.jobTypeFullTime': 'Ã¥â€¦Â¨Ã¨ÂÅ’',
+    'hr.jobTypeContract': 'Ã¥ÂË†Ã¥ÂÅ’Ã¥Ë†Â¶',
+    'hr.jobTypeHybrid': 'Ã¦Â·Â·Ã¥ÂË†Ã¥Å Å¾Ã¥â€¦Â¬',
+    'hr.jobTypeOnsite': 'Ã§Å½Â°Ã¥Å“ÂºÃ¥Å Å¾Ã¥â€¦Â¬',
+    'hr.jobTypePartTime': 'Ã¥â€¦Â¼Ã¨ÂÅ’',
+    'hr.jobTypeInternship': 'Ã¥Â®Å¾Ã¤Â¹Â ',
+    'hr.jobTypeRemote': 'Ã¨Â¿Å“Ã§Â¨â€¹',
+    'hr.mustHave': 'Ã¥Â¿â€¦Ã¥Â¤â€¡Ã¦ÂÂ¡Ã¤Â»Â¶',
+    'hr.qualification': 'Ã¨Æ’Å’Ã¦â„¢Â¯Ã¨Âµâ€žÃ¨Â´Â¨',
+    'hr.certification': 'Ã¨Â¯ÂÃ¤Â¹Â¦',
+    'hr.plusPoints': 'Ã¥Å Â Ã¥Ë†â€ Ã©Â¡Â¹',
+    'hr.matchThreshold': 'Ã¥Å’Â¹Ã©â€¦ÂÃ¥Ë†â€ Ã©â€”Â¨Ã¦Â§â€º',
+    'hr.uiTemplateLabel': 'HR Ã§â€¢Å’Ã©ÂÂ¢Ã¦Â¨Â¡Ã¦ÂÂ¿',
+    'hr.uiPreviewLabel': 'Ã¥Â®Å¾Ã¦â€”Â¶Ã©Â¢â€žÃ¨Â§Ë†',
+    'hr.uiTier': 'Ã¥Â±â€šÃ§ÂºÂ§',
+    'hr.uiTemplate.clean01': 'Free Tier Ã¢â‚¬â€ Ã¤Â¸Â­Ã¦â‚¬Â§',
+    'hr.uiTemplate.clean02': 'Free Tier Ã¢â‚¬â€ Ã§Â®â‚¬Ã¦Â´ÂÃ§ÂºÂ¸Ã¥Â¼Â ',
+    'hr.uiTemplate.softDusk': 'Free Tier Ã¢â‚¬â€ Ã¦Å¸â€Ã¥â€™Å’Ã¦Å¡â€”Ã¨â€°Â²',
+    'hr.uiTemplateSelect': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã§â€¢Å’Ã©ÂÂ¢Ã¦Â¨Â¡Ã¦ÂÂ¿',
+    'hr.uiPreviewLarge': 'Ã¥Â¤Â§Ã¥â€ºÂ¾Ã©Â¢â€žÃ¨Â§Ë†',
+    'hr.uiPreviewLargeTitle': 'Ã§â€¢Å’Ã©ÂÂ¢Ã¦Â¨Â¡Ã¦ÂÂ¿Ã©Â¢â€žÃ¨Â§Ë†',
+    'hr.uiApplyPortal': 'Ã¥Âºâ€Ã§â€Â¨Ã¥Ë†Â°Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ§Â«Â¯',
+    'hr.uiPreviewTagline': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã¥Â°â€ Ã¨Â·Å¸Ã©Å¡ÂÃ¦â€°â‚¬Ã©â‚¬â€°Ã¦Â¨Â¡Ã¦ÂÂ¿Ã£â‚¬â€š',
+    'hr.capabilityFree': 'FreeÃ¯Â¼Å¡Ã¦Â â€¡Ã¥â€¡â€ Ã¨Â¡Â¨Ã¥Ââ€¢Ã¤Â¸Å½Ã¥Å¸ÂºÃ§Â¡â‚¬Ã¦â€“â€¡Ã¦Â¡Â£ Ã¢â‚¬Â¢ Ã¦â€”Â Ã§Â®â‚¬Ã¥Å½â€ Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€¦â€¦Ã¦Ë†â€“Ã¥Å’Â¹Ã©â€¦ÂÃ¥Ë†â€ Ã¦â€¢Â° Ã¢â‚¬Â¢ Ã¥Å¸ÂºÃ§Â¡â‚¬Ã¦Â¨Â¡Ã¦ÂÂ¿ Ã¢â‚¬Â¢ Ã¤Â»â€¦Ã¥ÂÂ°Ã¥Â°Â¼Ã¨Â¯Â­',
+    'hr.capabilityPro': 'ProÃ¯Â¼Å¡Ã§Â®â‚¬Ã¥Å½â€ Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€¦â€¦ Ã¢â‚¬Â¢ Ã©Â«Ëœ/Ã¤Â¸Â­/Ã¤Â½Å½Ã¥Å’Â¹Ã©â€¦Â Ã¢â‚¬Â¢ Ã§Â»â€œÃ¦Å¾â€žÃ¥Å’â€“Ã¦Â±â€¡Ã¦â‚¬Â» Ã¢â‚¬Â¢ Pro Ã¦Â¨Â¡Ã¦ÂÂ¿ Ã¢â‚¬Â¢ Ã¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Google Sheet Ã¨Â¯Â­Ã¨Â¨â‚¬Ã¨Â¾â€œÃ¥â€¡ÂºÃ¯Â¼Ë†ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡Ã¯Â¼â€°',
+    'hr.capabilityBusiness': 'BusinessÃ¯Â¼Å¡Ã¦Â·Â±Ã¥ÂºÂ¦Ã§Â­â€ºÃ©â‚¬â€° Ã¢â‚¬Â¢ Ã©Â«ËœÃ§ÂºÂ§Ã©â‚¬â€°Ã¦â€¹â€ Ã¢â‚¬Â¢ Ã¥â€¦Â¨Ã©Æ’Â¨Ã¦Â¨Â¡Ã¦ÂÂ¿Ã¥ÂÂ« Veilo Ã¢â‚¬Â¢ Ã¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Google Sheet Ã¨Â¯Â­Ã¨Â¨â‚¬Ã¨Â¾â€œÃ¥â€¡ÂºÃ¯Â¼Ë†ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡Ã¯Â¼â€°',
+    'hr.templateAccess': 'Ã¦Â¨Â¡Ã¦ÂÂ¿Ã¦ÂÆ’Ã©â„¢ÂÃ¯Â¼Å¡{tier}',
+    'hr.templateLocked': '{tier} Ã¦Â¨Â¡Ã¦ÂÂ¿Ã©Å“â‚¬Ã¨Â¦Â {tier} Ã¥Â¥â€”Ã©Â¤ÂÃ£â‚¬â€šÃ©â‚¬â€°Ã¦â€¹Â©Ã¨Â¯Â¥Ã¥Â¥â€”Ã©Â¤ÂÃ¥ÂÂ³Ã¥ÂÂ¯Ã¨Â§Â£Ã©â€ÂÃ£â‚¬â€š',
+    'hr.templateLockedOption': 'Ã¥Â·Â²Ã©â€ÂÃ¥Â®Å¡ Ã¢â‚¬Â¢ {tier}',
+    'hr.uiTemplate.pro01': 'Pro Ã¢â‚¬â€ Ã¦Å¡â€“Ã¨â€°Â²Ã§Â¼â€“Ã¨Â¾â€˜Ã¨Å“Â¡Ã¦Å¸â€œ',
+    'hr.uiTemplate.pro02': 'Pro Ã¢â‚¬â€ Ã¦Â¸â€¦Ã¦â„¢Â°Ã¥Â·Â¥Ã¤Â½Å“Ã¥Â®Â¤Ã¦Â¡â€ Ã§ÂºÂ¿',
+    'hr.uiTemplate.pro03': 'Pro Ã¢â‚¬â€ Ã¦Å¸â€Ã¥â€™Å’Ã¤Â¼Â Ã¦â€°Â¿Ã¨Â¡Å’Ã¦â€Â¿Ã©Â£Å½',
+    'hr.uiTemplate.business01': 'Business Tier Ã¢â‚¬â€ Ã©Â»â€˜Ã¦â€ºÅ“Ã¨Â¡Å’Ã¦â€Â¿Ã©Â£Å½',
+    'hr.uiTemplate.business02': 'Business Tier Ã¢â‚¬â€ Ã¨Â±Â¡Ã§â€°â„¢Ã©Â¦â„¢Ã¦Â§Å¸Ã¥Â·Â¥Ã¥ÂÅ ',
+    'hr.uiTemplate.business03': 'Business Tier Ã¢â‚¬â€ Ã¥Å’â€”Ã¦Â¬Â§Ã§Å¸Â³Ã¦ÂÂ¿Ã©â€™Â´Ã¨â€œÂ',
+    'hr.uiTemplate.business04': 'Business Tier Ã¢â‚¬â€ Veilo',
+    'hr.veiloLineTwo': 'Ã¦â€ºÂ´Ã¦Â¸â€¦Ã¦â„¢Â°Ã§Å¡â€žÃ¨ÂÅ’Ã¤Â¸Å¡Ã¤Â¸â€¹Ã¤Â¸â‚¬Ã¦Â­Â¥Ã£â‚¬â€š',
+    'hr.veiloLineThree': 'Ã¤Â¸Å½Ã¥ÂË†Ã©â‚¬â€šÃ§Å¡â€žÃ¥â€ºÂ¢Ã©ËœÅ¸Ã¤Â¸â‚¬Ã¨ÂµÂ·Ã¦Ë†ÂÃ©â€¢Â¿Ã£â‚¬â€š',
+    'hr.fontPairLabel': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã¥Â­â€”Ã¤Â½â€œÃ¦ÂÂ­Ã©â€¦Â',
+    'hr.fontPairTemplate': 'Ã¨Â·Å¸Ã©Å¡ÂÃ¦Â¨Â¡Ã¦ÂÂ¿',
+    'hr.fontPairEditorial': 'Fraunces Ã¨Â¡Â¬Ã§ÂºÂ¿ + Plus Jakarta Sans',
     'hr.fontPairStudio': 'Space Grotesk + Inter',
-    'hr.fontPairExecutive': 'Playfair Display 衬线 + Outfit',
-    'hr.fontPairHeritage': 'Cormorant Garamond 衬线 + DM Sans',
-    'hr.fontPairLocked': '免费版锁定',
-    'portal.applyNow': '立即申请',
-    'portal.aboutCompany': '关于公司',
-    'portal.jobOverview': '职位概览',
-    'portal.jobInfoBlockTitle': '职位与资格信息',
-    'portal.jobFactsTitle': '职位信息',
-    'portal.qualificationFactsTitle': '资格与筛选',
-    'portal.requirements': '任职要求',
-    'portal.qualifications': '资格条件',
-    'portal.industryLabel': '行业',
-    'portal.websiteLabel': '网站',
-    'portal.responsibilitiesLabel': '职责',
-    'portal.jobTypeLabel': '工作类型',
-    'portal.mustHaveLabel': '必备条件',
-    'portal.educationLabel': '学历',
-    'portal.certificationLabel': '证书',
-    'portal.plusPointsLabel': '加分项',
-    'portal.cvDropTitle': '将 PDF 简历拖放到此处',
-    'portal.cvDropHint': '或点击选择文件 • 自动填充',
-    'portal.cvDropHintFree': '或点击选择文件 • 基础文档上传',
-    'portal.cvDragActive': '松开以扫描简历',
-    'portal.applicationPanel': '申请表',
-    'portal.companyLabel': '公司',
-    'portal.companyProfile': '公司简介',
-    'portal.positionApplied': '申请职位',
-    'portal.workLocation': '地点 / 工作类型',
-    'hr.templateLabel': '快速职位模板',
-    'hr.templateTech': '技术',
-    'hr.templatePeople': 'HR / 人力',
-    'hr.templateGrowth': '增长',
-    'hr.templateCustom': '自定义',
-    'hr.position': '职位名称',
-    'hr.location': '现居地 / 工作地点',
-    'hr.minYears': '最低工作年限',
-    'hr.skills': '主要技能 / 工具',
-    'hr.education': '学历 / 证书 / 作品集',
-    'hr.salary': '薪资期望',
-    'hr.notice': '通知期',
-    'hr.screening': '筛选问题',
-    'hr.previewTitle': 'HR Google Sheet 汇总预览',
-    'hr.previewDesc': '这些列会保存至 HR 表格，包括候选人匹配度与筛选状态。',
-    'hr.sheetColumns': '表格列',
-    'hr.statusLabel': '筛选状态',
-    'hr.statusNew': '新入库',
-    'hr.statusShortlist': '候选名单',
-    'hr.statusInterview': '面试中',
-    'hr.statusAccepted': '已录用',
-    'hr.statusRejected': '未通过',
-    'hr.matchStatus': '匹配状态',
-    'hr.statusHint': '点击状态可筛选汇总并标记最新候选人；状态也会写入 HR 表格。',
-    'hr.recapGuideTitle': '汇总列说明',
-    'hr.recapGuideHint': '列会跟随卡片中可见的字段。空白单元格显示为 "-"。',
-    'hr.colCandidateHint': '来自 B 侧回答的候选人身份与联系方式。',
-    'hr.matchStatusHint': '简历匹配等级：高、中或低；有分数时会一并显示。',
-    'hr.colSelectionHint': '当前选择的筛选状态；点击 HR 状态按钮后会更新。',
-    'hr.colBenefitHint': 'HR 在职位设置中填写的福利；空白表示未填写。',
-    'hr.colCustomHint': '卡片中显示的 HR 自定义字段回答。',
-    'hr.colDocumentsHint': '来自 HR Google Drive 的简历与求职信链接或文件名。',
-    'hr.colScreeningDetail': '深度筛选',
-    'hr.colScreeningDetailHint': '仅适用于 Business 的深度筛选答案与选拔备注。',
-    'hr.noCandidateHint': 'B 侧还没有提交。分享门户链接后，这里会显示示例行。',
-    'hr.noCandidateForStatus': '暂无状态为 {status} 的候选人。',
-    'hr.priceDesc': '一次性开通构建器 + 候选人门户。',
+    'hr.fontPairExecutive': 'Playfair Display Ã¨Â¡Â¬Ã§ÂºÂ¿ + Outfit',
+    'hr.fontPairHeritage': 'Cormorant Garamond Ã¨Â¡Â¬Ã§ÂºÂ¿ + DM Sans',
+    'hr.fontPairLocked': 'Ã¥â€¦ÂÃ¨Â´Â¹Ã§â€°Ë†Ã©â€ÂÃ¥Â®Å¡',
+    'portal.applyNow': 'Ã§Â«â€¹Ã¥ÂÂ³Ã§â€Â³Ã¨Â¯Â·',
+    'portal.aboutCompany': 'Ã¥â€¦Â³Ã¤ÂºÅ½Ã¥â€¦Â¬Ã¥ÂÂ¸',
+    'portal.jobOverview': 'Ã¨ÂÅ’Ã¤Â½ÂÃ¦Â¦â€šÃ¨Â§Ë†',
+    'portal.jobInfoBlockTitle': 'Ã¨ÂÅ’Ã¤Â½ÂÃ¤Â¸Å½Ã¨Âµâ€žÃ¦Â Â¼Ã¤Â¿Â¡Ã¦ÂÂ¯',
+    'portal.jobFactsTitle': 'Ã¨ÂÅ’Ã¤Â½ÂÃ¤Â¿Â¡Ã¦ÂÂ¯',
+    'portal.qualificationFactsTitle': 'Ã¨Âµâ€žÃ¦Â Â¼Ã¤Â¸Å½Ã§Â­â€ºÃ©â‚¬â€°',
+    'portal.requirements': 'Ã¤Â»Â»Ã¨ÂÅ’Ã¨Â¦ÂÃ¦Â±â€š',
+    'portal.qualifications': 'Ã¨Âµâ€žÃ¦Â Â¼Ã¦ÂÂ¡Ã¤Â»Â¶',
+    'portal.industryLabel': 'Ã¨Â¡Å’Ã¤Â¸Å¡',
+    'portal.websiteLabel': 'Ã§Â½â€˜Ã§Â«â„¢',
+    'portal.responsibilitiesLabel': 'Ã¨ÂÅ’Ã¨Â´Â£',
+    'portal.jobTypeLabel': 'Ã¥Â·Â¥Ã¤Â½Å“Ã§Â±Â»Ã¥Å¾â€¹',
+    'portal.mustHaveLabel': 'Ã¥Â¿â€¦Ã¥Â¤â€¡Ã¦ÂÂ¡Ã¤Â»Â¶',
+    'portal.educationLabel': 'Ã¥Â­Â¦Ã¥Å½â€ ',
+    'portal.certificationLabel': 'Ã¨Â¯ÂÃ¤Â¹Â¦',
+    'portal.plusPointsLabel': 'Ã¥Å Â Ã¥Ë†â€ Ã©Â¡Â¹',
+    'portal.cvDropTitle': 'Ã¥Â°â€  PDF Ã§Â®â‚¬Ã¥Å½â€ Ã¦â€¹â€“Ã¦â€Â¾Ã¥Ë†Â°Ã¦Â­Â¤Ã¥Â¤â€ž',
+    'portal.cvDropHint': 'Ã¦Ë†â€“Ã§â€šÂ¹Ã¥â€¡Â»Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€“â€¡Ã¤Â»Â¶ Ã¢â‚¬Â¢ Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€¦â€¦',
+    'portal.cvDropHintFree': 'Ã¦Ë†â€“Ã§â€šÂ¹Ã¥â€¡Â»Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€“â€¡Ã¤Â»Â¶ Ã¢â‚¬Â¢ Ã¥Å¸ÂºÃ§Â¡â‚¬Ã¦â€“â€¡Ã¦Â¡Â£Ã¤Â¸Å Ã¤Â¼Â ',
+    'portal.cvDragActive': 'Ã¦ÂÂ¾Ã¥Â¼â‚¬Ã¤Â»Â¥Ã¦â€°Â«Ã¦ÂÂÃ§Â®â‚¬Ã¥Å½â€ ',
+    'portal.applicationPanel': 'Ã§â€Â³Ã¨Â¯Â·Ã¨Â¡Â¨',
+    'portal.companyLabel': 'Ã¥â€¦Â¬Ã¥ÂÂ¸',
+    'portal.companyProfile': 'Ã¥â€¦Â¬Ã¥ÂÂ¸Ã§Â®â‚¬Ã¤Â»â€¹',
+    'portal.positionApplied': 'Ã§â€Â³Ã¨Â¯Â·Ã¨ÂÅ’Ã¤Â½Â',
+    'portal.workLocation': 'Ã¥Å“Â°Ã§â€šÂ¹ / Ã¥Â·Â¥Ã¤Â½Å“Ã§Â±Â»Ã¥Å¾â€¹',
+    'hr.templateLabel': 'Ã¥Â¿Â«Ã©â‚¬Å¸Ã¨ÂÅ’Ã¤Â½ÂÃ¦Â¨Â¡Ã¦ÂÂ¿',
+    'hr.templateTech': 'Ã¦Å â‚¬Ã¦Å“Â¯',
+    'hr.templatePeople': 'HR / Ã¤ÂºÂºÃ¥Å â€º',
+    'hr.templateGrowth': 'Ã¥Â¢Å¾Ã©â€¢Â¿',
+    'hr.templateCustom': 'Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°',
+    'hr.position': 'Ã¨ÂÅ’Ã¤Â½ÂÃ¥ÂÂÃ§Â§Â°',
+    'hr.location': 'Ã§Å½Â°Ã¥Â±â€¦Ã¥Å“Â° / Ã¥Â·Â¥Ã¤Â½Å“Ã¥Å“Â°Ã§â€šÂ¹',
+    'hr.minYears': 'Ã¦Å“â‚¬Ã¤Â½Å½Ã¥Â·Â¥Ã¤Â½Å“Ã¥Â¹Â´Ã©â„¢Â',
+    'hr.skills': 'Ã¤Â¸Â»Ã¨Â¦ÂÃ¦Å â‚¬Ã¨Æ’Â½ / Ã¥Â·Â¥Ã¥â€¦Â·',
+    'hr.education': 'Ã¥Â­Â¦Ã¥Å½â€  / Ã¨Â¯ÂÃ¤Â¹Â¦ / Ã¤Â½Å“Ã¥â€œÂÃ©â€ºâ€ ',
+    'hr.salary': 'Ã¨â€“ÂªÃ¨Âµâ€žÃ¦Å“Å¸Ã¦Å“â€º',
+    'hr.notice': 'Ã©â‚¬Å¡Ã§Å¸Â¥Ã¦Å“Å¸',
+    'hr.screening': 'Ã§Â­â€ºÃ©â‚¬â€°Ã©â€”Â®Ã©Â¢Ëœ',
+    'hr.previewTitle': 'HR Google Sheet Ã¦Â±â€¡Ã¦â‚¬Â»Ã©Â¢â€žÃ¨Â§Ë†',
+    'hr.previewDesc': 'Ã¨Â¿â„¢Ã¤Âºâ€ºÃ¥Ë†â€”Ã¤Â¼Å¡Ã¤Â¿ÂÃ¥Â­ËœÃ¨â€¡Â³ HR Ã¨Â¡Â¨Ã¦Â Â¼Ã¯Â¼Å’Ã¥Å’â€¦Ã¦â€¹Â¬Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¥Å’Â¹Ã©â€¦ÂÃ¥ÂºÂ¦Ã¤Â¸Å½Ã§Â­â€ºÃ©â‚¬â€°Ã§Å Â¶Ã¦â‚¬ÂÃ£â‚¬â€š',
+    'hr.sheetColumns': 'Ã¨Â¡Â¨Ã¦Â Â¼Ã¥Ë†â€”',
+    'hr.statusLabel': 'Ã§Â­â€ºÃ©â‚¬â€°Ã§Å Â¶Ã¦â‚¬Â',
+    'hr.statusNew': 'Ã¦â€“Â°Ã¥â€¦Â¥Ã¥Âºâ€œ',
+    'hr.statusShortlist': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¥ÂÂÃ¥Ââ€¢',
+    'hr.statusInterview': 'Ã©ÂÂ¢Ã¨Â¯â€¢Ã¤Â¸Â­',
+    'hr.statusAccepted': 'Ã¥Â·Â²Ã¥Â½â€¢Ã§â€Â¨',
+    'hr.statusRejected': 'Ã¦Å“ÂªÃ©â‚¬Å¡Ã¨Â¿â€¡',
+    'hr.matchStatus': 'Ã¥Å’Â¹Ã©â€¦ÂÃ§Å Â¶Ã¦â‚¬Â',
+    'hr.statusHint': 'Ã§â€šÂ¹Ã¥â€¡Â»Ã§Å Â¶Ã¦â‚¬ÂÃ¥ÂÂ¯Ã§Â­â€ºÃ©â‚¬â€°Ã¦Â±â€¡Ã¦â‚¬Â»Ã¥Â¹Â¶Ã¦Â â€¡Ã¨Â®Â°Ã¦Å“â‚¬Ã¦â€“Â°Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¯Â¼â€ºÃ§Å Â¶Ã¦â‚¬ÂÃ¤Â¹Å¸Ã¤Â¼Å¡Ã¥â€ â„¢Ã¥â€¦Â¥ HR Ã¨Â¡Â¨Ã¦Â Â¼Ã£â‚¬â€š',
+    'hr.recapGuideTitle': 'Ã¦Â±â€¡Ã¦â‚¬Â»Ã¥Ë†â€”Ã¨Â¯Â´Ã¦ËœÅ½',
+    'hr.recapGuideHint': 'Ã¥Ë†â€”Ã¤Â¼Å¡Ã¨Â·Å¸Ã©Å¡ÂÃ¥ÂÂ¡Ã§â€°â€¡Ã¤Â¸Â­Ã¥ÂÂ¯Ã¨Â§ÂÃ§Å¡â€žÃ¥Â­â€”Ã¦Â®ÂµÃ£â‚¬â€šÃ§Â©ÂºÃ§â„¢Â½Ã¥Ââ€¢Ã¥â€¦Æ’Ã¦Â Â¼Ã¦ËœÂ¾Ã§Â¤ÂºÃ¤Â¸Âº "-"Ã£â‚¬â€š',
+    'hr.colCandidateHint': 'Ã¦ÂÂ¥Ã¨â€¡Âª B Ã¤Â¾Â§Ã¥â€ºÅ¾Ã§Â­â€Ã§Å¡â€žÃ¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¨ÂºÂ«Ã¤Â»Â½Ã¤Â¸Å½Ã¨Ââ€Ã§Â³Â»Ã¦â€“Â¹Ã¥Â¼ÂÃ£â‚¬â€š',
+    'hr.matchStatusHint': 'Ã§Â®â‚¬Ã¥Å½â€ Ã¥Å’Â¹Ã©â€¦ÂÃ§Â­â€°Ã§ÂºÂ§Ã¯Â¼Å¡Ã©Â«ËœÃ£â‚¬ÂÃ¤Â¸Â­Ã¦Ë†â€“Ã¤Â½Å½Ã¯Â¼â€ºÃ¦Å“â€°Ã¥Ë†â€ Ã¦â€¢Â°Ã¦â€”Â¶Ã¤Â¼Å¡Ã¤Â¸â‚¬Ã¥Â¹Â¶Ã¦ËœÂ¾Ã§Â¤ÂºÃ£â‚¬â€š',
+    'hr.colSelectionHint': 'Ã¥Â½â€œÃ¥â€°ÂÃ©â‚¬â€°Ã¦â€¹Â©Ã§Å¡â€žÃ§Â­â€ºÃ©â‚¬â€°Ã§Å Â¶Ã¦â‚¬ÂÃ¯Â¼â€ºÃ§â€šÂ¹Ã¥â€¡Â» HR Ã§Å Â¶Ã¦â‚¬ÂÃ¦Å’â€°Ã©â€™Â®Ã¥ÂÅ½Ã¤Â¼Å¡Ã¦â€ºÂ´Ã¦â€“Â°Ã£â‚¬â€š',
+    'hr.colBenefitHint': 'HR Ã¥Å“Â¨Ã¨ÂÅ’Ã¤Â½ÂÃ¨Â®Â¾Ã§Â½Â®Ã¤Â¸Â­Ã¥Â¡Â«Ã¥â€ â„¢Ã§Å¡â€žÃ§Â¦ÂÃ¥Ë†Â©Ã¯Â¼â€ºÃ§Â©ÂºÃ§â„¢Â½Ã¨Â¡Â¨Ã§Â¤ÂºÃ¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢Ã£â‚¬â€š',
+    'hr.colCustomHint': 'Ã¥ÂÂ¡Ã§â€°â€¡Ã¤Â¸Â­Ã¦ËœÂ¾Ã§Â¤ÂºÃ§Å¡â€ž HR Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¥Â­â€”Ã¦Â®ÂµÃ¥â€ºÅ¾Ã§Â­â€Ã£â‚¬â€š',
+    'hr.colDocumentsHint': 'Ã¦ÂÂ¥Ã¨â€¡Âª HR Google Drive Ã§Å¡â€žÃ§Â®â‚¬Ã¥Å½â€ Ã¤Â¸Å½Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã©â€œÂ¾Ã¦Å½Â¥Ã¦Ë†â€“Ã¦â€“â€¡Ã¤Â»Â¶Ã¥ÂÂÃ£â‚¬â€š',
+    'hr.colScreeningDetail': 'Ã¦Â·Â±Ã¥ÂºÂ¦Ã§Â­â€ºÃ©â‚¬â€°',
+    'hr.colScreeningDetailHint': 'Ã¤Â»â€¦Ã©â‚¬â€šÃ§â€Â¨Ã¤ÂºÅ½ Business Ã§Å¡â€žÃ¦Â·Â±Ã¥ÂºÂ¦Ã§Â­â€ºÃ©â‚¬â€°Ã§Â­â€Ã¦Â¡Ë†Ã¤Â¸Å½Ã©â‚¬â€°Ã¦â€¹â€Ã¥Â¤â€¡Ã¦Â³Â¨Ã£â‚¬â€š',
+    'hr.noCandidateHint': 'B Ã¤Â¾Â§Ã¨Â¿ËœÃ¦Â²Â¡Ã¦Å“â€°Ã¦ÂÂÃ¤ÂºÂ¤Ã£â‚¬â€šÃ¥Ë†â€ Ã¤ÂºÂ«Ã©â€”Â¨Ã¦Ë†Â·Ã©â€œÂ¾Ã¦Å½Â¥Ã¥ÂÅ½Ã¯Â¼Å’Ã¨Â¿â„¢Ã©â€¡Å’Ã¤Â¼Å¡Ã¦ËœÂ¾Ã§Â¤ÂºÃ§Â¤ÂºÃ¤Â¾â€¹Ã¨Â¡Å’Ã£â‚¬â€š',
+    'hr.noCandidateForStatus': 'Ã¦Å¡â€šÃ¦â€”Â Ã§Å Â¶Ã¦â‚¬ÂÃ¤Â¸Âº {status} Ã§Å¡â€žÃ¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ£â‚¬â€š',
+    'hr.priceDesc': 'Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¦â‚¬Â§Ã¥Â¼â‚¬Ã©â‚¬Å¡Ã¦Å¾â€žÃ¥Â»ÂºÃ¥â„¢Â¨ + Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã£â‚¬â€š',
     'hr.pricingTitle': 'Pro',
-    'hr.accordionJobDetails': '职位详情与公司资料',
-    'hr.accordionFormSettings': '申请表与申请人资料设置',
-    'hr.accordionUiTemplate': '界面、字体与模板',
-    'hr.packageFreeChip': '免费已启用',
-    'hr.packageFreeSwitch': '切换回 Free',
-    'hr.packageSelect': '选择',
+    'hr.accordionJobDetails': 'Ã¨ÂÅ’Ã¤Â½ÂÃ¨Â¯Â¦Ã¦Æ’â€¦Ã¤Â¸Å½Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¨Âµâ€žÃ¦â€“â„¢',
+    'hr.accordionFormSettings': 'Ã§â€Â³Ã¨Â¯Â·Ã¨Â¡Â¨Ã¤Â¸Å½Ã§â€Â³Ã¨Â¯Â·Ã¤ÂºÂºÃ¨Âµâ€žÃ¦â€“â„¢Ã¨Â®Â¾Ã§Â½Â®',
+    'hr.accordionUiTemplate': 'Ã§â€¢Å’Ã©ÂÂ¢Ã£â‚¬ÂÃ¥Â­â€”Ã¤Â½â€œÃ¤Â¸Å½Ã¦Â¨Â¡Ã¦ÂÂ¿',
+    'hr.packageFreeChip': 'Ã¥â€¦ÂÃ¨Â´Â¹Ã¥Â·Â²Ã¥ÂÂ¯Ã§â€Â¨',
+    'hr.packageFreeSwitch': 'Ã¥Ë†â€¡Ã¦ÂÂ¢Ã¥â€ºÅ¾ Free',
+    'hr.packageSelect': 'Ã©â‚¬â€°Ã¦â€¹Â©',
     'hr.packageFreeLabel': 'Free',
-    'hr.packageFreeSummary': '1 个表单 · 每月 50 份回复 · HR 自有 Google Sheet · iziForm 水印。',
+    'hr.packageFreeSummary': '1 Ã¤Â¸ÂªÃ¨Â¡Â¨Ã¥Ââ€¢ Ã‚Â· Ã¦Â¯ÂÃ¦Å“Ë† 50 Ã¤Â»Â½Ã¥â€ºÅ¾Ã¥Â¤Â Ã‚Â· HR Ã¨â€¡ÂªÃ¦Å“â€° Google Sheet Ã‚Â· iziForm Ã¦Â°Â´Ã¥ÂÂ°Ã£â‚¬â€š',
     'hr.starterName': 'Pro Tier',
-    'hr.packageDraft': '套餐尚未激活',
-    'hr.packageActive': '套餐已激活',
-    'hr.packageActiveTier': '套餐已激活 · {tier}',
-    'hr.packageSelectedTier': '{tier} Tier · 已选择',
-    'hr.packageSelectedPending': '等待付款 — 表单汇总仍可查看。',
-    'hr.packageReady': 'HR 表单已可使用',
-    'hr.packageChange': '更换套餐',
-    'hr.packageContinue': '继续此套餐',
-    'hr.packageContinueCheckout': '继续完成 HR 设置',
-    'hr.packageModalEyebrow': 'HR 套餐设置',
-    'hr.packageModalTitle': '{tier} Tier 设置',
-    'hr.packageModalDesc': '在标记 HR 表单可用前，请确认套餐摘要与存储目标。',
-    'hr.packageCompany': '公司名称',
-    'hr.packageCompanyPlaceholder': 'HR 数据中的公司名称',
-    'hr.packageEmail': '存储 / HR 邮箱',
+    'hr.packageDraft': 'Ã¥Â¥â€”Ã©Â¤ÂÃ¥Â°Å¡Ã¦Å“ÂªÃ¦Â¿â‚¬Ã¦Â´Â»',
+    'hr.packageActive': 'Ã¥Â¥â€”Ã©Â¤ÂÃ¥Â·Â²Ã¦Â¿â‚¬Ã¦Â´Â»',
+    'hr.packageActiveTier': 'Ã¥Â¥â€”Ã©Â¤ÂÃ¥Â·Â²Ã¦Â¿â‚¬Ã¦Â´Â» Ã‚Â· {tier}',
+    'hr.packageSelectedTier': '{tier} Tier Ã‚Â· Ã¥Â·Â²Ã©â‚¬â€°Ã¦â€¹Â©',
+    'hr.packageSelectedPending': 'Ã§Â­â€°Ã¥Â¾â€¦Ã¤Â»ËœÃ¦Â¬Â¾ Ã¢â‚¬â€ Ã¨Â¡Â¨Ã¥Ââ€¢Ã¦Â±â€¡Ã¦â‚¬Â»Ã¤Â»ÂÃ¥ÂÂ¯Ã¦Å¸Â¥Ã§Å“â€¹Ã£â‚¬â€š',
+    'hr.packageReady': 'HR Ã¨Â¡Â¨Ã¥Ââ€¢Ã¥Â·Â²Ã¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨',
+    'hr.packageChange': 'Ã¦â€ºÂ´Ã¦ÂÂ¢Ã¥Â¥â€”Ã©Â¤Â',
+    'hr.packageContinue': 'Ã§Â»Â§Ã§Â»Â­Ã¦Â­Â¤Ã¥Â¥â€”Ã©Â¤Â',
+    'hr.packageContinueCheckout': 'Ã§Â»Â§Ã§Â»Â­Ã¥Â®Å’Ã¦Ë†Â HR Ã¨Â®Â¾Ã§Â½Â®',
+    'hr.packageModalEyebrow': 'HR Ã¥Â¥â€”Ã©Â¤ÂÃ¨Â®Â¾Ã§Â½Â®',
+    'hr.packageModalTitle': '{tier} Tier Ã¨Â®Â¾Ã§Â½Â®',
+    'hr.packageModalDesc': 'Ã¥Å“Â¨Ã¦Â â€¡Ã¨Â®Â° HR Ã¨Â¡Â¨Ã¥Ââ€¢Ã¥ÂÂ¯Ã§â€Â¨Ã¥â€°ÂÃ¯Â¼Å’Ã¨Â¯Â·Ã§Â¡Â®Ã¨Â®Â¤Ã¥Â¥â€”Ã©Â¤ÂÃ¦â€˜ËœÃ¨Â¦ÂÃ¤Â¸Å½Ã¥Â­ËœÃ¥â€šÂ¨Ã§â€ºÂ®Ã¦Â â€¡Ã£â‚¬â€š',
+    'hr.packageCompany': 'Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¥ÂÂÃ§Â§Â°',
+    'hr.packageCompanyPlaceholder': 'HR Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â¸Â­Ã§Å¡â€žÃ¥â€¦Â¬Ã¥ÂÂ¸Ã¥ÂÂÃ§Â§Â°',
+    'hr.packageEmail': 'Ã¥Â­ËœÃ¥â€šÂ¨ / HR Ã©â€šÂ®Ã§Â®Â±',
     'hr.packageEmailPlaceholder': 'name@email.com',
-    'hr.packageEmailHint': '拥有 HR Google Sheet 与 Drive 的 Google 邮箱。',
-    'hr.packageSheetConfirm': '使用 HR Google Sheet 作为汇总目标',
-    'hr.packageDriveConfirm': '使用 HR Google Drive 保存简历与求职信',
-    'hr.packageNotes': '可选备注',
-    'hr.packageNotesPlaceholder': '例如：额外列需求或团队备注',
-    'hr.packageConfirm': '确认并完成表单',
-    'hr.packageErrorCompany': '公司名称必填。',
-    'hr.packageErrorEmail': '请输入有效的 HR 邮箱。',
-    'hr.packageErrorStorage': '请先确认 HR Google Sheet 与 Drive。',
-    'hr.packageSuccessTitle': 'HR 设置完成',
-    'hr.packageSuccessDesc': '套餐已激活，HR 表单已可使用。',
-    'hr.packageReceiptPlan': '已选套餐',
-    'hr.packageReceiptName': '公司名称',
-    'hr.packageReceiptEmail': 'HR 邮箱',
-    'hr.packageReceiptStorage': '存储目标',
+    'hr.packageEmailHint': 'Ã¦â€¹Â¥Ã¦Å“â€° HR Google Sheet Ã¤Â¸Å½ Drive Ã§Å¡â€ž Google Ã©â€šÂ®Ã§Â®Â±Ã£â‚¬â€š',
+    'hr.packageSheetConfirm': 'Ã¤Â½Â¿Ã§â€Â¨ HR Google Sheet Ã¤Â½Å“Ã¤Â¸ÂºÃ¦Â±â€¡Ã¦â‚¬Â»Ã§â€ºÂ®Ã¦Â â€¡',
+    'hr.packageDriveConfirm': 'Ã¤Â½Â¿Ã§â€Â¨ HR Google Drive Ã¤Â¿ÂÃ¥Â­ËœÃ§Â®â‚¬Ã¥Å½â€ Ã¤Â¸Å½Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡',
+    'hr.packageNotes': 'Ã¥ÂÂ¯Ã©â‚¬â€°Ã¥Â¤â€¡Ã¦Â³Â¨',
+    'hr.packageNotesPlaceholder': 'Ã¤Â¾â€¹Ã¥Â¦â€šÃ¯Â¼Å¡Ã©Â¢ÂÃ¥Â¤â€“Ã¥Ë†â€”Ã©Å“â‚¬Ã¦Â±â€šÃ¦Ë†â€“Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¥Â¤â€¡Ã¦Â³Â¨',
+    'hr.packageConfirm': 'Ã§Â¡Â®Ã¨Â®Â¤Ã¥Â¹Â¶Ã¥Â®Å’Ã¦Ë†ÂÃ¨Â¡Â¨Ã¥Ââ€¢',
+    'hr.packageErrorCompany': 'Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¥ÂÂÃ§Â§Â°Ã¥Â¿â€¦Ã¥Â¡Â«Ã£â‚¬â€š',
+    'hr.packageErrorEmail': 'Ã¨Â¯Â·Ã¨Â¾â€œÃ¥â€¦Â¥Ã¦Å“â€°Ã¦â€¢Ë†Ã§Å¡â€ž HR Ã©â€šÂ®Ã§Â®Â±Ã£â‚¬â€š',
+    'hr.packageErrorStorage': 'Ã¨Â¯Â·Ã¥â€¦Ë†Ã§Â¡Â®Ã¨Â®Â¤ HR Google Sheet Ã¤Â¸Å½ DriveÃ£â‚¬â€š',
+    'hr.packageSuccessTitle': 'HR Ã¨Â®Â¾Ã§Â½Â®Ã¥Â®Å’Ã¦Ë†Â',
+    'hr.packageSuccessDesc': 'Ã¥Â¥â€”Ã©Â¤ÂÃ¥Â·Â²Ã¦Â¿â‚¬Ã¦Â´Â»Ã¯Â¼Å’HR Ã¨Â¡Â¨Ã¥Ââ€¢Ã¥Â·Â²Ã¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨Ã£â‚¬â€š',
+    'hr.packageReceiptPlan': 'Ã¥Â·Â²Ã©â‚¬â€°Ã¥Â¥â€”Ã©Â¤Â',
+    'hr.packageReceiptName': 'Ã¥â€¦Â¬Ã¥ÂÂ¸Ã¥ÂÂÃ§Â§Â°',
+    'hr.packageReceiptEmail': 'HR Ã©â€šÂ®Ã§Â®Â±',
+    'hr.packageReceiptStorage': 'Ã¥Â­ËœÃ¥â€šÂ¨Ã§â€ºÂ®Ã¦Â â€¡',
     'hr.packageReceiptStorageValue': 'HR Google Sheet + HR Google Drive',
-    'hr.packageReceiptNotes': '备注',
-    'hr.packageDone': '完成',
-    'hr.finishCta': '保存并查看表单',
-    'hr.packageViewFinishing': '查看汇总与后续操作',
-    'hr.finishingEyebrow': 'HR 收尾阶段',
-    'hr.finishingTitle': 'HR 设置汇总与后续操作',
-    'hr.finishingDesc': '在打开候选人门户或复制汇总前，请检查配置结果。',
-    'hr.finishingReady': '可投入使用',
-    'hr.finishingDraft': '尚未完成',
-    'hr.finishingPackage': '套餐与付款',
-    'hr.finishingPaymentConfirmed': '已激活 · 付款已确认',
-    'hr.finishingPaymentFree': '已激活 · 无需付款',
-    'hr.finishingPaymentPending': '等待付款',
-    'hr.finishingPaymentStatus': '付款状态',
-    'hr.finishingRole': '职位与公司',
-    'hr.finishingFields': '申请人字段',
-    'hr.finishingFieldsCount': '显示 {visible} / {total} 个字段 · {custom} 个自定义字段 · {required} 个必填',
-    'hr.finishingAppearance': '模板与字体',
-    'hr.finishingStorage': 'HR 存储目标',
-    'hr.finishingSheetDetail': '1 个 HR 自有的 Google Sheet · 候选人汇总、筛选、详情',
-    'hr.finishingDriveDetail': 'HR 自有的 Google Drive · 简历与求职信',
-    'hr.finishingPreview': '查看申请者门户',
-    'hr.finishingCopy': '复制表单链接',
-    'hr.finishingBack': '返回 HR 设置',
-    'hr.finishingNoteDraft': '继续完成套餐确认后，才会标记为可投入使用并分享门户链接。',
-    'hr.finishingFreeTierDesc': 'Free Tier 已可使用 — HR 表单与候选人门户可以立即启用。',
-    'hr.finishingCopied': 'HR 汇总与门户链接已复制。',
-    'hr.finishingCopyFailed': '剪贴板不可用。门户链接：{url}',
-    'hr.finishingSummaryTitle': 'HR 设置汇总',
-    'hr.finishingPortalLink': '门户链接',
-    'hr.cardboxAlignment': '卡片框跟随 {plan} · {capability}',
-    'hr.sheetIntegrationTitle': 'HR Google Sheet 就绪状态',
-    'hr.sheetIntegrationHint': '设置 Apps Script 端点与 HR Google 账号。申请者链接会携带此配置。Pro/Business 可选择求职者 Sheet 输出语言（ID/EN/中文）。',
-    'hr.sheetEmailLabel': 'HR Google 账号邮箱',
-    'hr.sheetEndpointLabel': 'Web App URL / Sheet 端点',
+    'hr.packageReceiptNotes': 'Ã¥Â¤â€¡Ã¦Â³Â¨',
+    'hr.packageDone': 'Ã¥Â®Å’Ã¦Ë†Â',
+    'hr.finishCta': 'Ã¤Â¿ÂÃ¥Â­ËœÃ¥Â¹Â¶Ã¦Å¸Â¥Ã§Å“â€¹Ã¨Â¡Â¨Ã¥Ââ€¢',
+    'hr.packageViewFinishing': 'Ã¦Å¸Â¥Ã§Å“â€¹Ã¦Â±â€¡Ã¦â‚¬Â»Ã¤Â¸Å½Ã¥ÂÅ½Ã§Â»Â­Ã¦â€œÂÃ¤Â½Å“',
+    'hr.finishingEyebrow': 'HR Ã¦â€Â¶Ã¥Â°Â¾Ã©ËœÂ¶Ã¦Â®Âµ',
+    'hr.finishingTitle': 'HR Ã¨Â®Â¾Ã§Â½Â®Ã¦Â±â€¡Ã¦â‚¬Â»Ã¤Â¸Å½Ã¥ÂÅ½Ã§Â»Â­Ã¦â€œÂÃ¤Â½Å“',
+    'hr.finishingDesc': 'Ã¥Å“Â¨Ã¦â€°â€œÃ¥Â¼â‚¬Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã¦Ë†â€“Ã¥Â¤ÂÃ¥Ë†Â¶Ã¦Â±â€¡Ã¦â‚¬Â»Ã¥â€°ÂÃ¯Â¼Å’Ã¨Â¯Â·Ã¦Â£â‚¬Ã¦Å¸Â¥Ã©â€¦ÂÃ§Â½Â®Ã§Â»â€œÃ¦Å¾Å“Ã£â‚¬â€š',
+    'hr.finishingReady': 'Ã¥ÂÂ¯Ã¦Å â€¢Ã¥â€¦Â¥Ã¤Â½Â¿Ã§â€Â¨',
+    'hr.finishingDraft': 'Ã¥Â°Å¡Ã¦Å“ÂªÃ¥Â®Å’Ã¦Ë†Â',
+    'hr.finishingPackage': 'Ã¥Â¥â€”Ã©Â¤ÂÃ¤Â¸Å½Ã¤Â»ËœÃ¦Â¬Â¾',
+    'hr.finishingPaymentConfirmed': 'Ã¥Â·Â²Ã¦Â¿â‚¬Ã¦Â´Â» Ã‚Â· Ã¤Â»ËœÃ¦Â¬Â¾Ã¥Â·Â²Ã§Â¡Â®Ã¨Â®Â¤',
+    'hr.finishingPaymentFree': 'Ã¥Â·Â²Ã¦Â¿â‚¬Ã¦Â´Â» Ã‚Â· Ã¦â€”Â Ã©Å“â‚¬Ã¤Â»ËœÃ¦Â¬Â¾',
+    'hr.finishingPaymentPending': 'Ã§Â­â€°Ã¥Â¾â€¦Ã¤Â»ËœÃ¦Â¬Â¾',
+    'hr.finishingPaymentStatus': 'Ã¤Â»ËœÃ¦Â¬Â¾Ã§Å Â¶Ã¦â‚¬Â',
+    'hr.finishingRole': 'Ã¨ÂÅ’Ã¤Â½ÂÃ¤Â¸Å½Ã¥â€¦Â¬Ã¥ÂÂ¸',
+    'hr.finishingFields': 'Ã§â€Â³Ã¨Â¯Â·Ã¤ÂºÂºÃ¥Â­â€”Ã¦Â®Âµ',
+    'hr.finishingFieldsCount': 'Ã¦ËœÂ¾Ã§Â¤Âº {visible} / {total} Ã¤Â¸ÂªÃ¥Â­â€”Ã¦Â®Âµ Ã‚Â· {custom} Ã¤Â¸ÂªÃ¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¥Â­â€”Ã¦Â®Âµ Ã‚Â· {required} Ã¤Â¸ÂªÃ¥Â¿â€¦Ã¥Â¡Â«',
+    'hr.finishingAppearance': 'Ã¦Â¨Â¡Ã¦ÂÂ¿Ã¤Â¸Å½Ã¥Â­â€”Ã¤Â½â€œ',
+    'hr.finishingStorage': 'HR Ã¥Â­ËœÃ¥â€šÂ¨Ã§â€ºÂ®Ã¦Â â€¡',
+    'hr.finishingSheetDetail': '1 Ã¤Â¸Âª HR Ã¨â€¡ÂªÃ¦Å“â€°Ã§Å¡â€ž Google Sheet Ã‚Â· Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¦Â±â€¡Ã¦â‚¬Â»Ã£â‚¬ÂÃ§Â­â€ºÃ©â‚¬â€°Ã£â‚¬ÂÃ¨Â¯Â¦Ã¦Æ’â€¦',
+    'hr.finishingDriveDetail': 'HR Ã¨â€¡ÂªÃ¦Å“â€°Ã§Å¡â€ž Google Drive Ã‚Â· Ã§Â®â‚¬Ã¥Å½â€ Ã¤Â¸Å½Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡',
+    'hr.finishingPreview': 'Ã¦Å¸Â¥Ã§Å“â€¹Ã§â€Â³Ã¨Â¯Â·Ã¨â‚¬â€¦Ã©â€”Â¨Ã¦Ë†Â·',
+    'hr.finishingCopy': 'Ã¥Â¤ÂÃ¥Ë†Â¶Ã¨Â¡Â¨Ã¥Ââ€¢Ã©â€œÂ¾Ã¦Å½Â¥',
+    'hr.finishingBack': 'Ã¨Â¿â€Ã¥â€ºÅ¾ HR Ã¨Â®Â¾Ã§Â½Â®',
+    'hr.finishingNoteDraft': 'Ã§Â»Â§Ã§Â»Â­Ã¥Â®Å’Ã¦Ë†ÂÃ¥Â¥â€”Ã©Â¤ÂÃ§Â¡Â®Ã¨Â®Â¤Ã¥ÂÅ½Ã¯Â¼Å’Ã¦â€°ÂÃ¤Â¼Å¡Ã¦Â â€¡Ã¨Â®Â°Ã¤Â¸ÂºÃ¥ÂÂ¯Ã¦Å â€¢Ã¥â€¦Â¥Ã¤Â½Â¿Ã§â€Â¨Ã¥Â¹Â¶Ã¥Ë†â€ Ã¤ÂºÂ«Ã©â€”Â¨Ã¦Ë†Â·Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š',
+    'hr.finishingFreeTierDesc': 'Free Tier Ã¥Â·Â²Ã¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨ Ã¢â‚¬â€ HR Ã¨Â¡Â¨Ã¥Ââ€¢Ã¤Â¸Å½Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã¥ÂÂ¯Ã¤Â»Â¥Ã§Â«â€¹Ã¥ÂÂ³Ã¥ÂÂ¯Ã§â€Â¨Ã£â‚¬â€š',
+    'hr.finishingCopied': 'HR Ã¦Â±â€¡Ã¦â‚¬Â»Ã¤Â¸Å½Ã©â€”Â¨Ã¦Ë†Â·Ã©â€œÂ¾Ã¦Å½Â¥Ã¥Â·Â²Ã¥Â¤ÂÃ¥Ë†Â¶Ã£â‚¬â€š',
+    'hr.finishingCopyFailed': 'Ã¥â€°ÂªÃ¨Â´Â´Ã¦ÂÂ¿Ã¤Â¸ÂÃ¥ÂÂ¯Ã§â€Â¨Ã£â‚¬â€šÃ©â€”Â¨Ã¦Ë†Â·Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å¡{url}',
+    'hr.finishingSummaryTitle': 'HR Ã¨Â®Â¾Ã§Â½Â®Ã¦Â±â€¡Ã¦â‚¬Â»',
+    'hr.finishingPortalLink': 'Ã©â€”Â¨Ã¦Ë†Â·Ã©â€œÂ¾Ã¦Å½Â¥',
+    'hr.cardboxAlignment': 'Ã¥ÂÂ¡Ã§â€°â€¡Ã¦Â¡â€ Ã¨Â·Å¸Ã©Å¡Â {plan} Ã‚Â· {capability}',
+    'hr.sheetIntegrationTitle': 'HR Google Sheet Ã¥Â°Â±Ã§Â»ÂªÃ§Å Â¶Ã¦â‚¬Â',
+    'hr.sheetIntegrationHint': 'Ã¨Â®Â¾Ã§Â½Â® Apps Script Ã§Â«Â¯Ã§â€šÂ¹Ã¤Â¸Å½ HR Google Ã¨Â´Â¦Ã¥ÂÂ·Ã£â‚¬â€šÃ§â€Â³Ã¨Â¯Â·Ã¨â‚¬â€¦Ã©â€œÂ¾Ã¦Å½Â¥Ã¤Â¼Å¡Ã¦ÂÂºÃ¥Â¸Â¦Ã¦Â­Â¤Ã©â€¦ÂÃ§Â½Â®Ã£â‚¬â€šPro/Business Ã¥ÂÂ¯Ã©â‚¬â€°Ã¦â€¹Â©Ã¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Sheet Ã¨Â¾â€œÃ¥â€¡ÂºÃ¨Â¯Â­Ã¨Â¨â‚¬Ã¯Â¼Ë†ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡Ã¯Â¼â€°Ã£â‚¬â€š',
+    'hr.sheetEmailLabel': 'HR Google Ã¨Â´Â¦Ã¥ÂÂ·Ã©â€šÂ®Ã§Â®Â±',
+    'hr.sheetEndpointLabel': 'Web App URL / Sheet Ã§Â«Â¯Ã§â€šÂ¹',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
-    'hr.sheetDriveLabel': 'HR Google Drive 文件夹（可选）',
-    'hr.sheetOutputLanguageLabel': '求职者 Google Sheet 输出语言',
-    'hr.sheetOutputLanguageHint': '求职者 Sheet 输出语言（ID/EN/中文）适用于 Pro 与 Business。系统语言对所有套餐与双方始终开放。',
-    'hr.sheetOutputLanguageLocked': 'Pro/Business 可用',
-    'hr.sheetTest': '测试连接',
-    'hr.sheetSave': '保存集成',
-    'hr.sheetTabsTitle': 'Google Sheet 标签结构',
-    'hr.sheetTabsHint': '列会随当前套餐与显示的卡片框自动调整。Pro/Business 可使用 ID/EN/中文 的 Sheet 输出标签。',
-    'hr.sheetStatusIdle': '尚未测试。端点为空时进入模拟模式。',
-    'hr.sheetStatusReady': '已连接 · {message}',
-    'hr.sheetStatusFailed': '端点已保存，但测试失败：{message}',
-    'hr.finishingLinkLabel': '申请者门户链接（可分享）',
-    'hr.finishingLinkHint': '此链接携带职位、问题、系统语言、模板与 HR Sheet 集成。求职者 Sheet 输出语言遵循套餐与 HR 设置。',
-    'hr.finishingCopyLink': '复制申请者链接',
-    'hr.finishingOpenLink': '打开链接',
-    'hr.finishingLinkReady': '链接可在其他标签页或设备上使用。',
-    'hr.finishingLinkCopied': '申请者链接已复制。',
-    'hr.finishingLinkCopyFailed': '自动复制失败，请从链接输入框手动复制。',
-    'hr.packageBadgeDraft': '套餐：未激活',
-    'hr.packageBadgeActive': '{plan} 套餐 - 已激活',
+    'hr.sheetDriveLabel': 'HR Google Drive Ã¦â€“â€¡Ã¤Â»Â¶Ã¥Â¤Â¹Ã¯Â¼Ë†Ã¥ÂÂ¯Ã©â‚¬â€°Ã¯Â¼â€°',
+    'hr.sheetOutputLanguageLabel': 'Ã¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Google Sheet Ã¨Â¾â€œÃ¥â€¡ÂºÃ¨Â¯Â­Ã¨Â¨â‚¬',
+    'hr.sheetOutputLanguageHint': 'Ã¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Sheet Ã¨Â¾â€œÃ¥â€¡ÂºÃ¨Â¯Â­Ã¨Â¨â‚¬Ã¯Â¼Ë†ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡Ã¯Â¼â€°Ã©â‚¬â€šÃ§â€Â¨Ã¤ÂºÅ½ Pro Ã¤Â¸Å½ BusinessÃ£â‚¬â€šÃ§Â³Â»Ã§Â»Å¸Ã¨Â¯Â­Ã¨Â¨â‚¬Ã¥Â¯Â¹Ã¦â€°â‚¬Ã¦Å“â€°Ã¥Â¥â€”Ã©Â¤ÂÃ¤Â¸Å½Ã¥ÂÅ’Ã¦â€“Â¹Ã¥Â§â€¹Ã§Â»Ë†Ã¥Â¼â‚¬Ã¦â€Â¾Ã£â‚¬â€š',
+    'hr.sheetOutputLanguageLocked': 'Pro/Business Ã¥ÂÂ¯Ã§â€Â¨',
+    'hr.sheetTest': 'Ã¦Âµâ€¹Ã¨Â¯â€¢Ã¨Â¿Å¾Ã¦Å½Â¥',
+    'hr.sheetSave': 'Ã¤Â¿ÂÃ¥Â­ËœÃ©â€ºâ€ Ã¦Ë†Â',
+    'hr.sheetTabsTitle': 'Google Sheet Ã¦Â â€¡Ã§Â­Â¾Ã§Â»â€œÃ¦Å¾â€ž',
+    'hr.sheetTabsHint': 'Ã¥Ë†â€”Ã¤Â¼Å¡Ã©Å¡ÂÃ¥Â½â€œÃ¥â€°ÂÃ¥Â¥â€”Ã©Â¤ÂÃ¤Â¸Å½Ã¦ËœÂ¾Ã§Â¤ÂºÃ§Å¡â€žÃ¥ÂÂ¡Ã§â€°â€¡Ã¦Â¡â€ Ã¨â€¡ÂªÃ¥Å Â¨Ã¨Â°Æ’Ã¦â€¢Â´Ã£â‚¬â€šPro/Business Ã¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨ ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ Ã§Å¡â€ž Sheet Ã¨Â¾â€œÃ¥â€¡ÂºÃ¦Â â€¡Ã§Â­Â¾Ã£â‚¬â€š',
+    'hr.sheetStatusIdle': 'Ã¥Â°Å¡Ã¦Å“ÂªÃ¦Âµâ€¹Ã¨Â¯â€¢Ã£â‚¬â€šÃ§Â«Â¯Ã§â€šÂ¹Ã¤Â¸ÂºÃ§Â©ÂºÃ¦â€”Â¶Ã¨Â¿â€ºÃ¥â€¦Â¥Ã¦Â¨Â¡Ã¦â€¹Å¸Ã¦Â¨Â¡Ã¥Â¼ÂÃ£â‚¬â€š',
+    'hr.sheetStatusReady': 'Ã¥Â·Â²Ã¨Â¿Å¾Ã¦Å½Â¥ Ã‚Â· {message}',
+    'hr.sheetStatusFailed': 'Ã§Â«Â¯Ã§â€šÂ¹Ã¥Â·Â²Ã¤Â¿ÂÃ¥Â­ËœÃ¯Â¼Å’Ã¤Â½â€ Ã¦Âµâ€¹Ã¨Â¯â€¢Ã¥Â¤Â±Ã¨Â´Â¥Ã¯Â¼Å¡{message}',
+    'hr.finishingLinkLabel': 'Ã§â€Â³Ã¨Â¯Â·Ã¨â‚¬â€¦Ã©â€”Â¨Ã¦Ë†Â·Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Ë†Ã¥ÂÂ¯Ã¥Ë†â€ Ã¤ÂºÂ«Ã¯Â¼â€°',
+    'hr.finishingLinkHint': 'Ã¦Â­Â¤Ã©â€œÂ¾Ã¦Å½Â¥Ã¦ÂÂºÃ¥Â¸Â¦Ã¨ÂÅ’Ã¤Â½ÂÃ£â‚¬ÂÃ©â€”Â®Ã©Â¢ËœÃ£â‚¬ÂÃ§Â³Â»Ã§Â»Å¸Ã¨Â¯Â­Ã¨Â¨â‚¬Ã£â‚¬ÂÃ¦Â¨Â¡Ã¦ÂÂ¿Ã¤Â¸Å½ HR Sheet Ã©â€ºâ€ Ã¦Ë†ÂÃ£â‚¬â€šÃ¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Sheet Ã¨Â¾â€œÃ¥â€¡ÂºÃ¨Â¯Â­Ã¨Â¨â‚¬Ã©ÂÂµÃ¥Â¾ÂªÃ¥Â¥â€”Ã©Â¤ÂÃ¤Â¸Å½ HR Ã¨Â®Â¾Ã§Â½Â®Ã£â‚¬â€š',
+    'hr.finishingCopyLink': 'Ã¥Â¤ÂÃ¥Ë†Â¶Ã§â€Â³Ã¨Â¯Â·Ã¨â‚¬â€¦Ã©â€œÂ¾Ã¦Å½Â¥',
+    'hr.finishingOpenLink': 'Ã¦â€°â€œÃ¥Â¼â‚¬Ã©â€œÂ¾Ã¦Å½Â¥',
+    'hr.finishingLinkReady': 'Ã©â€œÂ¾Ã¦Å½Â¥Ã¥ÂÂ¯Ã¥Å“Â¨Ã¥â€¦Â¶Ã¤Â»â€“Ã¦Â â€¡Ã§Â­Â¾Ã©Â¡ÂµÃ¦Ë†â€“Ã¨Â®Â¾Ã¥Â¤â€¡Ã¤Â¸Å Ã¤Â½Â¿Ã§â€Â¨Ã£â‚¬â€š',
+    'hr.finishingLinkCopied': 'Ã§â€Â³Ã¨Â¯Â·Ã¨â‚¬â€¦Ã©â€œÂ¾Ã¦Å½Â¥Ã¥Â·Â²Ã¥Â¤ÂÃ¥Ë†Â¶Ã£â‚¬â€š',
+    'hr.finishingLinkCopyFailed': 'Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¤ÂÃ¥Ë†Â¶Ã¥Â¤Â±Ã¨Â´Â¥Ã¯Â¼Å’Ã¨Â¯Â·Ã¤Â»Å½Ã©â€œÂ¾Ã¦Å½Â¥Ã¨Â¾â€œÃ¥â€¦Â¥Ã¦Â¡â€ Ã¦â€°â€¹Ã¥Å Â¨Ã¥Â¤ÂÃ¥Ë†Â¶Ã£â‚¬â€š',
+    'hr.packageBadgeDraft': 'Ã¥Â¥â€”Ã©Â¤ÂÃ¯Â¼Å¡Ã¦Å“ÂªÃ¦Â¿â‚¬Ã¦Â´Â»',
+    'hr.packageBadgeActive': '{plan} Ã¥Â¥â€”Ã©Â¤Â - Ã¥Â·Â²Ã¦Â¿â‚¬Ã¦Â´Â»',
     'hr.tierFreeLabel': 'Free Tier',
     'hr.tierFreeCta': 'Free Tier, Continue',
     'hr.tierProCta': 'Pro Tier',
     'hr.tierBusinessCta': 'Business Tier',
-    'hr.tierProNote': '请完成 Pro 付款，以启用套餐并让 HR 表单可用。',
-    'hr.tierBusinessNote': '请完成 Business 付款，以启用套餐并让 HR 表单可用。',
-    'hr.tierProPaymentCta': 'Pro — 继续付款',
-    'hr.tierBusinessPaymentCta': 'Business — 继续付款',
-    'hr.templatePaymentRequired': '模板 {template} 需要 {tier} Tier 套餐。请完成付款后再使用该模板。',
-    'hr.packageStorageStatus': 'HR 存储状态',
-    'hr.packageSheetReady': 'HR Google Sheet：已启用',
-    'hr.packageSheetPending': 'HR Google Sheet：未填写',
-    'hr.packageDriveReady': 'HR Google Drive：已启用',
-    'hr.packageDrivePending': 'HR Google Drive：未填写',
-    'hr.benefit': '福利 / 待遇',
-    'hr.benefitPlaceholder': '例如：社保、商业保险、弹性办公、学习津贴',
-    'hr.benefitHint': '留空即可在候选人门户隐藏福利区块。',
-    'hr.noBenefit': '未填写',
-    'hr.customFieldsTitle': '候选人附加字段',
-    'hr.customFieldsDesc': '添加标准字段以外的项目；会自动显示在 B 侧和 HR Sheet 汇总中。',
-    'hr.customFieldNew': '新字段',
-    'hr.customFieldLabel': '字段名称',
-    'hr.customFieldType': '输入类型',
-    'hr.customFieldTypeText': '文本输入',
-    'hr.customFieldTypeNote': '长文本',
-    'hr.customFieldRequired': '必填',
-    'hr.customFieldAdd': '添加字段',
-    'hr.customFieldRemove': '删除',
-    'hr.customFieldsEmpty': '暂无附加字段。',
-    'hr.cardboxReset': '重置显示',
-    'hr.cardboxDesc': '候选人在 B 侧填写的所有卡片，包含显示状态、必填/选填、字段来源，以及与 HR Google Sheet 汇总的关联。',
-    'hr.cardboxFootnote': '此处的更改会立即应用到 B 侧卡片与 Sheet 数据。简历必填规则仍以第 5 节为准。',
-    'hr.cardboxCount': 'B 侧显示 {visible} / {total} 张卡片',
-    'hr.cardboxVisible': '在 B 侧显示',
-    'hr.cardboxHidden': '已隐藏',
-    'hr.cardboxSourceStandard': 'HR 标准字段',
-    'hr.cardboxSourceCustom': 'HR 自定义字段',
-    'hr.cardboxSheetIncluded': '进入汇总与 Sheet',
-    'hr.cardboxSheetExcluded': '不进入 Sheet',
-    'hr.cardboxCvRule': '由第 5 节设置',
-    'hr.cardboxShow': '显示',
-    'hr.cardboxAtLeastOne': 'B 侧至少需要保留一张可见卡片。',
-    'hr.cardboxResetDone': '卡片状态已恢复默认',
-    'hr.cardboxItemsTitle': 'HR 添加的自定义项目',
-    'hr.cardboxAddItem': '添加项目',
-    'hr.cardboxEdit': '编辑',
-    'hr.cardboxDelete': '删除',
-    'hr.cardboxCoverRule': '在此卡片中设置',
-    'hr.coverLetterTitle': '上传求职信',
-    'hr.coverLetterDesc': '在 B 侧启用求职信上传卡片。文件或 Google Drive 链接会一并进入 HR 的 Sheet 和 Drive。',
-    'hr.coverLetterEnabled': '启用求职信上传',
-    'hr.coverLetterRequired': '求职信必传',
-    'hr.coverLetterHint': '关闭时，求职信卡片不会出现在 B 侧，也不会进入汇总。',
-    'hr.coverLetterUploadHint': '请从设备选择文件，或在上方粘贴求职信的 Google Drive 链接。',
-    'hr.additionalQuestions': '附加信息',
-    'hr.customFieldInputPlaceholder': '请输入您的答案',
-    'hr.customFieldNotePlaceholder': '请详细描述您的答案',
-    'hr.colBenefit': '福利',
-    'hr.colCustom': '附加字段',
-    'hr.colDocuments': '文档',
-    'hr.docCv': '简历',
-    'hr.docCover': '求职信',
-    'hr.benefitPortal': '启用 B 侧申请门户',
-    'hr.benefitCv': 'PDF 简历自动填充 + 高/中/低匹配',
-    'hr.benefitSheet': '汇总至 1 个 HR Google Sheet + 求职者语言输出（ID/EN/中文）',
-    'hr.benefitMultiRole': '多职位与 HR 团队支持',
-    'hr.benefitBusinessTemplate': 'Business 级招聘门户模板',
-    'hr.benefitFilter': '更灵活的汇总与筛选 + 求职者 Sheet 语言输出（ID/EN/中文）',
-    'hr.noCandidate': '暂无候选人。分享门户链接即可开始接收申请。',
-    'hr.colCandidate': '候选人',
-    'hr.colMatch': '匹配度',
-    'hr.colSelection': '筛选',
-    'portal.eyebrow': '候选人门户',
-    'portal.title': '您的申请，清晰且有条理。',
-    'portal.progress': '申请进度',
-    'portal.cvTitle': 'PDF 简历',
-    'portal.cvDesc': '自动填写信息并给出简要匹配指标。',
-    'portal.cvReady': '简历已读取',
-    'portal.cvEmpty': '尚未上传简历',
-    'portal.jumpCv': '填写简历',
-    'portal.requirementLabel': '职位要求',
-    'portal.matchLabel': '匹配度',
-    'cv.levelHigh': '高',
-    'cv.levelMedium': '中',
-    'toast.hrTemplate': '模板已应用',
-    'toast.hrStatus': '筛选状态已更新',
-    'showcase.hrBuilderTitle': 'HR 构建器流程',
-    'showcase.hrBuilderDesc': 'HR 要求会自动反映在候选人门户中。',
-    'sync.eyebrow': 'Google 账号与表格同步',
-    'sync.title': '您的数据，您自己的表格。',
-    'sync.desc': '连接您的 Google 邮箱和 Google Sheet Webhook。每次提交都会以 JSON 直接发送到每位用户自己的表格。',
-    'sync.googleEmail': 'Google 邮箱',
-    'sync.sheetWebhook': '表格 Webhook',
-    'sync.webhookUrl': 'Google Sheet Webhook 地址',
-    'sync.gform': 'Google 表单链接',
-    'sync.gformOptional': 'Google 表单链接（可选）',
+    'hr.tierProNote': 'Ã¨Â¯Â·Ã¥Â®Å’Ã¦Ë†Â Pro Ã¤Â»ËœÃ¦Â¬Â¾Ã¯Â¼Å’Ã¤Â»Â¥Ã¥ÂÂ¯Ã§â€Â¨Ã¥Â¥â€”Ã©Â¤ÂÃ¥Â¹Â¶Ã¨Â®Â© HR Ã¨Â¡Â¨Ã¥Ââ€¢Ã¥ÂÂ¯Ã§â€Â¨Ã£â‚¬â€š',
+    'hr.tierBusinessNote': 'Ã¨Â¯Â·Ã¥Â®Å’Ã¦Ë†Â Business Ã¤Â»ËœÃ¦Â¬Â¾Ã¯Â¼Å’Ã¤Â»Â¥Ã¥ÂÂ¯Ã§â€Â¨Ã¥Â¥â€”Ã©Â¤ÂÃ¥Â¹Â¶Ã¨Â®Â© HR Ã¨Â¡Â¨Ã¥Ââ€¢Ã¥ÂÂ¯Ã§â€Â¨Ã£â‚¬â€š',
+    'hr.tierProPaymentCta': 'Pro Ã¢â‚¬â€ Ã§Â»Â§Ã§Â»Â­Ã¤Â»ËœÃ¦Â¬Â¾',
+    'hr.tierBusinessPaymentCta': 'Business Ã¢â‚¬â€ Ã§Â»Â§Ã§Â»Â­Ã¤Â»ËœÃ¦Â¬Â¾',
+    'hr.templatePaymentRequired': 'Ã¦Â¨Â¡Ã¦ÂÂ¿ {template} Ã©Å“â‚¬Ã¨Â¦Â {tier} Tier Ã¥Â¥â€”Ã©Â¤ÂÃ£â‚¬â€šÃ¨Â¯Â·Ã¥Â®Å’Ã¦Ë†ÂÃ¤Â»ËœÃ¦Â¬Â¾Ã¥ÂÅ½Ã¥â€ ÂÃ¤Â½Â¿Ã§â€Â¨Ã¨Â¯Â¥Ã¦Â¨Â¡Ã¦ÂÂ¿Ã£â‚¬â€š',
+    'hr.packageStorageStatus': 'HR Ã¥Â­ËœÃ¥â€šÂ¨Ã§Å Â¶Ã¦â‚¬Â',
+    'hr.packageSheetReady': 'HR Google SheetÃ¯Â¼Å¡Ã¥Â·Â²Ã¥ÂÂ¯Ã§â€Â¨',
+    'hr.packageSheetPending': 'HR Google SheetÃ¯Â¼Å¡Ã¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢',
+    'hr.packageDriveReady': 'HR Google DriveÃ¯Â¼Å¡Ã¥Â·Â²Ã¥ÂÂ¯Ã§â€Â¨',
+    'hr.packageDrivePending': 'HR Google DriveÃ¯Â¼Å¡Ã¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢',
+    'hr.benefit': 'Ã§Â¦ÂÃ¥Ë†Â© / Ã¥Â¾â€¦Ã©Ââ€¡',
+    'hr.benefitPlaceholder': 'Ã¤Â¾â€¹Ã¥Â¦â€šÃ¯Â¼Å¡Ã§Â¤Â¾Ã¤Â¿ÂÃ£â‚¬ÂÃ¥â€¢â€ Ã¤Â¸Å¡Ã¤Â¿ÂÃ©â„¢Â©Ã£â‚¬ÂÃ¥Â¼Â¹Ã¦â‚¬Â§Ã¥Å Å¾Ã¥â€¦Â¬Ã£â‚¬ÂÃ¥Â­Â¦Ã¤Â¹Â Ã¦Â´Â¥Ã¨Â´Â´',
+    'hr.benefitHint': 'Ã§â€¢â„¢Ã§Â©ÂºÃ¥ÂÂ³Ã¥ÂÂ¯Ã¥Å“Â¨Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã©Å¡ÂÃ¨â€”ÂÃ§Â¦ÂÃ¥Ë†Â©Ã¥Å’ÂºÃ¥Ââ€”Ã£â‚¬â€š',
+    'hr.noBenefit': 'Ã¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢',
+    'hr.customFieldsTitle': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â„¢â€žÃ¥Å Â Ã¥Â­â€”Ã¦Â®Âµ',
+    'hr.customFieldsDesc': 'Ã¦Â·Â»Ã¥Å Â Ã¦Â â€¡Ã¥â€¡â€ Ã¥Â­â€”Ã¦Â®ÂµÃ¤Â»Â¥Ã¥Â¤â€“Ã§Å¡â€žÃ©Â¡Â¹Ã§â€ºÂ®Ã¯Â¼â€ºÃ¤Â¼Å¡Ã¨â€¡ÂªÃ¥Å Â¨Ã¦ËœÂ¾Ã§Â¤ÂºÃ¥Å“Â¨ B Ã¤Â¾Â§Ã¥â€™Å’ HR Sheet Ã¦Â±â€¡Ã¦â‚¬Â»Ã¤Â¸Â­Ã£â‚¬â€š',
+    'hr.customFieldNew': 'Ã¦â€“Â°Ã¥Â­â€”Ã¦Â®Âµ',
+    'hr.customFieldLabel': 'Ã¥Â­â€”Ã¦Â®ÂµÃ¥ÂÂÃ§Â§Â°',
+    'hr.customFieldType': 'Ã¨Â¾â€œÃ¥â€¦Â¥Ã§Â±Â»Ã¥Å¾â€¹',
+    'hr.customFieldTypeText': 'Ã¦â€“â€¡Ã¦Å“Â¬Ã¨Â¾â€œÃ¥â€¦Â¥',
+    'hr.customFieldTypeNote': 'Ã©â€¢Â¿Ã¦â€“â€¡Ã¦Å“Â¬',
+    'hr.customFieldRequired': 'Ã¥Â¿â€¦Ã¥Â¡Â«',
+    'hr.customFieldAdd': 'Ã¦Â·Â»Ã¥Å Â Ã¥Â­â€”Ã¦Â®Âµ',
+    'hr.customFieldRemove': 'Ã¥Ë†Â Ã©â„¢Â¤',
+    'hr.customFieldsEmpty': 'Ã¦Å¡â€šÃ¦â€”Â Ã©â„¢â€žÃ¥Å Â Ã¥Â­â€”Ã¦Â®ÂµÃ£â‚¬â€š',
+    'hr.cardboxReset': 'Ã©â€¡ÂÃ§Â½Â®Ã¦ËœÂ¾Ã§Â¤Âº',
+    'hr.cardboxDesc': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¥Å“Â¨ B Ã¤Â¾Â§Ã¥Â¡Â«Ã¥â€ â„¢Ã§Å¡â€žÃ¦â€°â‚¬Ã¦Å“â€°Ã¥ÂÂ¡Ã§â€°â€¡Ã¯Â¼Å’Ã¥Å’â€¦Ã¥ÂÂ«Ã¦ËœÂ¾Ã§Â¤ÂºÃ§Å Â¶Ã¦â‚¬ÂÃ£â‚¬ÂÃ¥Â¿â€¦Ã¥Â¡Â«/Ã©â‚¬â€°Ã¥Â¡Â«Ã£â‚¬ÂÃ¥Â­â€”Ã¦Â®ÂµÃ¦ÂÂ¥Ã¦ÂºÂÃ¯Â¼Å’Ã¤Â»Â¥Ã¥ÂÅ Ã¤Â¸Å½ HR Google Sheet Ã¦Â±â€¡Ã¦â‚¬Â»Ã§Å¡â€žÃ¥â€¦Â³Ã¨Ââ€Ã£â‚¬â€š',
+    'hr.cardboxFootnote': 'Ã¦Â­Â¤Ã¥Â¤â€žÃ§Å¡â€žÃ¦â€ºÂ´Ã¦â€Â¹Ã¤Â¼Å¡Ã§Â«â€¹Ã¥ÂÂ³Ã¥Âºâ€Ã§â€Â¨Ã¥Ë†Â° B Ã¤Â¾Â§Ã¥ÂÂ¡Ã§â€°â€¡Ã¤Â¸Å½ Sheet Ã¦â€¢Â°Ã¦ÂÂ®Ã£â‚¬â€šÃ§Â®â‚¬Ã¥Å½â€ Ã¥Â¿â€¦Ã¥Â¡Â«Ã¨Â§â€žÃ¥Ë†â„¢Ã¤Â»ÂÃ¤Â»Â¥Ã§Â¬Â¬ 5 Ã¨Å â€šÃ¤Â¸ÂºÃ¥â€¡â€ Ã£â‚¬â€š',
+    'hr.cardboxCount': 'B Ã¤Â¾Â§Ã¦ËœÂ¾Ã§Â¤Âº {visible} / {total} Ã¥Â¼Â Ã¥ÂÂ¡Ã§â€°â€¡',
+    'hr.cardboxVisible': 'Ã¥Å“Â¨ B Ã¤Â¾Â§Ã¦ËœÂ¾Ã§Â¤Âº',
+    'hr.cardboxHidden': 'Ã¥Â·Â²Ã©Å¡ÂÃ¨â€”Â',
+    'hr.cardboxSourceStandard': 'HR Ã¦Â â€¡Ã¥â€¡â€ Ã¥Â­â€”Ã¦Â®Âµ',
+    'hr.cardboxSourceCustom': 'HR Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¥Â­â€”Ã¦Â®Âµ',
+    'hr.cardboxSheetIncluded': 'Ã¨Â¿â€ºÃ¥â€¦Â¥Ã¦Â±â€¡Ã¦â‚¬Â»Ã¤Â¸Å½ Sheet',
+    'hr.cardboxSheetExcluded': 'Ã¤Â¸ÂÃ¨Â¿â€ºÃ¥â€¦Â¥ Sheet',
+    'hr.cardboxCvRule': 'Ã§â€Â±Ã§Â¬Â¬ 5 Ã¨Å â€šÃ¨Â®Â¾Ã§Â½Â®',
+    'hr.cardboxShow': 'Ã¦ËœÂ¾Ã§Â¤Âº',
+    'hr.cardboxAtLeastOne': 'B Ã¤Â¾Â§Ã¨â€¡Â³Ã¥Â°â€˜Ã©Å“â‚¬Ã¨Â¦ÂÃ¤Â¿ÂÃ§â€¢â„¢Ã¤Â¸â‚¬Ã¥Â¼Â Ã¥ÂÂ¯Ã¨Â§ÂÃ¥ÂÂ¡Ã§â€°â€¡Ã£â‚¬â€š',
+    'hr.cardboxResetDone': 'Ã¥ÂÂ¡Ã§â€°â€¡Ã§Å Â¶Ã¦â‚¬ÂÃ¥Â·Â²Ã¦ÂÂ¢Ã¥Â¤ÂÃ©Â»ËœÃ¨Â®Â¤',
+    'hr.cardboxItemsTitle': 'HR Ã¦Â·Â»Ã¥Å Â Ã§Å¡â€žÃ¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã©Â¡Â¹Ã§â€ºÂ®',
+    'hr.cardboxAddItem': 'Ã¦Â·Â»Ã¥Å Â Ã©Â¡Â¹Ã§â€ºÂ®',
+    'hr.cardboxEdit': 'Ã§Â¼â€“Ã¨Â¾â€˜',
+    'hr.cardboxDelete': 'Ã¥Ë†Â Ã©â„¢Â¤',
+    'hr.cardboxCoverRule': 'Ã¥Å“Â¨Ã¦Â­Â¤Ã¥ÂÂ¡Ã§â€°â€¡Ã¤Â¸Â­Ã¨Â®Â¾Ã§Â½Â®',
+    'hr.coverLetterTitle': 'Ã¤Â¸Å Ã¤Â¼Â Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡',
+    'hr.coverLetterDesc': 'Ã¥Å“Â¨ B Ã¤Â¾Â§Ã¥ÂÂ¯Ã§â€Â¨Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã¤Â¸Å Ã¤Â¼Â Ã¥ÂÂ¡Ã§â€°â€¡Ã£â‚¬â€šÃ¦â€“â€¡Ã¤Â»Â¶Ã¦Ë†â€“ Google Drive Ã©â€œÂ¾Ã¦Å½Â¥Ã¤Â¼Å¡Ã¤Â¸â‚¬Ã¥Â¹Â¶Ã¨Â¿â€ºÃ¥â€¦Â¥ HR Ã§Å¡â€ž Sheet Ã¥â€™Å’ DriveÃ£â‚¬â€š',
+    'hr.coverLetterEnabled': 'Ã¥ÂÂ¯Ã§â€Â¨Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã¤Â¸Å Ã¤Â¼Â ',
+    'hr.coverLetterRequired': 'Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã¥Â¿â€¦Ã¤Â¼Â ',
+    'hr.coverLetterHint': 'Ã¥â€¦Â³Ã©â€”Â­Ã¦â€”Â¶Ã¯Â¼Å’Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã¥ÂÂ¡Ã§â€°â€¡Ã¤Â¸ÂÃ¤Â¼Å¡Ã¥â€¡ÂºÃ§Å½Â°Ã¥Å“Â¨ B Ã¤Â¾Â§Ã¯Â¼Å’Ã¤Â¹Å¸Ã¤Â¸ÂÃ¤Â¼Å¡Ã¨Â¿â€ºÃ¥â€¦Â¥Ã¦Â±â€¡Ã¦â‚¬Â»Ã£â‚¬â€š',
+    'hr.coverLetterUploadHint': 'Ã¨Â¯Â·Ã¤Â»Å½Ã¨Â®Â¾Ã¥Â¤â€¡Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€“â€¡Ã¤Â»Â¶Ã¯Â¼Å’Ã¦Ë†â€“Ã¥Å“Â¨Ã¤Â¸Å Ã¦â€“Â¹Ã§Â²ËœÃ¨Â´Â´Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã§Å¡â€ž Google Drive Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š',
+    'hr.additionalQuestions': 'Ã©â„¢â€žÃ¥Å Â Ã¤Â¿Â¡Ã¦ÂÂ¯',
+    'hr.customFieldInputPlaceholder': 'Ã¨Â¯Â·Ã¨Â¾â€œÃ¥â€¦Â¥Ã¦â€šÂ¨Ã§Å¡â€žÃ§Â­â€Ã¦Â¡Ë†',
+    'hr.customFieldNotePlaceholder': 'Ã¨Â¯Â·Ã¨Â¯Â¦Ã§Â»â€ Ã¦ÂÂÃ¨Â¿Â°Ã¦â€šÂ¨Ã§Å¡â€žÃ§Â­â€Ã¦Â¡Ë†',
+    'hr.colBenefit': 'Ã§Â¦ÂÃ¥Ë†Â©',
+    'hr.colCustom': 'Ã©â„¢â€žÃ¥Å Â Ã¥Â­â€”Ã¦Â®Âµ',
+    'hr.colDocuments': 'Ã¦â€“â€¡Ã¦Â¡Â£',
+    'hr.docCv': 'Ã§Â®â‚¬Ã¥Å½â€ ',
+    'hr.docCover': 'Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡',
+    'hr.benefitPortal': 'Ã¥ÂÂ¯Ã§â€Â¨ B Ã¤Â¾Â§Ã§â€Â³Ã¨Â¯Â·Ã©â€”Â¨Ã¦Ë†Â·',
+    'hr.benefitCv': 'PDF Ã§Â®â‚¬Ã¥Å½â€ Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€¦â€¦ + Ã©Â«Ëœ/Ã¤Â¸Â­/Ã¤Â½Å½Ã¥Å’Â¹Ã©â€¦Â',
+    'hr.benefitSheet': 'Ã¦Â±â€¡Ã¦â‚¬Â»Ã¨â€¡Â³ 1 Ã¤Â¸Âª HR Google Sheet + Ã¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦Ã¨Â¯Â­Ã¨Â¨â‚¬Ã¨Â¾â€œÃ¥â€¡ÂºÃ¯Â¼Ë†ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡Ã¯Â¼â€°',
+    'hr.benefitMultiRole': 'Ã¥Â¤Å¡Ã¨ÂÅ’Ã¤Â½ÂÃ¤Â¸Å½ HR Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¦â€Â¯Ã¦Å’Â',
+    'hr.benefitBusinessTemplate': 'Business Ã§ÂºÂ§Ã¦â€¹â€ºÃ¨ÂËœÃ©â€”Â¨Ã¦Ë†Â·Ã¦Â¨Â¡Ã¦ÂÂ¿',
+    'hr.benefitFilter': 'Ã¦â€ºÂ´Ã§ÂÂµÃ¦Â´Â»Ã§Å¡â€žÃ¦Â±â€¡Ã¦â‚¬Â»Ã¤Â¸Å½Ã§Â­â€ºÃ©â‚¬â€° + Ã¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Sheet Ã¨Â¯Â­Ã¨Â¨â‚¬Ã¨Â¾â€œÃ¥â€¡ÂºÃ¯Â¼Ë†ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡Ã¯Â¼â€°',
+    'hr.noCandidate': 'Ã¦Å¡â€šÃ¦â€”Â Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ£â‚¬â€šÃ¥Ë†â€ Ã¤ÂºÂ«Ã©â€”Â¨Ã¦Ë†Â·Ã©â€œÂ¾Ã¦Å½Â¥Ã¥ÂÂ³Ã¥ÂÂ¯Ã¥Â¼â‚¬Ã¥Â§â€¹Ã¦Å½Â¥Ã¦â€Â¶Ã§â€Â³Ã¨Â¯Â·Ã£â‚¬â€š',
+    'hr.colCandidate': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂº',
+    'hr.colMatch': 'Ã¥Å’Â¹Ã©â€¦ÂÃ¥ÂºÂ¦',
+    'hr.colSelection': 'Ã§Â­â€ºÃ©â‚¬â€°',
+    'portal.eyebrow': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·',
+    'portal.title': 'Ã¦â€šÂ¨Ã§Å¡â€žÃ§â€Â³Ã¨Â¯Â·Ã¯Â¼Å’Ã¦Â¸â€¦Ã¦â„¢Â°Ã¤Â¸â€Ã¦Å“â€°Ã¦ÂÂ¡Ã§Ââ€ Ã£â‚¬â€š',
+    'portal.progress': 'Ã§â€Â³Ã¨Â¯Â·Ã¨Â¿â€ºÃ¥ÂºÂ¦',
+    'portal.cvTitle': 'PDF Ã§Â®â‚¬Ã¥Å½â€ ',
+    'portal.cvDesc': 'Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢Ã¤Â¿Â¡Ã¦ÂÂ¯Ã¥Â¹Â¶Ã§Â»â„¢Ã¥â€¡ÂºÃ§Â®â‚¬Ã¨Â¦ÂÃ¥Å’Â¹Ã©â€¦ÂÃ¦Å’â€¡Ã¦Â â€¡Ã£â‚¬â€š',
+    'portal.cvReady': 'Ã§Â®â‚¬Ã¥Å½â€ Ã¥Â·Â²Ã¨Â¯Â»Ã¥Ââ€“',
+    'portal.cvEmpty': 'Ã¥Â°Å¡Ã¦Å“ÂªÃ¤Â¸Å Ã¤Â¼Â Ã§Â®â‚¬Ã¥Å½â€ ',
+    'portal.jumpCv': 'Ã¥Â¡Â«Ã¥â€ â„¢Ã§Â®â‚¬Ã¥Å½â€ ',
+    'portal.requirementLabel': 'Ã¨ÂÅ’Ã¤Â½ÂÃ¨Â¦ÂÃ¦Â±â€š',
+    'portal.matchLabel': 'Ã¥Å’Â¹Ã©â€¦ÂÃ¥ÂºÂ¦',
+    'cv.levelHigh': 'Ã©Â«Ëœ',
+    'cv.levelMedium': 'Ã¤Â¸Â­',
+    'toast.hrTemplate': 'Ã¦Â¨Â¡Ã¦ÂÂ¿Ã¥Â·Â²Ã¥Âºâ€Ã§â€Â¨',
+    'toast.hrStatus': 'Ã§Â­â€ºÃ©â‚¬â€°Ã§Å Â¶Ã¦â‚¬ÂÃ¥Â·Â²Ã¦â€ºÂ´Ã¦â€“Â°',
+    'showcase.hrBuilderTitle': 'HR Ã¦Å¾â€žÃ¥Â»ÂºÃ¥â„¢Â¨Ã¦ÂµÂÃ§Â¨â€¹',
+    'showcase.hrBuilderDesc': 'HR Ã¨Â¦ÂÃ¦Â±â€šÃ¤Â¼Å¡Ã¨â€¡ÂªÃ¥Å Â¨Ã¥ÂÂÃ¦ËœÂ Ã¥Å“Â¨Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ©â€”Â¨Ã¦Ë†Â·Ã¤Â¸Â­Ã£â‚¬â€š',
+    'sync.eyebrow': 'Google Ã¨Â´Â¦Ã¥ÂÂ·Ã¤Â¸Å½Ã¨Â¡Â¨Ã¦Â Â¼Ã¥ÂÅ’Ã¦Â­Â¥',
+    'sync.title': 'Ã¦â€šÂ¨Ã§Å¡â€žÃ¦â€¢Â°Ã¦ÂÂ®Ã¯Â¼Å’Ã¦â€šÂ¨Ã¨â€¡ÂªÃ¥Â·Â±Ã§Å¡â€žÃ¨Â¡Â¨Ã¦Â Â¼Ã£â‚¬â€š',
+    'sync.desc': 'Ã¨Â¿Å¾Ã¦Å½Â¥Ã¦â€šÂ¨Ã§Å¡â€ž Google Ã©â€šÂ®Ã§Â®Â±Ã¥â€™Å’ Google Sheet WebhookÃ£â‚¬â€šÃ¦Â¯ÂÃ¦Â¬Â¡Ã¦ÂÂÃ¤ÂºÂ¤Ã©Æ’Â½Ã¤Â¼Å¡Ã¤Â»Â¥ JSON Ã§â€ºÂ´Ã¦Å½Â¥Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â°Ã¦Â¯ÂÃ¤Â½ÂÃ§â€Â¨Ã¦Ë†Â·Ã¨â€¡ÂªÃ¥Â·Â±Ã§Å¡â€žÃ¨Â¡Â¨Ã¦Â Â¼Ã£â‚¬â€š',
+    'sync.googleEmail': 'Google Ã©â€šÂ®Ã§Â®Â±',
+    'sync.sheetWebhook': 'Ã¨Â¡Â¨Ã¦Â Â¼ Webhook',
+    'sync.webhookUrl': 'Google Sheet Webhook Ã¥Å“Â°Ã¥Ââ‚¬',
+    'sync.gform': 'Google Ã¨Â¡Â¨Ã¥Ââ€¢Ã©â€œÂ¾Ã¦Å½Â¥',
+    'sync.gformOptional': 'Google Ã¨Â¡Â¨Ã¥Ââ€¢Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Ë†Ã¥ÂÂ¯Ã©â‚¬â€°Ã¯Â¼â€°',
     'sync.emailPlaceholder': 'name@email.com',
     'sync.webhookPlaceholder': 'https://script.google.com/macros/s/.../exec',
     'sync.gformPlaceholder': 'https://docs.google.com/forms/d/e/.../viewform',
-    'sync.save': '保存连接',
-    'sync.ownership': 'iziForm 不保存您的永久答案副本。表格始终位于您的账号和管控之下。',
-    'sync.driveFolder': 'HR 的 Google Drive 文件夹（可选）',
+    'sync.save': 'Ã¤Â¿ÂÃ¥Â­ËœÃ¨Â¿Å¾Ã¦Å½Â¥',
+    'sync.ownership': 'iziForm Ã¤Â¸ÂÃ¤Â¿ÂÃ¥Â­ËœÃ¦â€šÂ¨Ã§Å¡â€žÃ¦Â°Â¸Ã¤Â¹â€¦Ã§Â­â€Ã¦Â¡Ë†Ã¥â€°Â¯Ã¦Å“Â¬Ã£â‚¬â€šÃ¨Â¡Â¨Ã¦Â Â¼Ã¥Â§â€¹Ã§Â»Ë†Ã¤Â½ÂÃ¤ÂºÅ½Ã¦â€šÂ¨Ã§Å¡â€žÃ¨Â´Â¦Ã¥ÂÂ·Ã¥â€™Å’Ã§Â®Â¡Ã¦Å½Â§Ã¤Â¹â€¹Ã¤Â¸â€¹Ã£â‚¬â€š',
+    'sync.driveFolder': 'HR Ã§Å¡â€ž Google Drive Ã¦â€“â€¡Ã¤Â»Â¶Ã¥Â¤Â¹Ã¯Â¼Ë†Ã¥ÂÂ¯Ã©â‚¬â€°Ã¯Â¼â€°',
     'sync.drivePlaceholder': 'https://drive.google.com/drive/folders/...',
-    'sync.driveHint': '该文件夹链接会随文档数据发送，便于 Apps Script 将 CV 和求职信存入您的 Drive。',
-    'sync.note': 'iziForm 不会索要 Google 密码。只需邮箱用于身份识别，以及您自己创建的 Apps Script Webhook 地址。',
-    'sync.notConnected': '尚未连接',
-    'sync.googleFilled': '邮箱已填写',
-    'sync.googleEmpty': '未填写',
-    'sync.sheetFilled': 'Webhook 已启用',
-    'sync.sheetEmpty': '未填写',
-    'sync.hintReady': '状态：Webhook 已启用 — 提交内容将发送到您的表格。',
-    'sync.hintSimulated': '状态：Webhook 未填写 — 提交内容以本地模拟方式运行。',
-    'sync.pasteActive': 'Webhook：已启用',
-    'sync.pasteSimulated': 'Webhook：未填写（模拟模式）',
-    'sync.headerConnected': 'Google 与表格已连接',
-    'sync.headerEmailOnly': 'Google 邮箱已连接',
-    'sync.headerSheetOnly': '表格已连接',
-    'sync.sendSimulated': 'Webhook 未填写 — 数据保留为本地模拟。',
-    'sync.sendOk': 'JSON 数据已发送到 Google Sheet Webhook。',
-    'sync.sendHttpError': '发送到 Webhook 失败（HTTP {status}）。',
-    'sync.sendUnreachable': '无法访问 Webhook — 请检查链接或 CORS。',
-    'security.eyebrow': '数据安全',
-    'security.title': '数据从开始到结束都归您所有。',
-    'security.desc': '流程简单透明：回答从浏览器直接发送到您自己设置的 Google Sheet Webhook。',
-    'security.directTitle': '直达您的表格',
-    'security.directDesc': 'JSON 数据会发送到您的 Webhook 地址。iziForm 没有隐藏的中心化答案存储。',
-    'security.controlTitle': '访问权限由您掌控',
-    'security.controlDesc': '由您决定谁可以查看或修改表格，以及何时撤销访问。',
-    'security.clearTitle': '透明且可审计',
-    'security.clearDesc': '每次提交都会显示发送状态。如果 Webhook 为空，iziForm 会明确标注为本地模拟。',
-    'security.strip': '所有分类遵循同一原则：邮箱用于身份，Webhook 用于存储，完整控制权在您手中。',
-    'how.eyebrow': '使用方法',
-    'how.title': '从想法到表格填充，只需三步。',
-    'how.desc': '无需编程，无需重新设计。选择、连接、分享即可。',
-    'how.step1Title': '选择分类',
-    'how.step1Desc': '选择招聘、活动、订单、课程、问卷、项目简报，或创建自选分类。',
-    'how.step2Title': '连接邮箱与表格',
-    'how.step2Desc': '填写 Google 邮箱和 Apps Script Webhook，让答案进入您的账号。',
-    'how.step3Title': '分享链接并查看表格',
-    'how.step3Desc': '复制分类专属链接，直接在 Google Sheet 中查看每条回答。',
-    'showcase.eyebrow': '案例展示',
-    'showcase.title': '看到结果，而不只是想象。',
-    'showcase.desc': '下方演示卡片会打开带有示例数据的真实表单流程。',
-    'showcase.demoLabel': '交互演示',
-    'showcase.recruitTitle': '求职申请流程',
-    'showcase.recruitDesc': '候选人信息、PDF 简历和匹配度指标。',
-    'showcase.eventTitle': '活动报名',
-    'showcase.eventDesc': '选择比赛距离并确认电子票。',
-    'showcase.surveyTitle': '客户问卷',
-    'showcase.surveyDesc': '评分、反馈与自动汇总。',
-    'pricing.eyebrow': '价格',
-    'pricing.title': '一次付费，立即使用。',
-    'pricing.desc': '系统语言 ID/EN/中文 对所有套餐与双方开放。Pro/Business 增加求职者 Google Sheet 输出语言。数据仍会写入您自己的 Google Sheet 账号。',
-    'pricing.compactNote': '一次性购买，无订阅 · 免费套餐仍可使用',
-    'pricing.singlePass': '一次性',
+    'sync.driveHint': 'Ã¨Â¯Â¥Ã¦â€“â€¡Ã¤Â»Â¶Ã¥Â¤Â¹Ã©â€œÂ¾Ã¦Å½Â¥Ã¤Â¼Å¡Ã©Å¡ÂÃ¦â€“â€¡Ã¦Â¡Â£Ã¦â€¢Â°Ã¦ÂÂ®Ã¥Ââ€˜Ã©â‚¬ÂÃ¯Â¼Å’Ã¤Â¾Â¿Ã¤ÂºÅ½ Apps Script Ã¥Â°â€  CV Ã¥â€™Å’Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã¥Â­ËœÃ¥â€¦Â¥Ã¦â€šÂ¨Ã§Å¡â€ž DriveÃ£â‚¬â€š',
+    'sync.note': 'iziForm Ã¤Â¸ÂÃ¤Â¼Å¡Ã§Â´Â¢Ã¨Â¦Â Google Ã¥Â¯â€ Ã§Â ÂÃ£â‚¬â€šÃ¥ÂÂªÃ©Å“â‚¬Ã©â€šÂ®Ã§Â®Â±Ã§â€Â¨Ã¤ÂºÅ½Ã¨ÂºÂ«Ã¤Â»Â½Ã¨Â¯â€ Ã¥Ë†Â«Ã¯Â¼Å’Ã¤Â»Â¥Ã¥ÂÅ Ã¦â€šÂ¨Ã¨â€¡ÂªÃ¥Â·Â±Ã¥Ë†â€ºÃ¥Â»ÂºÃ§Å¡â€ž Apps Script Webhook Ã¥Å“Â°Ã¥Ââ‚¬Ã£â‚¬â€š',
+    'sync.notConnected': 'Ã¥Â°Å¡Ã¦Å“ÂªÃ¨Â¿Å¾Ã¦Å½Â¥',
+    'sync.googleFilled': 'Ã©â€šÂ®Ã§Â®Â±Ã¥Â·Â²Ã¥Â¡Â«Ã¥â€ â„¢',
+    'sync.googleEmpty': 'Ã¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢',
+    'sync.sheetFilled': 'Webhook Ã¥Â·Â²Ã¥ÂÂ¯Ã§â€Â¨',
+    'sync.sheetEmpty': 'Ã¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢',
+    'sync.hintReady': 'Ã§Å Â¶Ã¦â‚¬ÂÃ¯Â¼Å¡Webhook Ã¥Â·Â²Ã¥ÂÂ¯Ã§â€Â¨ Ã¢â‚¬â€ Ã¦ÂÂÃ¤ÂºÂ¤Ã¥â€ â€¦Ã¥Â®Â¹Ã¥Â°â€ Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â°Ã¦â€šÂ¨Ã§Å¡â€žÃ¨Â¡Â¨Ã¦Â Â¼Ã£â‚¬â€š',
+    'sync.hintSimulated': 'Ã§Å Â¶Ã¦â‚¬ÂÃ¯Â¼Å¡Webhook Ã¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢ Ã¢â‚¬â€ Ã¦ÂÂÃ¤ÂºÂ¤Ã¥â€ â€¦Ã¥Â®Â¹Ã¤Â»Â¥Ã¦Å“Â¬Ã¥Å“Â°Ã¦Â¨Â¡Ã¦â€¹Å¸Ã¦â€“Â¹Ã¥Â¼ÂÃ¨Â¿ÂÃ¨Â¡Å’Ã£â‚¬â€š',
+    'sync.pasteActive': 'WebhookÃ¯Â¼Å¡Ã¥Â·Â²Ã¥ÂÂ¯Ã§â€Â¨',
+    'sync.pasteSimulated': 'WebhookÃ¯Â¼Å¡Ã¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢Ã¯Â¼Ë†Ã¦Â¨Â¡Ã¦â€¹Å¸Ã¦Â¨Â¡Ã¥Â¼ÂÃ¯Â¼â€°',
+    'sync.headerConnected': 'Google Ã¤Â¸Å½Ã¨Â¡Â¨Ã¦Â Â¼Ã¥Â·Â²Ã¨Â¿Å¾Ã¦Å½Â¥',
+    'sync.headerEmailOnly': 'Google Ã©â€šÂ®Ã§Â®Â±Ã¥Â·Â²Ã¨Â¿Å¾Ã¦Å½Â¥',
+    'sync.headerSheetOnly': 'Ã¨Â¡Â¨Ã¦Â Â¼Ã¥Â·Â²Ã¨Â¿Å¾Ã¦Å½Â¥',
+    'sync.sendSimulated': 'Webhook Ã¦Å“ÂªÃ¥Â¡Â«Ã¥â€ â„¢ Ã¢â‚¬â€ Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â¿ÂÃ§â€¢â„¢Ã¤Â¸ÂºÃ¦Å“Â¬Ã¥Å“Â°Ã¦Â¨Â¡Ã¦â€¹Å¸Ã£â‚¬â€š',
+    'sync.sendOk': 'JSON Ã¦â€¢Â°Ã¦ÂÂ®Ã¥Â·Â²Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â° Google Sheet WebhookÃ£â‚¬â€š',
+    'sync.sendHttpError': 'Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â° Webhook Ã¥Â¤Â±Ã¨Â´Â¥Ã¯Â¼Ë†HTTP {status}Ã¯Â¼â€°Ã£â‚¬â€š',
+    'sync.sendUnreachable': 'Ã¦â€”Â Ã¦Â³â€¢Ã¨Â®Â¿Ã©â€”Â® Webhook Ã¢â‚¬â€ Ã¨Â¯Â·Ã¦Â£â‚¬Ã¦Å¸Â¥Ã©â€œÂ¾Ã¦Å½Â¥Ã¦Ë†â€“ CORSÃ£â‚¬â€š',
+    'security.eyebrow': 'Ã¦â€¢Â°Ã¦ÂÂ®Ã¥Â®â€°Ã¥â€¦Â¨',
+    'security.title': 'Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â»Å½Ã¥Â¼â‚¬Ã¥Â§â€¹Ã¥Ë†Â°Ã§Â»â€œÃ¦ÂÅ¸Ã©Æ’Â½Ã¥Â½â€™Ã¦â€šÂ¨Ã¦â€°â‚¬Ã¦Å“â€°Ã£â‚¬â€š',
+    'security.desc': 'Ã¦ÂµÂÃ§Â¨â€¹Ã§Â®â‚¬Ã¥Ââ€¢Ã©â‚¬ÂÃ¦ËœÅ½Ã¯Â¼Å¡Ã¥â€ºÅ¾Ã§Â­â€Ã¤Â»Å½Ã¦ÂµÂÃ¨Â§Ë†Ã¥â„¢Â¨Ã§â€ºÂ´Ã¦Å½Â¥Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â°Ã¦â€šÂ¨Ã¨â€¡ÂªÃ¥Â·Â±Ã¨Â®Â¾Ã§Â½Â®Ã§Å¡â€ž Google Sheet WebhookÃ£â‚¬â€š',
+    'security.directTitle': 'Ã§â€ºÂ´Ã¨Â¾Â¾Ã¦â€šÂ¨Ã§Å¡â€žÃ¨Â¡Â¨Ã¦Â Â¼',
+    'security.directDesc': 'JSON Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â¼Å¡Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â°Ã¦â€šÂ¨Ã§Å¡â€ž Webhook Ã¥Å“Â°Ã¥Ââ‚¬Ã£â‚¬â€šiziForm Ã¦Â²Â¡Ã¦Å“â€°Ã©Å¡ÂÃ¨â€”ÂÃ§Å¡â€žÃ¤Â¸Â­Ã¥Â¿Æ’Ã¥Å’â€“Ã§Â­â€Ã¦Â¡Ë†Ã¥Â­ËœÃ¥â€šÂ¨Ã£â‚¬â€š',
+    'security.controlTitle': 'Ã¨Â®Â¿Ã©â€”Â®Ã¦ÂÆ’Ã©â„¢ÂÃ§â€Â±Ã¦â€šÂ¨Ã¦Å½Å’Ã¦Å½Â§',
+    'security.controlDesc': 'Ã§â€Â±Ã¦â€šÂ¨Ã¥â€ Â³Ã¥Â®Å¡Ã¨Â°ÂÃ¥ÂÂ¯Ã¤Â»Â¥Ã¦Å¸Â¥Ã§Å“â€¹Ã¦Ë†â€“Ã¤Â¿Â®Ã¦â€Â¹Ã¨Â¡Â¨Ã¦Â Â¼Ã¯Â¼Å’Ã¤Â»Â¥Ã¥ÂÅ Ã¤Â½â€¢Ã¦â€”Â¶Ã¦â€™Â¤Ã©â€â‚¬Ã¨Â®Â¿Ã©â€”Â®Ã£â‚¬â€š',
+    'security.clearTitle': 'Ã©â‚¬ÂÃ¦ËœÅ½Ã¤Â¸â€Ã¥ÂÂ¯Ã¥Â®Â¡Ã¨Â®Â¡',
+    'security.clearDesc': 'Ã¦Â¯ÂÃ¦Â¬Â¡Ã¦ÂÂÃ¤ÂºÂ¤Ã©Æ’Â½Ã¤Â¼Å¡Ã¦ËœÂ¾Ã§Â¤ÂºÃ¥Ââ€˜Ã©â‚¬ÂÃ§Å Â¶Ã¦â‚¬ÂÃ£â‚¬â€šÃ¥Â¦â€šÃ¦Å¾Å“ Webhook Ã¤Â¸ÂºÃ§Â©ÂºÃ¯Â¼Å’iziForm Ã¤Â¼Å¡Ã¦ËœÅ½Ã§Â¡Â®Ã¦Â â€¡Ã¦Â³Â¨Ã¤Â¸ÂºÃ¦Å“Â¬Ã¥Å“Â°Ã¦Â¨Â¡Ã¦â€¹Å¸Ã£â‚¬â€š',
+    'security.strip': 'Ã¦â€°â‚¬Ã¦Å“â€°Ã¥Ë†â€ Ã§Â±Â»Ã©ÂÂµÃ¥Â¾ÂªÃ¥ÂÅ’Ã¤Â¸â‚¬Ã¥Å½Å¸Ã¥Ë†â„¢Ã¯Â¼Å¡Ã©â€šÂ®Ã§Â®Â±Ã§â€Â¨Ã¤ÂºÅ½Ã¨ÂºÂ«Ã¤Â»Â½Ã¯Â¼Å’Webhook Ã§â€Â¨Ã¤ÂºÅ½Ã¥Â­ËœÃ¥â€šÂ¨Ã¯Â¼Å’Ã¥Â®Å’Ã¦â€¢Â´Ã¦Å½Â§Ã¥Ë†Â¶Ã¦ÂÆ’Ã¥Å“Â¨Ã¦â€šÂ¨Ã¦â€°â€¹Ã¤Â¸Â­Ã£â‚¬â€š',
+    'how.eyebrow': 'Ã¤Â½Â¿Ã§â€Â¨Ã¦â€“Â¹Ã¦Â³â€¢',
+    'how.title': 'Ã¤Â»Å½Ã¦Æ’Â³Ã¦Â³â€¢Ã¥Ë†Â°Ã¨Â¡Â¨Ã¦Â Â¼Ã¥Â¡Â«Ã¥â€¦â€¦Ã¯Â¼Å’Ã¥ÂÂªÃ©Å“â‚¬Ã¤Â¸â€°Ã¦Â­Â¥Ã£â‚¬â€š',
+    'how.desc': 'Ã¦â€”Â Ã©Å“â‚¬Ã§Â¼â€“Ã§Â¨â€¹Ã¯Â¼Å’Ã¦â€”Â Ã©Å“â‚¬Ã©â€¡ÂÃ¦â€“Â°Ã¨Â®Â¾Ã¨Â®Â¡Ã£â‚¬â€šÃ©â‚¬â€°Ã¦â€¹Â©Ã£â‚¬ÂÃ¨Â¿Å¾Ã¦Å½Â¥Ã£â‚¬ÂÃ¥Ë†â€ Ã¤ÂºÂ«Ã¥ÂÂ³Ã¥ÂÂ¯Ã£â‚¬â€š',
+    'how.step1Title': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¥Ë†â€ Ã§Â±Â»',
+    'how.step1Desc': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€¹â€ºÃ¨ÂËœÃ£â‚¬ÂÃ¦Â´Â»Ã¥Å Â¨Ã£â‚¬ÂÃ¨Â®Â¢Ã¥Ââ€¢Ã£â‚¬ÂÃ¨Â¯Â¾Ã§Â¨â€¹Ã£â‚¬ÂÃ©â€”Â®Ã¥ÂÂ·Ã£â‚¬ÂÃ©Â¡Â¹Ã§â€ºÂ®Ã§Â®â‚¬Ã¦Å Â¥Ã¯Â¼Å’Ã¦Ë†â€“Ã¥Ë†â€ºÃ¥Â»ÂºÃ¨â€¡ÂªÃ©â‚¬â€°Ã¥Ë†â€ Ã§Â±Â»Ã£â‚¬â€š',
+    'how.step2Title': 'Ã¨Â¿Å¾Ã¦Å½Â¥Ã©â€šÂ®Ã§Â®Â±Ã¤Â¸Å½Ã¨Â¡Â¨Ã¦Â Â¼',
+    'how.step2Desc': 'Ã¥Â¡Â«Ã¥â€ â„¢ Google Ã©â€šÂ®Ã§Â®Â±Ã¥â€™Å’ Apps Script WebhookÃ¯Â¼Å’Ã¨Â®Â©Ã§Â­â€Ã¦Â¡Ë†Ã¨Â¿â€ºÃ¥â€¦Â¥Ã¦â€šÂ¨Ã§Å¡â€žÃ¨Â´Â¦Ã¥ÂÂ·Ã£â‚¬â€š',
+    'how.step3Title': 'Ã¥Ë†â€ Ã¤ÂºÂ«Ã©â€œÂ¾Ã¦Å½Â¥Ã¥Â¹Â¶Ã¦Å¸Â¥Ã§Å“â€¹Ã¨Â¡Â¨Ã¦Â Â¼',
+    'how.step3Desc': 'Ã¥Â¤ÂÃ¥Ë†Â¶Ã¥Ë†â€ Ã§Â±Â»Ã¤Â¸â€œÃ¥Â±Å¾Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å’Ã§â€ºÂ´Ã¦Å½Â¥Ã¥Å“Â¨ Google Sheet Ã¤Â¸Â­Ã¦Å¸Â¥Ã§Å“â€¹Ã¦Â¯ÂÃ¦ÂÂ¡Ã¥â€ºÅ¾Ã§Â­â€Ã£â‚¬â€š',
+    'showcase.eyebrow': 'Ã¦Â¡Ë†Ã¤Â¾â€¹Ã¥Â±â€¢Ã§Â¤Âº',
+    'showcase.title': 'Ã§Å“â€¹Ã¥Ë†Â°Ã§Â»â€œÃ¦Å¾Å“Ã¯Â¼Å’Ã¨â‚¬Å’Ã¤Â¸ÂÃ¥ÂÂªÃ¦ËœÂ¯Ã¦Æ’Â³Ã¨Â±Â¡Ã£â‚¬â€š',
+    'showcase.desc': 'Ã¤Â¸â€¹Ã¦â€“Â¹Ã¦Â¼â€Ã§Â¤ÂºÃ¥ÂÂ¡Ã§â€°â€¡Ã¤Â¼Å¡Ã¦â€°â€œÃ¥Â¼â‚¬Ã¥Â¸Â¦Ã¦Å“â€°Ã§Â¤ÂºÃ¤Â¾â€¹Ã¦â€¢Â°Ã¦ÂÂ®Ã§Å¡â€žÃ§Å“Å¸Ã¥Â®Å¾Ã¨Â¡Â¨Ã¥Ââ€¢Ã¦ÂµÂÃ§Â¨â€¹Ã£â‚¬â€š',
+    'showcase.demoLabel': 'Ã¤ÂºÂ¤Ã¤Âºâ€™Ã¦Â¼â€Ã§Â¤Âº',
+    'showcase.recruitTitle': 'Ã¦Â±â€šÃ¨ÂÅ’Ã§â€Â³Ã¨Â¯Â·Ã¦ÂµÂÃ§Â¨â€¹',
+    'showcase.recruitDesc': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¤Â¿Â¡Ã¦ÂÂ¯Ã£â‚¬ÂPDF Ã§Â®â‚¬Ã¥Å½â€ Ã¥â€™Å’Ã¥Å’Â¹Ã©â€¦ÂÃ¥ÂºÂ¦Ã¦Å’â€¡Ã¦Â â€¡Ã£â‚¬â€š',
+    'showcase.eventTitle': 'Ã¦Â´Â»Ã¥Å Â¨Ã¦Å Â¥Ã¥ÂÂ',
+    'showcase.eventDesc': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦Â¯â€Ã¨Âµâ€ºÃ¨Â·ÂÃ§Â¦Â»Ã¥Â¹Â¶Ã§Â¡Â®Ã¨Â®Â¤Ã§â€ÂµÃ¥Â­ÂÃ§Â¥Â¨Ã£â‚¬â€š',
+    'showcase.surveyTitle': 'Ã¥Â®Â¢Ã¦Ë†Â·Ã©â€”Â®Ã¥ÂÂ·',
+    'showcase.surveyDesc': 'Ã¨Â¯â€žÃ¥Ë†â€ Ã£â‚¬ÂÃ¥ÂÂÃ©Â¦Ë†Ã¤Â¸Å½Ã¨â€¡ÂªÃ¥Å Â¨Ã¦Â±â€¡Ã¦â‚¬Â»Ã£â‚¬â€š',
+    'pricing.eyebrow': 'Ã¤Â»Â·Ã¦Â Â¼',
+    'pricing.title': 'Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¤Â»ËœÃ¨Â´Â¹Ã¯Â¼Å’Ã§Â«â€¹Ã¥ÂÂ³Ã¤Â½Â¿Ã§â€Â¨Ã£â‚¬â€š',
+    'pricing.desc': 'Ã§Â³Â»Ã§Â»Å¸Ã¨Â¯Â­Ã¨Â¨â‚¬ ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ Ã¥Â¯Â¹Ã¦â€°â‚¬Ã¦Å“â€°Ã¥Â¥â€”Ã©Â¤ÂÃ¤Â¸Å½Ã¥ÂÅ’Ã¦â€“Â¹Ã¥Â¼â‚¬Ã¦â€Â¾Ã£â‚¬â€šPro/Business Ã¥Â¢Å¾Ã¥Å Â Ã¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Google Sheet Ã¨Â¾â€œÃ¥â€¡ÂºÃ¨Â¯Â­Ã¨Â¨â‚¬Ã£â‚¬â€šÃ¦â€¢Â°Ã¦ÂÂ®Ã¤Â»ÂÃ¤Â¼Å¡Ã¥â€ â„¢Ã¥â€¦Â¥Ã¦â€šÂ¨Ã¨â€¡ÂªÃ¥Â·Â±Ã§Å¡â€ž Google Sheet Ã¨Â´Â¦Ã¥ÂÂ·Ã£â‚¬â€š',
+    'pricing.compactNote': 'Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¦â‚¬Â§Ã¨Â´Â­Ã¤Â¹Â°Ã¯Â¼Å’Ã¦â€”Â Ã¨Â®Â¢Ã©Ëœâ€¦ Ã‚Â· Ã¥â€¦ÂÃ¨Â´Â¹Ã¥Â¥â€”Ã©Â¤ÂÃ¤Â»ÂÃ¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨',
+    'pricing.singlePass': 'Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¦â‚¬Â§',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
-    'pricing.perForm': '/表单',
-    'pricing.perProject': '/项目',
-    'pricing.freeRibbon': '起步套餐',
+    'pricing.perForm': '/Ã¨Â¡Â¨Ã¥Ââ€¢',
+    'pricing.perProject': '/Ã©Â¡Â¹Ã§â€ºÂ®',
+    'pricing.freeRibbon': 'Ã¨ÂµÂ·Ã¦Â­Â¥Ã¥Â¥â€”Ã©Â¤Â',
     'pricing.free': 'Free',
-    'pricing.freeScope': '起步套餐',
-    'pricing.freeNote': '用于体验和满足个人需求。',
-    'pricing.freeBenefit1': '1 个使用中表单',
-    'pricing.freeBenefit2': '每月 50 份回复',
-    'pricing.freeBenefit3': '连接 Google Sheet',
-    'pricing.freeBenefit4': 'iziForm 水印',
-    'pricing.freeCta': '免费开始',
+    'pricing.freeScope': 'Ã¨ÂµÂ·Ã¦Â­Â¥Ã¥Â¥â€”Ã©Â¤Â',
+    'pricing.freeNote': 'Ã§â€Â¨Ã¤ÂºÅ½Ã¤Â½â€œÃ©ÂªÅ’Ã¥â€™Å’Ã¦Â»Â¡Ã¨Â¶Â³Ã¤Â¸ÂªÃ¤ÂºÂºÃ©Å“â‚¬Ã¦Â±â€šÃ£â‚¬â€š',
+    'pricing.freeBenefit1': '1 Ã¤Â¸ÂªÃ¤Â½Â¿Ã§â€Â¨Ã¤Â¸Â­Ã¨Â¡Â¨Ã¥Ââ€¢',
+    'pricing.freeBenefit2': 'Ã¦Â¯ÂÃ¦Å“Ë† 50 Ã¤Â»Â½Ã¥â€ºÅ¾Ã¥Â¤Â',
+    'pricing.freeBenefit3': 'Ã¨Â¿Å¾Ã¦Å½Â¥ Google Sheet',
+    'pricing.freeBenefit4': 'iziForm Ã¦Â°Â´Ã¥ÂÂ°',
+    'pricing.freeCta': 'Ã¥â€¦ÂÃ¨Â´Â¹Ã¥Â¼â‚¬Ã¥Â§â€¹',
     'pricing.proRibbon': 'Pro',
     'pricing.pro': 'Pro',
-    'pricing.proBenefit1': '无限回复',
-    'pricing.proBenefit2': '移除 iziForm 水印',
-    'pricing.proBenefit3': 'PDF 简历自动填充',
-    'pricing.proBenefit4': '所有输入类型',
-    'pricing.proBenefit5': '自定义品牌',
-    'pricing.choosePro': '选择 Pro',
+    'pricing.proBenefit1': 'Ã¦â€”Â Ã©â„¢ÂÃ¥â€ºÅ¾Ã¥Â¤Â',
+    'pricing.proBenefit2': 'Ã§Â§Â»Ã©â„¢Â¤ iziForm Ã¦Â°Â´Ã¥ÂÂ°',
+    'pricing.proBenefit3': 'PDF Ã§Â®â‚¬Ã¥Å½â€ Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€¦â€¦',
+    'pricing.proBenefit4': 'Ã¦â€°â‚¬Ã¦Å“â€°Ã¨Â¾â€œÃ¥â€¦Â¥Ã§Â±Â»Ã¥Å¾â€¹',
+    'pricing.proBenefit5': 'Ã¨â€¡ÂªÃ¥Â®Å¡Ã¤Â¹â€°Ã¥â€œÂÃ§â€°Å’',
+    'pricing.choosePro': 'Ã©â‚¬â€°Ã¦â€¹Â© Pro',
     'pricing.businessRibbon': 'Business',
     'pricing.business': 'Business',
-    'pricing.businessBenefit1': '包含全部 PRO 功能 + AI 候选人匹配评分与排名',
-    'pricing.businessBenefit2': '多管理员/团队访问',
-    'pricing.businessBenefit3': '1 个项目内多表单',
-    'pricing.businessBenefit4': '优先支持',
-    'pricing.chooseBusiness': '选择 Business',
-    'payment.aria': '选择支付方式和货币',
-    'payment.idr': 'QRIS · IDR',
-    'payment.usd': 'Global · USD',
-    'checkout.eyebrow': '套餐结账',
-    'checkout.title': '选择支付方式',
-    'checkout.desc': '查看已选套餐及当前币种价格。您可以在此处切换支付方式。',
-    'checkout.webDesc': '通过结账页面继续 Global / USD 支付。',
-    'checkout.webCta': '前往网页支付 ($)',
-    'toast.paymentMethod': '支付方式：{name}',
-    'qris.paymentEyebrow': 'QRIS 支付',
-    'qris.paymentTitle': '支付 iziForm 套餐',
-    'qris.paymentDesc': '扫描 QRIS 码，按金额转账，然后确认。支付凭证为可选项，仅保存在您的浏览器中。',
-    'qris.paymentSummary': '支付摘要',
-    'qris.paymentMerchant': '商户 / QMID',
+    'pricing.businessBenefit1': 'Ã¥Å’â€¦Ã¥ÂÂ«Ã¥â€¦Â¨Ã©Æ’Â¨ PRO Ã¥Å Å¸Ã¨Æ’Â½ + AI Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¥Å’Â¹Ã©â€¦ÂÃ¨Â¯â€žÃ¥Ë†â€ Ã¤Â¸Å½Ã¦Å½â€™Ã¥ÂÂ',
+    'pricing.businessBenefit2': 'Ã¥Â¤Å¡Ã§Â®Â¡Ã§Ââ€ Ã¥â€˜Ëœ/Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¨Â®Â¿Ã©â€”Â®',
+    'pricing.businessBenefit3': '1 Ã¤Â¸ÂªÃ©Â¡Â¹Ã§â€ºÂ®Ã¥â€ â€¦Ã¥Â¤Å¡Ã¨Â¡Â¨Ã¥Ââ€¢',
+    'pricing.businessBenefit4': 'Ã¤Â¼ËœÃ¥â€¦Ë†Ã¦â€Â¯Ã¦Å’Â',
+    'pricing.chooseBusiness': 'Ã©â‚¬â€°Ã¦â€¹Â© Business',
+    'payment.aria': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€Â¯Ã¤Â»ËœÃ¦â€“Â¹Ã¥Â¼ÂÃ¥â€™Å’Ã¨Â´Â§Ã¥Â¸Â',
+    'payment.idr': 'QRIS Ã‚Â· IDR',
+    'payment.usd': 'Global Ã‚Â· USD',
+    'checkout.eyebrow': 'Ã¥Â¥â€”Ã©Â¤ÂÃ§Â»â€œÃ¨Â´Â¦',
+    'checkout.title': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€Â¯Ã¤Â»ËœÃ¦â€“Â¹Ã¥Â¼Â',
+    'checkout.desc': 'Ã¦Å¸Â¥Ã§Å“â€¹Ã¥Â·Â²Ã©â‚¬â€°Ã¥Â¥â€”Ã©Â¤ÂÃ¥ÂÅ Ã¥Â½â€œÃ¥â€°ÂÃ¥Â¸ÂÃ§Â§ÂÃ¤Â»Â·Ã¦Â Â¼Ã£â‚¬â€šÃ¦â€šÂ¨Ã¥ÂÂ¯Ã¤Â»Â¥Ã¥Å“Â¨Ã¦Â­Â¤Ã¥Â¤â€žÃ¥Ë†â€¡Ã¦ÂÂ¢Ã¦â€Â¯Ã¤Â»ËœÃ¦â€“Â¹Ã¥Â¼ÂÃ£â‚¬â€š',
+    'checkout.webDesc': 'Ã©â‚¬Å¡Ã¨Â¿â€¡Ã§Â»â€œÃ¨Â´Â¦Ã©Â¡ÂµÃ©ÂÂ¢Ã§Â»Â§Ã§Â»Â­ Global / USD Ã¦â€Â¯Ã¤Â»ËœÃ£â‚¬â€š',
+    'checkout.webCta': 'Ã¥â€°ÂÃ¥Â¾â‚¬Ã§Â½â€˜Ã©Â¡ÂµÃ¦â€Â¯Ã¤Â»Ëœ ($)',
+    'toast.paymentMethod': 'Ã¦â€Â¯Ã¤Â»ËœÃ¦â€“Â¹Ã¥Â¼ÂÃ¯Â¼Å¡{name}',
+    'qris.paymentEyebrow': 'QRIS Ã¦â€Â¯Ã¤Â»Ëœ',
+    'qris.paymentTitle': 'Ã¦â€Â¯Ã¤Â»Ëœ iziForm Ã¥Â¥â€”Ã©Â¤Â',
+    'qris.paymentDesc': 'Ã¦â€°Â«Ã¦ÂÂ QRIS Ã§Â ÂÃ¯Â¼Å’Ã¦Å’â€°Ã©â€¡â€˜Ã©Â¢ÂÃ¨Â½Â¬Ã¨Â´Â¦Ã¯Â¼Å’Ã§â€žÂ¶Ã¥ÂÅ½Ã§Â¡Â®Ã¨Â®Â¤Ã£â‚¬â€šÃ¦â€Â¯Ã¤Â»ËœÃ¥â€¡Â­Ã¨Â¯ÂÃ¤Â¸ÂºÃ¥ÂÂ¯Ã©â‚¬â€°Ã©Â¡Â¹Ã¯Â¼Å’Ã¤Â»â€¦Ã¤Â¿ÂÃ¥Â­ËœÃ¥Å“Â¨Ã¦â€šÂ¨Ã§Å¡â€žÃ¦ÂµÂÃ¨Â§Ë†Ã¥â„¢Â¨Ã¤Â¸Â­Ã£â‚¬â€š',
+    'qris.paymentSummary': 'Ã¦â€Â¯Ã¤Â»ËœÃ¦â€˜ËœÃ¨Â¦Â',
+    'qris.paymentMerchant': 'Ã¥â€¢â€ Ã¦Ë†Â· / QMID',
     'qris.merchantFallback': 'IZIFORM-QRIS',
-    'qris.proofLabel': '支付凭证（可选）',
-    'qris.transferHint': '如果尚未设置 QRIS，请先从“支持我们”菜单安装二维码图片。',
-    'qris.confirm': '我已转账',
-    'toast.qrisPaymentConfirmed': '已收到 {plan} 的确认。付款验证后请查看您的 Google Sheet。',
-    'toast.qrisProofSaved': '已选择支付凭证：{name}',
-    'toast.qrisMerchantSaved': 'QRIS 商户已保存。',
-    'support.aria': '选择支持方式',
+    'qris.proofLabel': 'Ã¦â€Â¯Ã¤Â»ËœÃ¥â€¡Â­Ã¨Â¯ÂÃ¯Â¼Ë†Ã¥ÂÂ¯Ã©â‚¬â€°Ã¯Â¼â€°',
+    'qris.transferHint': 'Ã¥Â¦â€šÃ¦Å¾Å“Ã¥Â°Å¡Ã¦Å“ÂªÃ¨Â®Â¾Ã§Â½Â® QRISÃ¯Â¼Å’Ã¨Â¯Â·Ã¥â€¦Ë†Ã¤Â»Å½Ã¢â‚¬Å“Ã¦â€Â¯Ã¦Å’ÂÃ¦Ë†â€˜Ã¤Â»Â¬Ã¢â‚¬ÂÃ¨ÂÅ“Ã¥Ââ€¢Ã¥Â®â€°Ã¨Â£â€¦Ã¤ÂºÅ’Ã§Â»Â´Ã§Â ÂÃ¥â€ºÂ¾Ã§â€°â€¡Ã£â‚¬â€š',
+    'qris.confirm': 'Ã¦Ë†â€˜Ã¥Â·Â²Ã¨Â½Â¬Ã¨Â´Â¦',
+    'toast.qrisPaymentConfirmed': 'Ã¥Â·Â²Ã¦â€Â¶Ã¥Ë†Â° {plan} Ã§Å¡â€žÃ§Â¡Â®Ã¨Â®Â¤Ã£â‚¬â€šÃ¤Â»ËœÃ¦Â¬Â¾Ã©ÂªÅ’Ã¨Â¯ÂÃ¥ÂÅ½Ã¨Â¯Â·Ã¦Å¸Â¥Ã§Å“â€¹Ã¦â€šÂ¨Ã§Å¡â€ž Google SheetÃ£â‚¬â€š',
+    'toast.qrisProofSaved': 'Ã¥Â·Â²Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€Â¯Ã¤Â»ËœÃ¥â€¡Â­Ã¨Â¯ÂÃ¯Â¼Å¡{name}',
+    'toast.qrisMerchantSaved': 'QRIS Ã¥â€¢â€ Ã¦Ë†Â·Ã¥Â·Â²Ã¤Â¿ÂÃ¥Â­ËœÃ£â‚¬â€š',
+    'support.aria': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¦â€Â¯Ã¦Å’ÂÃ¦â€“Â¹Ã¥Â¼Â',
     'support.qris': 'QRIS (IDR)',
     'support.web': 'Web / Global ($)',
-    'support.webDesc': '通过 Web / Global 页面使用银行卡或国际支付方式支持我们。',
-    'support.webCta': '通过 Web 支持 ($)',
-    'support.webHint': '该链接为结账占位链接，最终支付链接可用后即可替换。',
-    'toast.supportMethod': '支持方式：{name}',
-    'faq.eyebrow': '常见问题',
-    'faq.title': '大家最常问的问题。',
-    'faq.q1': '数据会保存在我自己的 Google Sheet 吗？',
-    'faq.a1': '会。您自行设置 Google 邮箱和表格 Webhook。只有受访者提交时，iziForm 才会把 JSON 发送到该 Webhook。',
-    'faq.q2': '需要懂编程吗？',
-    'faq.a2': '不需要。选择分类，填写邮箱和 Webhook，然后分享链接。表单外观和问题流程已经准备好。',
-    'faq.q3': '如果 Webhook 没填写怎么办？',
-    'faq.a3': '表单仍可体验。在保存有效的 Google Sheet Webhook 之前，提交会标注为本地模拟。',
-    'faq.q4': '可以更换主题和语言吗？',
-    'faq.a4': '可以。系统语言 ID/EN/中文 对所有套餐与双方从一开始就开放。求职者 Google Sheet 输出语言（ID/EN/中文）适用于 Pro 与 Business。',
-    'faq.q5': 'Pro 和 Business 有什么区别？',
-    'faq.a5': 'Pro 聚焦一个表单或一次批次。Business 面向团队与更大型活动，支持多表单、团队协作和整齐的运营管理。',
-    'faq.q6': 'Free 真的仍然可用吗？',
-    'faq.a6': '是的。Free 是免费起步套餐，为 Pro 或 Business 选择一次性套餐时它依然可用。',
-    'faq.q7': 'PDF 简历是在我的设备上读取吗？',
-    'faq.a7': '是的。文本提取会在浏览器中尝试完成。如果无法读取 PDF，iziForm 会给出明确提示，您仍可手动填写。',
-    'sim.badge': '模拟模式',
-    'sim.desc': '示例数据已预填。您可以修改，然后运行到结束。',
-    'sim.finish': '运行到结束',
-    'form.back': '返回仪表盘',
-    'form.backShort': '仪表盘',
-    'form.active': '当前表单：',
-    'form.change': '更换分类',
-    'form.bannerAlt': '品牌横幅',
-    'form.ribbonTitle': '官方招聘门户',
-    'form.ribbonStatus': 'PT Digital Nusantara Indonesia • 2026 人才招聘',
-    'form.open': '开放报名',
-    'form.verified': '已验证',
-    'form.previous': '上一步',
-    'form.required': '必填',
-    'form.optional': '选填',
-    'form.continue': '继续',
-    'form.submit': '发送到 Google Sheet',
-    'form.finishApplication': '完成并提交申请',
-    'form.hint': '选择卡片或按',
-    'form.questionCounter': '第 {current} 题，共 {total} 题',
-    'form.ratingSelect': '请选择评分',
-    'form.noDocument': '尚未选择文档',
-    'form.linkPrefix': '链接：{value}',
-    'footer.desc': '精致表单，数据保留在您的 Google Sheet。',
-    'footer.copy': '© 2026 iziForm。为更人性化的表单而打造。',
-    'modal.eyebrow': '账号与表格设置',
-    'modal.title': '连接您的 Google Sheet',
-    'modal.desc': '填写 Google 邮箱、表单链接和 Apps Script Webhook。提交数据会发送到此 Webhook。',
-    'modal.save': '保存设置',
-    'success.title': '表单提交成功！',
-    'success.desc': '受访者的 JSON 数据会发送到您保存的 Google Sheet Webhook。如果 Webhook 为空，则状态为本地模拟。',
-    'success.summary': '数据摘要：',
-    'success.respondent': '受访者：{name} • 表单：{form}',
-    'success.sending': '同步状态：正在准备数据...',
-    'success.statusPrefix': '同步状态：',
-    'success.applicantLink': '表单链接：{url}',
-    'success.sent': '已发送',
-    'success.simulated': '模拟',
-    'success.failed': '失败',
-    'qris.supportButton': '支持我们',
-    'qris.supportNote': '自愿支持，不影响任何功能。',
-    'qris.eyebrow': '自愿支持',
-    'qris.title': '支持我们',
-    'qris.desc': '如果 iziForm 帮到了您，可以通过 QRIS 或 Web / Global 链接给予支持。完全自愿，不会影响任何功能。',
-    'qris.empty': '尚未安装 QRIS。请上传您的二维码图片。',
-    'qris.merchant': '商户名称 / QMID',
-    'qris.merchantPlaceholder': '示例：IZIFORM-QRIS',
-    'qris.image': '安装 QRIS 图片',
-    'qris.hint': '图片仅在您的浏览器中预览，不会上传到服务器。',
-    'cv.badge': '简历分析',
-    'cv.title': '候选人匹配指标',
-    'cv.subtitle': '依据所选职位标准生成的简要匹配摘要。',
-    'cv.uploadPrompt': '上传 PDF 简历可自动填写信息并查看匹配分数。',
-    'cv.unreadable': '无法将 PDF 读取为文本。请手动填写申请人信息。',
-    'cv.scoreLabel': '匹配分数',
-    'cv.levelExcellent': '非常匹配',
-    'cv.levelGood': '比较匹配',
-    'cv.levelFair': '部分相关',
-    'cv.levelLow': '低',
-    'cv.matchedLabel': '匹配关键词',
-    'cv.noMatch': '尚未检测到关键词',
-    'cv.fieldsFilled': '已自动填写',
-    'cv.autofilledBadge': '来自简历',
-    'hr.cvBasicHint': '请上传文件或粘贴文档链接。',
-    'toast.cvAutofillLocked': '简历自动填充适用于 Pro 和 Business 套餐。',
-    'cv.missingFields': '需手动补充',
-    'cv.payloadLabel': '简历匹配度',
-    'toast.invalidEmail': 'Google 邮箱格式无效。',
-    'toast.invalidUrl': '链接必须以 http:// 或 https:// 开头。',
-    'toast.hrSheetSaved': 'HR Sheet 集成已保存。',
-    'toast.hrSheetInvalid': '请再次检查邮箱与 Sheet/Drive 端点链接。',
-    'toast.hrSheetTestOk': 'HR Sheet 连接测试成功。',
-    'toast.hrSheetTestFailed': '连接测试失败，端点仍已保存。',
-    'toast.sharedConfigLoaded': '已应用申请者链接中的 HR 配置。',
-    'toast.settingsSavedWebhook': '设置已保存。Webhook 已启用 — 提交时会发送数据。',
-    'toast.settingsSavedSim': '设置已保存。Webhook 为空 — 提交保持模拟状态。',
-    'toast.backDashboard': '返回分类仪表盘',
-    'toast.switchCategory': '已切换到分类：{name}',
-    'toast.simulationStarted': '模拟模式已开启 — 示例数据已预填。',
-    'toast.simulationFinished': '模拟完成。请查看发送摘要。',
-    'toast.pdfReading': '正在浏览器中读取 PDF 简历文本...',
-    'toast.pdfAutofilled': '简历已读取，申请人信息已自动填写。',
-    'toast.pdfUnreadable': '无法读取 PDF 文本，请手动填写信息。',
-    'toast.pdfError': 'PDF 处理失败，请手动填写信息。',
-    'toast.cvRequired': '继续之前必须上传 PDF 简历。',
-    'toast.required': '此项为必填项',
-    'toast.requiredFieldsMissing': '提交前请填写所有必填项',
-    'toast.hrFreeMode': '免费模式已启用 — 已选择中性模板。',
-    'toast.hrPackageSelected': '已选择 {plan} — 请在汇总中继续付款。',
-    'toast.hrPackageCancelled': '已取消 {plan} — 已切回 Free。',
-    'toast.hrFreeFinishingConfirmed': 'Free Tier 已确认 — HR 表单已可使用。',
-    'toast.hrPackageConfirmed': '{plan} 已激活，HR 表单已可使用。',
-    'toast.theme': '界面主题已更改：{name}',
-    'toast.font': '当前字体：{name}',
-    'toast.language': '语言已更改：{name}',
-    'toast.languageLocked': '系统语言 ID/EN/中文 对所有套餐开放。',
-    'toast.copied': '链接已复制：{url}',
-    'toast.link': '链接：{url}',
-    'toast.copyFailed': '无法自动复制，请使用显示的链接。'
+    'support.webDesc': 'Ã©â‚¬Å¡Ã¨Â¿â€¡ Web / Global Ã©Â¡ÂµÃ©ÂÂ¢Ã¤Â½Â¿Ã§â€Â¨Ã©â€œÂ¶Ã¨Â¡Å’Ã¥ÂÂ¡Ã¦Ë†â€“Ã¥â€ºÂ½Ã©â„¢â€¦Ã¦â€Â¯Ã¤Â»ËœÃ¦â€“Â¹Ã¥Â¼ÂÃ¦â€Â¯Ã¦Å’ÂÃ¦Ë†â€˜Ã¤Â»Â¬Ã£â‚¬â€š',
+    'support.webCta': 'Ã©â‚¬Å¡Ã¨Â¿â€¡ Web Ã¦â€Â¯Ã¦Å’Â ($)',
+    'support.webHint': 'Ã¨Â¯Â¥Ã©â€œÂ¾Ã¦Å½Â¥Ã¤Â¸ÂºÃ§Â»â€œÃ¨Â´Â¦Ã¥ÂÂ Ã¤Â½ÂÃ©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å’Ã¦Å“â‚¬Ã§Â»Ë†Ã¦â€Â¯Ã¤Â»ËœÃ©â€œÂ¾Ã¦Å½Â¥Ã¥ÂÂ¯Ã§â€Â¨Ã¥ÂÅ½Ã¥ÂÂ³Ã¥ÂÂ¯Ã¦â€ºÂ¿Ã¦ÂÂ¢Ã£â‚¬â€š',
+    'toast.supportMethod': 'Ã¦â€Â¯Ã¦Å’ÂÃ¦â€“Â¹Ã¥Â¼ÂÃ¯Â¼Å¡{name}',
+    'faq.eyebrow': 'Ã¥Â¸Â¸Ã¨Â§ÂÃ©â€”Â®Ã©Â¢Ëœ',
+    'faq.title': 'Ã¥Â¤Â§Ã¥Â®Â¶Ã¦Å“â‚¬Ã¥Â¸Â¸Ã©â€”Â®Ã§Å¡â€žÃ©â€”Â®Ã©Â¢ËœÃ£â‚¬â€š',
+    'faq.q1': 'Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â¼Å¡Ã¤Â¿ÂÃ¥Â­ËœÃ¥Å“Â¨Ã¦Ë†â€˜Ã¨â€¡ÂªÃ¥Â·Â±Ã§Å¡â€ž Google Sheet Ã¥Ââ€”Ã¯Â¼Å¸',
+    'faq.a1': 'Ã¤Â¼Å¡Ã£â‚¬â€šÃ¦â€šÂ¨Ã¨â€¡ÂªÃ¨Â¡Å’Ã¨Â®Â¾Ã§Â½Â® Google Ã©â€šÂ®Ã§Â®Â±Ã¥â€™Å’Ã¨Â¡Â¨Ã¦Â Â¼ WebhookÃ£â‚¬â€šÃ¥ÂÂªÃ¦Å“â€°Ã¥Ââ€”Ã¨Â®Â¿Ã¨â‚¬â€¦Ã¦ÂÂÃ¤ÂºÂ¤Ã¦â€”Â¶Ã¯Â¼Å’iziForm Ã¦â€°ÂÃ¤Â¼Å¡Ã¦Å Å  JSON Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â°Ã¨Â¯Â¥ WebhookÃ£â‚¬â€š',
+    'faq.q2': 'Ã©Å“â‚¬Ã¨Â¦ÂÃ¦â€¡â€šÃ§Â¼â€“Ã§Â¨â€¹Ã¥Ââ€”Ã¯Â¼Å¸',
+    'faq.a2': 'Ã¤Â¸ÂÃ©Å“â‚¬Ã¨Â¦ÂÃ£â‚¬â€šÃ©â‚¬â€°Ã¦â€¹Â©Ã¥Ë†â€ Ã§Â±Â»Ã¯Â¼Å’Ã¥Â¡Â«Ã¥â€ â„¢Ã©â€šÂ®Ã§Â®Â±Ã¥â€™Å’ WebhookÃ¯Â¼Å’Ã§â€žÂ¶Ã¥ÂÅ½Ã¥Ë†â€ Ã¤ÂºÂ«Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€šÃ¨Â¡Â¨Ã¥Ââ€¢Ã¥Â¤â€“Ã¨Â§â€šÃ¥â€™Å’Ã©â€”Â®Ã©Â¢ËœÃ¦ÂµÂÃ§Â¨â€¹Ã¥Â·Â²Ã§Â»ÂÃ¥â€¡â€ Ã¥Â¤â€¡Ã¥Â¥Â½Ã£â‚¬â€š',
+    'faq.q3': 'Ã¥Â¦â€šÃ¦Å¾Å“ Webhook Ã¦Â²Â¡Ã¥Â¡Â«Ã¥â€ â„¢Ã¦â‚¬Å½Ã¤Â¹Ë†Ã¥Å Å¾Ã¯Â¼Å¸',
+    'faq.a3': 'Ã¨Â¡Â¨Ã¥Ââ€¢Ã¤Â»ÂÃ¥ÂÂ¯Ã¤Â½â€œÃ©ÂªÅ’Ã£â‚¬â€šÃ¥Å“Â¨Ã¤Â¿ÂÃ¥Â­ËœÃ¦Å“â€°Ã¦â€¢Ë†Ã§Å¡â€ž Google Sheet Webhook Ã¤Â¹â€¹Ã¥â€°ÂÃ¯Â¼Å’Ã¦ÂÂÃ¤ÂºÂ¤Ã¤Â¼Å¡Ã¦Â â€¡Ã¦Â³Â¨Ã¤Â¸ÂºÃ¦Å“Â¬Ã¥Å“Â°Ã¦Â¨Â¡Ã¦â€¹Å¸Ã£â‚¬â€š',
+    'faq.q4': 'Ã¥ÂÂ¯Ã¤Â»Â¥Ã¦â€ºÂ´Ã¦ÂÂ¢Ã¤Â¸Â»Ã©Â¢ËœÃ¥â€™Å’Ã¨Â¯Â­Ã¨Â¨â‚¬Ã¥Ââ€”Ã¯Â¼Å¸',
+    'faq.a4': 'Ã¥ÂÂ¯Ã¤Â»Â¥Ã£â‚¬â€šÃ§Â³Â»Ã§Â»Å¸Ã¨Â¯Â­Ã¨Â¨â‚¬ ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ Ã¥Â¯Â¹Ã¦â€°â‚¬Ã¦Å“â€°Ã¥Â¥â€”Ã©Â¤ÂÃ¤Â¸Å½Ã¥ÂÅ’Ã¦â€“Â¹Ã¤Â»Å½Ã¤Â¸â‚¬Ã¥Â¼â‚¬Ã¥Â§â€¹Ã¥Â°Â±Ã¥Â¼â‚¬Ã¦â€Â¾Ã£â‚¬â€šÃ¦Â±â€šÃ¨ÂÅ’Ã¨â‚¬â€¦ Google Sheet Ã¨Â¾â€œÃ¥â€¡ÂºÃ¨Â¯Â­Ã¨Â¨â‚¬Ã¯Â¼Ë†ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡Ã¯Â¼â€°Ã©â‚¬â€šÃ§â€Â¨Ã¤ÂºÅ½ Pro Ã¤Â¸Å½ BusinessÃ£â‚¬â€š',
+    'faq.q5': 'Pro Ã¥â€™Å’ Business Ã¦Å“â€°Ã¤Â»â‚¬Ã¤Â¹Ë†Ã¥Å’ÂºÃ¥Ë†Â«Ã¯Â¼Å¸',
+    'faq.a5': 'Pro Ã¨ÂÅ¡Ã§â€žÂ¦Ã¤Â¸â‚¬Ã¤Â¸ÂªÃ¨Â¡Â¨Ã¥Ââ€¢Ã¦Ë†â€“Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¦â€°Â¹Ã¦Â¬Â¡Ã£â‚¬â€šBusiness Ã©ÂÂ¢Ã¥Ââ€˜Ã¥â€ºÂ¢Ã©ËœÅ¸Ã¤Â¸Å½Ã¦â€ºÂ´Ã¥Â¤Â§Ã¥Å¾â€¹Ã¦Â´Â»Ã¥Å Â¨Ã¯Â¼Å’Ã¦â€Â¯Ã¦Å’ÂÃ¥Â¤Å¡Ã¨Â¡Â¨Ã¥Ââ€¢Ã£â‚¬ÂÃ¥â€ºÂ¢Ã©ËœÅ¸Ã¥ÂÂÃ¤Â½Å“Ã¥â€™Å’Ã¦â€¢Â´Ã©Â½ÂÃ§Å¡â€žÃ¨Â¿ÂÃ¨ÂÂ¥Ã§Â®Â¡Ã§Ââ€ Ã£â‚¬â€š',
+    'faq.q6': 'Free Ã§Å“Å¸Ã§Å¡â€žÃ¤Â»ÂÃ§â€žÂ¶Ã¥ÂÂ¯Ã§â€Â¨Ã¥Ââ€”Ã¯Â¼Å¸',
+    'faq.a6': 'Ã¦ËœÂ¯Ã§Å¡â€žÃ£â‚¬â€šFree Ã¦ËœÂ¯Ã¥â€¦ÂÃ¨Â´Â¹Ã¨ÂµÂ·Ã¦Â­Â¥Ã¥Â¥â€”Ã©Â¤ÂÃ¯Â¼Å’Ã¤Â¸Âº Pro Ã¦Ë†â€“ Business Ã©â‚¬â€°Ã¦â€¹Â©Ã¤Â¸â‚¬Ã¦Â¬Â¡Ã¦â‚¬Â§Ã¥Â¥â€”Ã©Â¤ÂÃ¦â€”Â¶Ã¥Â®Æ’Ã¤Â¾ÂÃ§â€žÂ¶Ã¥ÂÂ¯Ã§â€Â¨Ã£â‚¬â€š',
+    'faq.q7': 'PDF Ã§Â®â‚¬Ã¥Å½â€ Ã¦ËœÂ¯Ã¥Å“Â¨Ã¦Ë†â€˜Ã§Å¡â€žÃ¨Â®Â¾Ã¥Â¤â€¡Ã¤Â¸Å Ã¨Â¯Â»Ã¥Ââ€“Ã¥Ââ€”Ã¯Â¼Å¸',
+    'faq.a7': 'Ã¦ËœÂ¯Ã§Å¡â€žÃ£â‚¬â€šÃ¦â€“â€¡Ã¦Å“Â¬Ã¦ÂÂÃ¥Ââ€“Ã¤Â¼Å¡Ã¥Å“Â¨Ã¦ÂµÂÃ¨Â§Ë†Ã¥â„¢Â¨Ã¤Â¸Â­Ã¥Â°ÂÃ¨Â¯â€¢Ã¥Â®Å’Ã¦Ë†ÂÃ£â‚¬â€šÃ¥Â¦â€šÃ¦Å¾Å“Ã¦â€”Â Ã¦Â³â€¢Ã¨Â¯Â»Ã¥Ââ€“ PDFÃ¯Â¼Å’iziForm Ã¤Â¼Å¡Ã§Â»â„¢Ã¥â€¡ÂºÃ¦ËœÅ½Ã§Â¡Â®Ã¦ÂÂÃ§Â¤ÂºÃ¯Â¼Å’Ã¦â€šÂ¨Ã¤Â»ÂÃ¥ÂÂ¯Ã¦â€°â€¹Ã¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢Ã£â‚¬â€š',
+    'sim.badge': 'Ã¦Â¨Â¡Ã¦â€¹Å¸Ã¦Â¨Â¡Ã¥Â¼Â',
+    'sim.desc': 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¦â€¢Â°Ã¦ÂÂ®Ã¥Â·Â²Ã©Â¢â€žÃ¥Â¡Â«Ã£â‚¬â€šÃ¦â€šÂ¨Ã¥ÂÂ¯Ã¤Â»Â¥Ã¤Â¿Â®Ã¦â€Â¹Ã¯Â¼Å’Ã§â€žÂ¶Ã¥ÂÅ½Ã¨Â¿ÂÃ¨Â¡Å’Ã¥Ë†Â°Ã§Â»â€œÃ¦ÂÅ¸Ã£â‚¬â€š',
+    'sim.finish': 'Ã¨Â¿ÂÃ¨Â¡Å’Ã¥Ë†Â°Ã§Â»â€œÃ¦ÂÅ¸',
+    'form.back': 'Ã¨Â¿â€Ã¥â€ºÅ¾Ã¤Â»ÂªÃ¨Â¡Â¨Ã§â€ºËœ',
+    'form.backShort': 'Ã¤Â»ÂªÃ¨Â¡Â¨Ã§â€ºËœ',
+    'form.active': 'Ã¥Â½â€œÃ¥â€°ÂÃ¨Â¡Â¨Ã¥Ââ€¢Ã¯Â¼Å¡',
+    'form.change': 'Ã¦â€ºÂ´Ã¦ÂÂ¢Ã¥Ë†â€ Ã§Â±Â»',
+    'form.bannerAlt': 'Ã¥â€œÂÃ§â€°Å’Ã¦Â¨ÂªÃ¥Â¹â€¦',
+    'form.ribbonTitle': 'Ã¥Â®ËœÃ¦â€“Â¹Ã¦â€¹â€ºÃ¨ÂËœÃ©â€”Â¨Ã¦Ë†Â·',
+    'form.ribbonStatus': 'PT Digital Nusantara Indonesia Ã¢â‚¬Â¢ 2026 Ã¤ÂºÂºÃ¦â€°ÂÃ¦â€¹â€ºÃ¨ÂËœ',
+    'form.open': 'Ã¥Â¼â‚¬Ã¦â€Â¾Ã¦Å Â¥Ã¥ÂÂ',
+    'form.verified': 'Ã¥Â·Â²Ã©ÂªÅ’Ã¨Â¯Â',
+    'form.previous': 'Ã¤Â¸Å Ã¤Â¸â‚¬Ã¦Â­Â¥',
+    'form.required': 'Ã¥Â¿â€¦Ã¥Â¡Â«',
+    'form.optional': 'Ã©â‚¬â€°Ã¥Â¡Â«',
+    'form.continue': 'Ã§Â»Â§Ã§Â»Â­',
+    'form.submit': 'Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â° Google Sheet',
+    'form.finishApplication': 'Ã¥Â®Å’Ã¦Ë†ÂÃ¥Â¹Â¶Ã¦ÂÂÃ¤ÂºÂ¤Ã§â€Â³Ã¨Â¯Â·',
+    'form.hint': 'Ã©â‚¬â€°Ã¦â€¹Â©Ã¥ÂÂ¡Ã§â€°â€¡Ã¦Ë†â€“Ã¦Å’â€°',
+    'form.questionCounter': 'Ã§Â¬Â¬ {current} Ã©Â¢ËœÃ¯Â¼Å’Ã¥â€¦Â± {total} Ã©Â¢Ëœ',
+    'form.ratingSelect': 'Ã¨Â¯Â·Ã©â‚¬â€°Ã¦â€¹Â©Ã¨Â¯â€žÃ¥Ë†â€ ',
+    'form.noDocument': 'Ã¥Â°Å¡Ã¦Å“ÂªÃ©â‚¬â€°Ã¦â€¹Â©Ã¦â€“â€¡Ã¦Â¡Â£',
+    'form.linkPrefix': 'Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å¡{value}',
+    'footer.desc': 'Ã§Â²Â¾Ã¨â€¡Â´Ã¨Â¡Â¨Ã¥Ââ€¢Ã¯Â¼Å’Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â¿ÂÃ§â€¢â„¢Ã¥Å“Â¨Ã¦â€šÂ¨Ã§Å¡â€ž Google SheetÃ£â‚¬â€š',
+    'footer.copy': 'Ã‚Â© 2026 iziFormÃ£â‚¬â€šÃ¤Â¸ÂºÃ¦â€ºÂ´Ã¤ÂºÂºÃ¦â‚¬Â§Ã¥Å’â€“Ã§Å¡â€žÃ¨Â¡Â¨Ã¥Ââ€¢Ã¨â‚¬Å’Ã¦â€°â€œÃ©â‚¬Â Ã£â‚¬â€š',
+    'modal.eyebrow': 'Ã¨Â´Â¦Ã¥ÂÂ·Ã¤Â¸Å½Ã¨Â¡Â¨Ã¦Â Â¼Ã¨Â®Â¾Ã§Â½Â®',
+    'modal.title': 'Ã¨Â¿Å¾Ã¦Å½Â¥Ã¦â€šÂ¨Ã§Å¡â€ž Google Sheet',
+    'modal.desc': 'Ã¥Â¡Â«Ã¥â€ â„¢ Google Ã©â€šÂ®Ã§Â®Â±Ã£â‚¬ÂÃ¨Â¡Â¨Ã¥Ââ€¢Ã©â€œÂ¾Ã¦Å½Â¥Ã¥â€™Å’ Apps Script WebhookÃ£â‚¬â€šÃ¦ÂÂÃ¤ÂºÂ¤Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â¼Å¡Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â°Ã¦Â­Â¤ WebhookÃ£â‚¬â€š',
+    'modal.save': 'Ã¤Â¿ÂÃ¥Â­ËœÃ¨Â®Â¾Ã§Â½Â®',
+    'success.title': 'Ã¨Â¡Â¨Ã¥Ââ€¢Ã¦ÂÂÃ¤ÂºÂ¤Ã¦Ë†ÂÃ¥Å Å¸Ã¯Â¼Â',
+    'success.desc': 'Ã¥Ââ€”Ã¨Â®Â¿Ã¨â‚¬â€¦Ã§Å¡â€ž JSON Ã¦â€¢Â°Ã¦ÂÂ®Ã¤Â¼Å¡Ã¥Ââ€˜Ã©â‚¬ÂÃ¥Ë†Â°Ã¦â€šÂ¨Ã¤Â¿ÂÃ¥Â­ËœÃ§Å¡â€ž Google Sheet WebhookÃ£â‚¬â€šÃ¥Â¦â€šÃ¦Å¾Å“ Webhook Ã¤Â¸ÂºÃ§Â©ÂºÃ¯Â¼Å’Ã¥Ë†â„¢Ã§Å Â¶Ã¦â‚¬ÂÃ¤Â¸ÂºÃ¦Å“Â¬Ã¥Å“Â°Ã¦Â¨Â¡Ã¦â€¹Å¸Ã£â‚¬â€š',
+    'success.summary': 'Ã¦â€¢Â°Ã¦ÂÂ®Ã¦â€˜ËœÃ¨Â¦ÂÃ¯Â¼Å¡',
+    'success.respondent': 'Ã¥Ââ€”Ã¨Â®Â¿Ã¨â‚¬â€¦Ã¯Â¼Å¡{name} Ã¢â‚¬Â¢ Ã¨Â¡Â¨Ã¥Ââ€¢Ã¯Â¼Å¡{form}',
+    'success.sending': 'Ã¥ÂÅ’Ã¦Â­Â¥Ã§Å Â¶Ã¦â‚¬ÂÃ¯Â¼Å¡Ã¦Â­Â£Ã¥Å“Â¨Ã¥â€¡â€ Ã¥Â¤â€¡Ã¦â€¢Â°Ã¦ÂÂ®...',
+    'success.statusPrefix': 'Ã¥ÂÅ’Ã¦Â­Â¥Ã§Å Â¶Ã¦â‚¬ÂÃ¯Â¼Å¡',
+    'success.applicantLink': 'Ã¨Â¡Â¨Ã¥Ââ€¢Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å¡{url}',
+    'success.sent': 'Ã¥Â·Â²Ã¥Ââ€˜Ã©â‚¬Â',
+    'success.simulated': 'Ã¦Â¨Â¡Ã¦â€¹Å¸',
+    'success.failed': 'Ã¥Â¤Â±Ã¨Â´Â¥',
+    'qris.supportButton': 'Ã¦â€Â¯Ã¦Å’ÂÃ¦Ë†â€˜Ã¤Â»Â¬',
+    'qris.supportNote': 'Ã¨â€¡ÂªÃ¦â€žÂ¿Ã¦â€Â¯Ã¦Å’ÂÃ¯Â¼Å’Ã¤Â¸ÂÃ¥Â½Â±Ã¥â€œÂÃ¤Â»Â»Ã¤Â½â€¢Ã¥Å Å¸Ã¨Æ’Â½Ã£â‚¬â€š',
+    'qris.eyebrow': 'Ã¨â€¡ÂªÃ¦â€žÂ¿Ã¦â€Â¯Ã¦Å’Â',
+    'qris.title': 'Ã¦â€Â¯Ã¦Å’ÂÃ¦Ë†â€˜Ã¤Â»Â¬',
+    'qris.desc': 'Ã¥Â¦â€šÃ¦Å¾Å“ iziForm Ã¥Â¸Â®Ã¥Ë†Â°Ã¤Âºâ€ Ã¦â€šÂ¨Ã¯Â¼Å’Ã¥ÂÂ¯Ã¤Â»Â¥Ã©â‚¬Å¡Ã¨Â¿â€¡ QRIS Ã¦Ë†â€“ Web / Global Ã©â€œÂ¾Ã¦Å½Â¥Ã§Â»â„¢Ã¤ÂºË†Ã¦â€Â¯Ã¦Å’ÂÃ£â‚¬â€šÃ¥Â®Å’Ã¥â€¦Â¨Ã¨â€¡ÂªÃ¦â€žÂ¿Ã¯Â¼Å’Ã¤Â¸ÂÃ¤Â¼Å¡Ã¥Â½Â±Ã¥â€œÂÃ¤Â»Â»Ã¤Â½â€¢Ã¥Å Å¸Ã¨Æ’Â½Ã£â‚¬â€š',
+    'qris.empty': 'Ã¥Â°Å¡Ã¦Å“ÂªÃ¥Â®â€°Ã¨Â£â€¦ QRISÃ£â‚¬â€šÃ¨Â¯Â·Ã¤Â¸Å Ã¤Â¼Â Ã¦â€šÂ¨Ã§Å¡â€žÃ¤ÂºÅ’Ã§Â»Â´Ã§Â ÂÃ¥â€ºÂ¾Ã§â€°â€¡Ã£â‚¬â€š',
+    'qris.merchant': 'Ã¥â€¢â€ Ã¦Ë†Â·Ã¥ÂÂÃ§Â§Â° / QMID',
+    'qris.merchantPlaceholder': 'Ã§Â¤ÂºÃ¤Â¾â€¹Ã¯Â¼Å¡IZIFORM-QRIS',
+    'qris.image': 'Ã¥Â®â€°Ã¨Â£â€¦ QRIS Ã¥â€ºÂ¾Ã§â€°â€¡',
+    'qris.hint': 'Ã¥â€ºÂ¾Ã§â€°â€¡Ã¤Â»â€¦Ã¥Å“Â¨Ã¦â€šÂ¨Ã§Å¡â€žÃ¦ÂµÂÃ¨Â§Ë†Ã¥â„¢Â¨Ã¤Â¸Â­Ã©Â¢â€žÃ¨Â§Ë†Ã¯Â¼Å’Ã¤Â¸ÂÃ¤Â¼Å¡Ã¤Â¸Å Ã¤Â¼Â Ã¥Ë†Â°Ã¦Å“ÂÃ¥Å Â¡Ã¥â„¢Â¨Ã£â‚¬â€š',
+    'cv.badge': 'Ã§Â®â‚¬Ã¥Å½â€ Ã¥Ë†â€ Ã¦Å¾Â',
+    'cv.title': 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¥Å’Â¹Ã©â€¦ÂÃ¦Å’â€¡Ã¦Â â€¡',
+    'cv.subtitle': 'Ã¤Â¾ÂÃ¦ÂÂ®Ã¦â€°â‚¬Ã©â‚¬â€°Ã¨ÂÅ’Ã¤Â½ÂÃ¦Â â€¡Ã¥â€¡â€ Ã§â€Å¸Ã¦Ë†ÂÃ§Å¡â€žÃ§Â®â‚¬Ã¨Â¦ÂÃ¥Å’Â¹Ã©â€¦ÂÃ¦â€˜ËœÃ¨Â¦ÂÃ£â‚¬â€š',
+    'cv.uploadPrompt': 'Ã¤Â¸Å Ã¤Â¼Â  PDF Ã§Â®â‚¬Ã¥Å½â€ Ã¥ÂÂ¯Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢Ã¤Â¿Â¡Ã¦ÂÂ¯Ã¥Â¹Â¶Ã¦Å¸Â¥Ã§Å“â€¹Ã¥Å’Â¹Ã©â€¦ÂÃ¥Ë†â€ Ã¦â€¢Â°Ã£â‚¬â€š',
+    'cv.unreadable': 'Ã¦â€”Â Ã¦Â³â€¢Ã¥Â°â€  PDF Ã¨Â¯Â»Ã¥Ââ€“Ã¤Â¸ÂºÃ¦â€“â€¡Ã¦Å“Â¬Ã£â‚¬â€šÃ¨Â¯Â·Ã¦â€°â€¹Ã¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢Ã§â€Â³Ã¨Â¯Â·Ã¤ÂºÂºÃ¤Â¿Â¡Ã¦ÂÂ¯Ã£â‚¬â€š',
+    'cv.scoreLabel': 'Ã¥Å’Â¹Ã©â€¦ÂÃ¥Ë†â€ Ã¦â€¢Â°',
+    'cv.levelExcellent': 'Ã©ÂÅ¾Ã¥Â¸Â¸Ã¥Å’Â¹Ã©â€¦Â',
+    'cv.levelGood': 'Ã¦Â¯â€Ã¨Â¾Æ’Ã¥Å’Â¹Ã©â€¦Â',
+    'cv.levelFair': 'Ã©Æ’Â¨Ã¥Ë†â€ Ã§â€ºÂ¸Ã¥â€¦Â³',
+    'cv.levelLow': 'Ã¤Â½Å½',
+    'cv.matchedLabel': 'Ã¥Å’Â¹Ã©â€¦ÂÃ¥â€¦Â³Ã©â€Â®Ã¨Â¯Â',
+    'cv.noMatch': 'Ã¥Â°Å¡Ã¦Å“ÂªÃ¦Â£â‚¬Ã¦Âµâ€¹Ã¥Ë†Â°Ã¥â€¦Â³Ã©â€Â®Ã¨Â¯Â',
+    'cv.fieldsFilled': 'Ã¥Â·Â²Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢',
+    'cv.autofilledBadge': 'Ã¦ÂÂ¥Ã¨â€¡ÂªÃ§Â®â‚¬Ã¥Å½â€ ',
+    'hr.cvBasicHint': 'Ã¨Â¯Â·Ã¤Â¸Å Ã¤Â¼Â Ã¦â€“â€¡Ã¤Â»Â¶Ã¦Ë†â€“Ã§Â²ËœÃ¨Â´Â´Ã¦â€“â€¡Ã¦Â¡Â£Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š',
+    'toast.cvAutofillLocked': 'Ã§Â®â‚¬Ã¥Å½â€ Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€¦â€¦Ã©â‚¬â€šÃ§â€Â¨Ã¤ÂºÅ½ Pro Ã¥â€™Å’ Business Ã¥Â¥â€”Ã©Â¤ÂÃ£â‚¬â€š',
+    'cv.missingFields': 'Ã©Å“â‚¬Ã¦â€°â€¹Ã¥Å Â¨Ã¨Â¡Â¥Ã¥â€¦â€¦',
+    'cv.payloadLabel': 'Ã§Â®â‚¬Ã¥Å½â€ Ã¥Å’Â¹Ã©â€¦ÂÃ¥ÂºÂ¦',
+    'toast.invalidEmail': 'Google Ã©â€šÂ®Ã§Â®Â±Ã¦Â Â¼Ã¥Â¼ÂÃ¦â€”Â Ã¦â€¢Ë†Ã£â‚¬â€š',
+    'toast.invalidUrl': 'Ã©â€œÂ¾Ã¦Å½Â¥Ã¥Â¿â€¦Ã©Â¡Â»Ã¤Â»Â¥ http:// Ã¦Ë†â€“ https:// Ã¥Â¼â‚¬Ã¥Â¤Â´Ã£â‚¬â€š',
+    'toast.hrSheetSaved': 'HR Sheet Ã©â€ºâ€ Ã¦Ë†ÂÃ¥Â·Â²Ã¤Â¿ÂÃ¥Â­ËœÃ£â‚¬â€š',
+    'toast.hrSheetInvalid': 'Ã¨Â¯Â·Ã¥â€ ÂÃ¦Â¬Â¡Ã¦Â£â‚¬Ã¦Å¸Â¥Ã©â€šÂ®Ã§Â®Â±Ã¤Â¸Å½ Sheet/Drive Ã§Â«Â¯Ã§â€šÂ¹Ã©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š',
+    'toast.hrSheetTestOk': 'HR Sheet Ã¨Â¿Å¾Ã¦Å½Â¥Ã¦Âµâ€¹Ã¨Â¯â€¢Ã¦Ë†ÂÃ¥Å Å¸Ã£â‚¬â€š',
+    'toast.hrSheetTestFailed': 'Ã¨Â¿Å¾Ã¦Å½Â¥Ã¦Âµâ€¹Ã¨Â¯â€¢Ã¥Â¤Â±Ã¨Â´Â¥Ã¯Â¼Å’Ã§Â«Â¯Ã§â€šÂ¹Ã¤Â»ÂÃ¥Â·Â²Ã¤Â¿ÂÃ¥Â­ËœÃ£â‚¬â€š',
+    'toast.sharedConfigLoaded': 'Ã¥Â·Â²Ã¥Âºâ€Ã§â€Â¨Ã§â€Â³Ã¨Â¯Â·Ã¨â‚¬â€¦Ã©â€œÂ¾Ã¦Å½Â¥Ã¤Â¸Â­Ã§Å¡â€ž HR Ã©â€¦ÂÃ§Â½Â®Ã£â‚¬â€š',
+    'toast.settingsSavedWebhook': 'Ã¨Â®Â¾Ã§Â½Â®Ã¥Â·Â²Ã¤Â¿ÂÃ¥Â­ËœÃ£â‚¬â€šWebhook Ã¥Â·Â²Ã¥ÂÂ¯Ã§â€Â¨ Ã¢â‚¬â€ Ã¦ÂÂÃ¤ÂºÂ¤Ã¦â€”Â¶Ã¤Â¼Å¡Ã¥Ââ€˜Ã©â‚¬ÂÃ¦â€¢Â°Ã¦ÂÂ®Ã£â‚¬â€š',
+    'toast.settingsSavedSim': 'Ã¨Â®Â¾Ã§Â½Â®Ã¥Â·Â²Ã¤Â¿ÂÃ¥Â­ËœÃ£â‚¬â€šWebhook Ã¤Â¸ÂºÃ§Â©Âº Ã¢â‚¬â€ Ã¦ÂÂÃ¤ÂºÂ¤Ã¤Â¿ÂÃ¦Å’ÂÃ¦Â¨Â¡Ã¦â€¹Å¸Ã§Å Â¶Ã¦â‚¬ÂÃ£â‚¬â€š',
+    'toast.backDashboard': 'Ã¨Â¿â€Ã¥â€ºÅ¾Ã¥Ë†â€ Ã§Â±Â»Ã¤Â»ÂªÃ¨Â¡Â¨Ã§â€ºËœ',
+    'toast.sheetReset': 'Google Sheet å·²é‡ç½®ã€‚å‡†å¤‡è¿žæŽ¥æ—¶è¯·é‡æ–°å¡«å†™ã€‚',
+    'toast.switchCategory': 'Ã¥Â·Â²Ã¥Ë†â€¡Ã¦ÂÂ¢Ã¥Ë†Â°Ã¥Ë†â€ Ã§Â±Â»Ã¯Â¼Å¡{name}',
+    'toast.simulationStarted': 'Ã¦Â¨Â¡Ã¦â€¹Å¸Ã¦Â¨Â¡Ã¥Â¼ÂÃ¥Â·Â²Ã¥Â¼â‚¬Ã¥ÂÂ¯ Ã¢â‚¬â€ Ã§Â¤ÂºÃ¤Â¾â€¹Ã¦â€¢Â°Ã¦ÂÂ®Ã¥Â·Â²Ã©Â¢â€žÃ¥Â¡Â«Ã£â‚¬â€š',
+    'toast.simulationFinished': 'Ã¦Â¨Â¡Ã¦â€¹Å¸Ã¥Â®Å’Ã¦Ë†ÂÃ£â‚¬â€šÃ¨Â¯Â·Ã¦Å¸Â¥Ã§Å“â€¹Ã¥Ââ€˜Ã©â‚¬ÂÃ¦â€˜ËœÃ¨Â¦ÂÃ£â‚¬â€š',
+    'toast.pdfReading': 'Ã¦Â­Â£Ã¥Å“Â¨Ã¦ÂµÂÃ¨Â§Ë†Ã¥â„¢Â¨Ã¤Â¸Â­Ã¨Â¯Â»Ã¥Ââ€“ PDF Ã§Â®â‚¬Ã¥Å½â€ Ã¦â€“â€¡Ã¦Å“Â¬...',
+    'toast.pdfAutofilled': 'Ã§Â®â‚¬Ã¥Å½â€ Ã¥Â·Â²Ã¨Â¯Â»Ã¥Ââ€“Ã¯Â¼Å’Ã§â€Â³Ã¨Â¯Â·Ã¤ÂºÂºÃ¤Â¿Â¡Ã¦ÂÂ¯Ã¥Â·Â²Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢Ã£â‚¬â€š',
+    'toast.pdfUnreadable': 'Ã¦â€”Â Ã¦Â³â€¢Ã¨Â¯Â»Ã¥Ââ€“ PDF Ã¦â€“â€¡Ã¦Å“Â¬Ã¯Â¼Å’Ã¨Â¯Â·Ã¦â€°â€¹Ã¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢Ã¤Â¿Â¡Ã¦ÂÂ¯Ã£â‚¬â€š',
+    'toast.pdfError': 'PDF Ã¥Â¤â€žÃ§Ââ€ Ã¥Â¤Â±Ã¨Â´Â¥Ã¯Â¼Å’Ã¨Â¯Â·Ã¦â€°â€¹Ã¥Å Â¨Ã¥Â¡Â«Ã¥â€ â„¢Ã¤Â¿Â¡Ã¦ÂÂ¯Ã£â‚¬â€š',
+    'toast.cvRequired': 'Ã§Â»Â§Ã§Â»Â­Ã¤Â¹â€¹Ã¥â€°ÂÃ¥Â¿â€¦Ã©Â¡Â»Ã¤Â¸Å Ã¤Â¼Â  PDF Ã§Â®â‚¬Ã¥Å½â€ Ã£â‚¬â€š',
+    'toast.required': 'Ã¦Â­Â¤Ã©Â¡Â¹Ã¤Â¸ÂºÃ¥Â¿â€¦Ã¥Â¡Â«Ã©Â¡Â¹',
+    'toast.requiredFieldsMissing': 'Ã¦ÂÂÃ¤ÂºÂ¤Ã¥â€°ÂÃ¨Â¯Â·Ã¥Â¡Â«Ã¥â€ â„¢Ã¦â€°â‚¬Ã¦Å“â€°Ã¥Â¿â€¦Ã¥Â¡Â«Ã©Â¡Â¹',
+    'toast.hrFreeMode': 'Ã¥â€¦ÂÃ¨Â´Â¹Ã¦Â¨Â¡Ã¥Â¼ÂÃ¥Â·Â²Ã¥ÂÂ¯Ã§â€Â¨ Ã¢â‚¬â€ Ã¥Â·Â²Ã©â‚¬â€°Ã¦â€¹Â©Ã¤Â¸Â­Ã¦â‚¬Â§Ã¦Â¨Â¡Ã¦ÂÂ¿Ã£â‚¬â€š',
+    'toast.hrPackageSelected': 'Ã¥Â·Â²Ã©â‚¬â€°Ã¦â€¹Â© {plan} Ã¢â‚¬â€ Ã¨Â¯Â·Ã¥Å“Â¨Ã¦Â±â€¡Ã¦â‚¬Â»Ã¤Â¸Â­Ã§Â»Â§Ã§Â»Â­Ã¤Â»ËœÃ¦Â¬Â¾Ã£â‚¬â€š',
+    'toast.hrPackageCancelled': 'Ã¥Â·Â²Ã¥Ââ€“Ã¦Â¶Ë† {plan} Ã¢â‚¬â€ Ã¥Â·Â²Ã¥Ë†â€¡Ã¥â€ºÅ¾ FreeÃ£â‚¬â€š',
+    'toast.hrFreeFinishingConfirmed': 'Free Tier Ã¥Â·Â²Ã§Â¡Â®Ã¨Â®Â¤ Ã¢â‚¬â€ HR Ã¨Â¡Â¨Ã¥Ââ€¢Ã¥Â·Â²Ã¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨Ã£â‚¬â€š',
+    'toast.hrPackageConfirmed': '{plan} Ã¥Â·Â²Ã¦Â¿â‚¬Ã¦Â´Â»Ã¯Â¼Å’HR Ã¨Â¡Â¨Ã¥Ââ€¢Ã¥Â·Â²Ã¥ÂÂ¯Ã¤Â½Â¿Ã§â€Â¨Ã£â‚¬â€š',
+    'toast.theme': 'Ã§â€¢Å’Ã©ÂÂ¢Ã¤Â¸Â»Ã©Â¢ËœÃ¥Â·Â²Ã¦â€ºÂ´Ã¦â€Â¹Ã¯Â¼Å¡{name}',
+    'toast.font': 'Ã¥Â½â€œÃ¥â€°ÂÃ¥Â­â€”Ã¤Â½â€œÃ¯Â¼Å¡{name}',
+    'toast.language': 'Ã¨Â¯Â­Ã¨Â¨â‚¬Ã¥Â·Â²Ã¦â€ºÂ´Ã¦â€Â¹Ã¯Â¼Å¡{name}',
+    'toast.languageLocked': 'Ã§Â³Â»Ã§Â»Å¸Ã¨Â¯Â­Ã¨Â¨â‚¬ ID/EN/Ã¤Â¸Â­Ã¦â€“â€¡ Ã¥Â¯Â¹Ã¦â€°â‚¬Ã¦Å“â€°Ã¥Â¥â€”Ã©Â¤ÂÃ¥Â¼â‚¬Ã¦â€Â¾Ã£â‚¬â€š',
+    'toast.copied': 'Ã©â€œÂ¾Ã¦Å½Â¥Ã¥Â·Â²Ã¥Â¤ÂÃ¥Ë†Â¶Ã¯Â¼Å¡{url}',
+    'toast.link': 'Ã©â€œÂ¾Ã¦Å½Â¥Ã¯Â¼Å¡{url}',
+    'toast.copyFailed': 'Ã¦â€”Â Ã¦Â³â€¢Ã¨â€¡ÂªÃ¥Å Â¨Ã¥Â¤ÂÃ¥Ë†Â¶Ã¯Â¼Å’Ã¨Â¯Â·Ã¤Â½Â¿Ã§â€Â¨Ã¦ËœÂ¾Ã§Â¤ÂºÃ§Å¡â€žÃ©â€œÂ¾Ã¦Å½Â¥Ã£â‚¬â€š'
   }
 };
 
@@ -2971,7 +3015,7 @@ const FONT_I18N_KEYS = {
 const LANGUAGE_LABELS = {
   id: 'Bahasa Indonesia',
   en: 'English',
-  zh: '中文'
+  zh: 'Ã¤Â¸Â­Ã¦â€“â€¡'
 };
 
 function t(key, vars) {
@@ -3013,7 +3057,7 @@ function getPreset(key) {
     const fixedQuestions = getHrQuestionCopyForPlan();
     const customQuestions = getHrCustomFieldsRaw().map((field, index) => ({
       id: field.id,
-      category: `${String(fixedQuestions.length + index + 1).padStart(2, '0')} • ${t('hr.additionalQuestions')}`,
+      category: `${String(fixedQuestions.length + index + 1).padStart(2, '0')} Ã¢â‚¬Â¢ ${t('hr.additionalQuestions')}`,
       title: field.label,
       subtitle: field.required ? t('form.required') : t('form.optional'),
       type: field.type,
@@ -3034,7 +3078,7 @@ function getPreset(key) {
       companyName: state.hrCompanyName || result.companyName,
       companyLogo: state.hrCompanyLogo,
       logo: getHrCompanyInitials(),
-      subText: `Official Career Portal • ${requirement.position} • ${requirement.location}`,
+      subText: `Official Career Portal Ã¢â‚¬Â¢ ${requirement.position} Ã¢â‚¬Â¢ ${requirement.location}`,
       questions
     };
   }
@@ -3310,15 +3354,15 @@ async function extractPdfText(file) {
 function computeCandidateMatch(text) {
   const requirement = currentHrRequirement();
   const lower = text.toLowerCase();
-  const skills = requirement.skills.split(/[,，、|]/).map((item) => item.trim().toLowerCase()).filter(Boolean);
+  const skills = requirement.skills.split(/[,Ã¯Â¼Å’Ã£â‚¬Â|]/).map((item) => item.trim().toLowerCase()).filter(Boolean);
   const matched = skills.filter((keyword) => lower.includes(keyword));
   const hasEmail = /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(text);
   const hasPhone = /(?:\+?62|0)[\d\s-]{8,16}/.test(text);
-  const yearMatch = text.match(/(\d{1,2})\+?\s*(?:tahun|years|年)/i);
+  const yearMatch = text.match(/(\d{1,2})\+?\s*(?:tahun|years|Ã¥Â¹Â´)/i);
   const foundYears = yearMatch ? Number(yearMatch[1]) : 0;
   const minYears = Number(requirement.minYears) || 0;
   const meetsYears = foundYears >= minYears;
-  const hasEducation = /s1|bachelor|bootcamp|sertifikasi|certification|本科|训练营|证书/i.test(text);
+  const hasEducation = /s1|bachelor|bootcamp|sertifikasi|certification|Ã¦Å“Â¬Ã§Â§â€˜|Ã¨Â®Â­Ã§Â»Æ’Ã¨ÂÂ¥|Ã¨Â¯ÂÃ¤Â¹Â¦/i.test(text);
   const score = Math.min(100, 20 + Math.min(matched.length * 12, 48) + (hasEmail ? 10 : 0) + (hasPhone ? 10 : 0) + (meetsYears ? 12 : 0) + (hasEducation ? 8 : 0));
   const threshold = requirement.matchThreshold === 'high' ? 80 : requirement.matchThreshold === 'low' ? 50 : 70;
   const levelKey = score >= threshold ? 'cv.levelHigh' : score >= threshold - 25 ? 'cv.levelMedium' : 'cv.levelLow';
@@ -3330,12 +3374,12 @@ function applyCvAutofill(text) {
     showToast(t('toast.cvAutofillLocked'));
     return;
   }
-  const nameMatch = text.match(/(?:nama|name)[\s:]*([A-Za-zÀ-ÿ' .]{3,60})/i);
+  const nameMatch = text.match(/(?:nama|name)[\s:]*([A-Za-z\\u00C0-\\u024F' .]{3,60})/i);
   const emailMatch = text.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
   const phoneMatch = text.match(/(?:\+?62|0)[\d\s-]{8,16}/);
-  const cityMatch = text.match(/(?:domisili|location|kota|city)[\s:]*([A-Za-zÀ-ÿ' .]{3,40})/i);
-  const educationMatch = text.match(/(?:pendidikan|education|degree|学历)[\s:]*([A-Za-zÀ-ÿ' .0-9]{3,60})/i);
-  const yearMatch = text.match(/(\d{1,2})\+?\s*(?:tahun|years|年)/i);
+  const cityMatch = text.match(/(?:domisili|location|kota|city)[\s:]*([A-Za-z\\u00C0-\\u024F' .]{3,40})/i);
+  const educationMatch = text.match(/(?:pendidikan|education|degree|Ã¥Â­Â¦Ã¥Å½â€ )[\s:]*([A-Za-zÃƒâ‚¬-ÃƒÂ¿' .0-9]{3,60})/i);
+  const yearMatch = text.match(/(\d{1,2})\+?\s*(?:tahun|years|Ã¥Â¹Â´)/i);
   const match = computeCandidateMatch(text);
   const filled = [];
   const setValue = (id, value) => {
@@ -3375,7 +3419,7 @@ function renderCvMatchPanel() {
   }
 
   const matched = state.cvParse.matched && state.cvParse.matched.length
-    ? state.cvParse.matched.join(' · ')
+    ? state.cvParse.matched.join(' Ã‚Â· ')
     : t('cv.noMatch');
   const filled = state.cvParse.filled && state.cvParse.filled.length
     ? state.cvParse.filled.join(', ')
@@ -3386,7 +3430,7 @@ function renderCvMatchPanel() {
     <span class="cv-subtitle">${escapeHtml(t('cv.subtitle'))}</span>
     <div class="cv-score-row">
       <span class="cv-score">${state.cvParse.score}</span>
-      <span class="cv-score-label">${escapeHtml(t('cv.scoreLabel'))} · ${escapeHtml(state.cvParse.level)}</span>
+      <span class="cv-score-label">${escapeHtml(t('cv.scoreLabel'))} Ã‚Â· ${escapeHtml(state.cvParse.level)}</span>
     </div>
     <div class="cv-match-track"><span style="width: ${state.cvParse.score}%"></span></div>
     <p class="cv-meta"><b>${escapeHtml(t('cv.matchedLabel'))}:</b> ${escapeHtml(matched)}</p>
@@ -3396,6 +3440,7 @@ function renderCvMatchPanel() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  loadSheetSettingsFromStorage();
   state.paymentMethod = defaultPaymentMethodForLanguage(state.currentLanguage);
   applyHrTemplate(state.hrTemplateKey, true);
   applyTranslations();
@@ -3435,22 +3480,33 @@ function toggleViews() {
   const dashboardButton = document.getElementById('header-dashboard-btn');
   const linkPill = document.getElementById('header-link-pill-wrap');
   const isForm = state.view === 'form';
+  const isApplicantFullTemplate = isForm && state.activePresetKey === 'recruit' && state.hrActiveSide === 'b';
+
+  document.body.classList.toggle('applicant-full-template', isApplicantFullTemplate);
 
   const languageControl = document.getElementById('language-control');
-  const hideApplicantLanguageToggle = isForm && state.activePresetKey === 'recruit' && state.hrActiveSide === 'b';
+  const hideApplicantLanguageToggle = isApplicantFullTemplate;
 
   if (dashboard) dashboard.classList.toggle('hidden', state.view !== 'dashboard');
   if (form) form.classList.toggle('hidden', !isForm);
-  if (banner) banner.classList.toggle('hidden', !(isForm && state.isSimulation));
-  if (ribbon) ribbon.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit'));
+  if (banner) banner.classList.toggle('hidden', !(isForm && state.isSimulation) || isApplicantFullTemplate);
+  if (ribbon) ribbon.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit') || isApplicantFullTemplate);
   if (portal) portal.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit'));
   if (stickyHeader) stickyHeader.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit'));
   if (careerShell) careerShell.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit'));
-  if (formSideSwitcher) formSideSwitcher.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit'));
-  if (landingNav) landingNav.classList.toggle('hidden', isForm);
-  if (dashboardButton) dashboardButton.classList.toggle('hidden', !isForm);
-  if (linkPill) linkPill.classList.toggle('hidden', !isForm);
+  const formNavRow = document.getElementById('form-nav-row');
+  const workspaceGuide = document.getElementById('workspace-guide');
+  const appHeader = document.querySelector('.app-header');
+  const appSubheader = document.querySelector('.app-subheader');
+  if (formSideSwitcher) formSideSwitcher.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit') || isApplicantFullTemplate);
+  if (formNavRow) formNavRow.classList.toggle('hidden', isApplicantFullTemplate);
+  if (workspaceGuide) workspaceGuide.classList.toggle('hidden', isApplicantFullTemplate);
+  if (landingNav) landingNav.classList.toggle('hidden', isForm || isApplicantFullTemplate);
+  if (dashboardButton) dashboardButton.classList.toggle('hidden', !isForm || isApplicantFullTemplate);
+  if (linkPill) linkPill.classList.toggle('hidden', !isForm || isApplicantFullTemplate);
   if (languageControl) languageControl.classList.toggle('hidden', hideApplicantLanguageToggle);
+  if (appHeader) appHeader.classList.toggle('hidden', isApplicantFullTemplate);
+  if (appSubheader) appSubheader.classList.toggle('hidden', isApplicantFullTemplate);
   if (ribbonTitle && isForm) ribbonTitle.textContent = t('form.ribbonTitle');
   if (ribbonStatus && isForm) ribbonStatus.textContent = getPreset(state.activePresetKey).subText;
   renderInfoPanels();
@@ -3641,7 +3697,7 @@ function getHrCardboxManifest() {
   if (!fixed.some((question) => question.id === 'recruit_cover_letter')) {
     fixed.push({
       id: 'recruit_cover_letter',
-      category: `11 • ${t('hr.coverLetterTitle')}`,
+      category: `11 Ã¢â‚¬Â¢ ${t('hr.coverLetterTitle')}`,
       title: t('hr.coverLetterTitle'),
       source: 'standard',
       required: Boolean(requirement.coverLetterRequired),
@@ -3650,7 +3706,7 @@ function getHrCardboxManifest() {
   }
   const custom = getHrCustomFieldsRaw().map((field, index) => ({
     id: field.id,
-    category: `${String(fixed.length + index + 1).padStart(2, '0')} • ${t('hr.additionalQuestions')}`,
+    category: `${String(fixed.length + index + 1).padStart(2, '0')} Ã¢â‚¬Â¢ ${t('hr.additionalQuestions')}`,
     title: field.label,
     source: 'custom',
     required: field.required,
@@ -3703,11 +3759,11 @@ function renderHrCardboxOverview() {
       <div class="hr-cardbox-row ${item.visible ? '' : 'is-hidden'}">
         <div class="hr-cardbox-main">
           <b>${escapeHtml(item.title)}</b>
-          <small>${escapeHtml(item.category)} · ${escapeHtml(sourceLabel)}</small>
+          <small>${escapeHtml(item.category)} Ã‚Â· ${escapeHtml(sourceLabel)}</small>
         </div>
         <div class="hr-cardbox-tags">
           <span class="hr-cardbox-tag ${item.visible ? 'active' : 'muted'}">${escapeHtml(statusLabel)}</span>
-          <span class="hr-cardbox-tag">${escapeHtml(requiredLabel)}${ruleLabel ? ` · ${escapeHtml(ruleLabel)}` : ''}</span>
+          <span class="hr-cardbox-tag">${escapeHtml(requiredLabel)}${ruleLabel ? ` Ã‚Â· ${escapeHtml(ruleLabel)}` : ''}</span>
           <span class="hr-cardbox-tag ${item.visible ? '' : 'muted'}">${escapeHtml(sheetLabel)}</span>
         </div>
         <div class="hr-cardbox-controls">
@@ -4141,7 +4197,7 @@ function renderHrFontPairControl() {
   const hint = document.getElementById('hr-font-pair-hint');
   if (hint) {
     const pairLabel = value === 'template' ? t('hr.fontPairTemplate') : t(`hr.fontPair${value.charAt(0).toUpperCase()}${value.slice(1)}`);
-    hint.textContent = `${getHrTemplateLabel(template)} · ${locked ? t('hr.fontPairLocked') : pairLabel}`;
+    hint.textContent = `${getHrTemplateLabel(template)} Ã‚Â· ${locked ? t('hr.fontPairLocked') : pairLabel}`;
   }
 }
 
@@ -4185,7 +4241,7 @@ function getHrFinishingData() {
     ? t('hr.finishingPaymentFree')
     : paymentPending
       ? t('hr.finishingPaymentPending')
-      : `${t('hr.finishingPaymentConfirmed')} · ${t(`payment.${currency}`)}`;
+      : `${t('hr.finishingPaymentConfirmed')} Ã‚Â· ${t(`payment.${currency}`)}`;
   return {
     active,
     plan,
@@ -4268,7 +4324,7 @@ function renderHrUiTemplateGallery() {
   select.innerHTML = ['free', 'pro', 'business'].map((tier) => {
     const options = HR_UI_TEMPLATES.filter((template) => template.tier === tier).map((template) => {
       const allowed = isHrTemplateAllowed(template.key);
-      const suffix = allowed ? '' : ` · ${t('hr.templateLockedOption', { tier: getHrTierDisplayLabel(template.tier) })}`;
+      const suffix = allowed ? '' : ` Ã‚Â· ${t('hr.templateLockedOption', { tier: getHrTierDisplayLabel(template.tier) })}`;
       return `<option value="${template.key}" data-template="${template.theme}"${allowed ? '' : ' disabled'}>${escapeHtml(getHrTemplateLabel(template) + suffix)}</option>`;
     }).join('');
     return `<optgroup label="${escapeHtml(t(`pricing.${tier}`))}">${options}</optgroup>`;
@@ -4309,7 +4365,7 @@ function renderHrTemplatePreviewStage() {
       <article>
         <span>${escapeHtml(t('portal.jobOverview'))}</span>
         <b>${escapeHtml(r.position)}</b>
-        <i>${escapeHtml(r.jobType)} · ${escapeHtml(r.location)}</i>
+        <i>${escapeHtml(r.jobType)} Ã‚Â· ${escapeHtml(r.location)}</i>
       </article>
       <article>
         <span>${escapeHtml(t('portal.requirements'))}</span>
@@ -4716,7 +4772,7 @@ function getHrSheetOutputLanguage() {
 }
 
 function getHrSheetLanguageLabel(lang = getHrSheetOutputLanguage()) {
-  return ({ id: 'Indonesia (ID)', en: 'English (EN)', zh: '中文 (ZH)' })[lang] || 'Indonesia (ID)';
+  return ({ id: 'Indonesia (ID)', en: 'English (EN)', zh: 'Ã¤Â¸Â­Ã¦â€“â€¡ (ZH)' })[lang] || 'Indonesia (ID)';
 }
 
 function updateHrSheetOutputLanguage(lang) {
@@ -4760,7 +4816,7 @@ function getHrPackageStatusCopy(active, plan) {
     }
     return {
       label: t('hr.packageActiveTier', { tier: meta.tier }),
-      detail: `${t('hr.packageReady')} · ${meta.name} · ${meta.price}`
+      detail: `${t('hr.packageReady')} Ã‚Â· ${meta.name} Ã‚Â· ${meta.price}`
     };
   }
   return { label: t('hr.packageFreeLabel'), detail: t('hr.packageFreeSummary') };
@@ -4863,7 +4919,7 @@ function renderHrPackageStorageStatus() {
     state.webhookUrl ? t('hr.packageSheetReady') : t('hr.packageSheetPending'),
     state.hrDriveFolderUrl ? t('hr.packageDriveReady') : t('hr.packageDrivePending')
   ];
-  box.innerHTML = `<b>${escapeHtml(t('hr.packageStorageStatus'))}</b><span>${items.map((item) => escapeHtml(item)).join(' · ')}</span>`;
+  box.innerHTML = `<b>${escapeHtml(t('hr.packageStorageStatus'))}</b><span>${items.map((item) => escapeHtml(item)).join(' Ã‚Â· ')}</span>`;
 }
 
 function renderHrPackageReceipt() {
@@ -4875,7 +4931,7 @@ function renderHrPackageReceipt() {
   }
   const meta = getHrPackageMeta(state.hrPackage.plan);
   const rows = [
-    [t('hr.packageReceiptPlan'), `${meta.name} · ${state.hrPackage.price || meta.price}`],
+    [t('hr.packageReceiptPlan'), `${meta.name} Ã‚Â· ${state.hrPackage.price || meta.price}`],
     [t('hr.packageReceiptName'), state.hrPackage.companyName || state.hrCompanyName],
     [t('hr.packageReceiptEmail'), state.hrPackage.email || state.googleEmail],
     [t('hr.packageReceiptStorage'), t('hr.packageReceiptStorageValue')]
@@ -4989,12 +5045,12 @@ function renderHrFinishingReadiness() {
     chip.innerHTML = `
       <span class="hr-setup-readiness-dot" aria-hidden="true"></span>
         <b>${escapeHtml(data.active ? t('hr.finishingReady') : t('hr.finishingDraft'))}</b>
-      <small>${escapeHtml(data.active ? `${t('hr.packageActive')} · ${data.tierLabel}` : t('hr.finishingNoteDraft'))}</small>`;
+      <small>${escapeHtml(data.active ? `${t('hr.packageActive')} Ã‚Â· ${data.tierLabel}` : t('hr.finishingNoteDraft'))}</small>`;
   }
   const finishButton = document.getElementById('hr-finish-btn');
   if (finishButton) {
     finishButton.classList.toggle('is-ready', data.active);
-    finishButton.setAttribute('aria-label', `${t('hr.finishCta')} · ${data.active ? t('hr.finishingReady') : t('hr.finishingDraft')}`);
+    finishButton.setAttribute('aria-label', `${t('hr.finishCta')} Ã‚Â· ${data.active ? t('hr.finishingReady') : t('hr.finishingDraft')}`);
   }
 }
 
@@ -5014,7 +5070,7 @@ function renderHrFinishingSummary() {
       </span>`;
   }
   const rows = [
-    [t('hr.finishingPackage'), `${data.tierLabel} • ${data.meta.name} • ${data.meta.price}`, data.paymentStatus],
+    [t('hr.finishingPackage'), `${data.tierLabel} Ã¢â‚¬Â¢ ${data.meta.name} Ã¢â‚¬Â¢ ${data.meta.price}`, data.paymentStatus],
     [t('hr.finishingRole'), data.company, `${t('hr.position')}: ${data.position}`],
     [
       t('hr.finishingFields'),
@@ -5076,11 +5132,11 @@ function buildHrFinishingText() {
   return [
     t('hr.finishingSummaryTitle'),
     `${t('hr.finishingPaymentStatus')}: ${data.paymentStatus}`,
-    `${t('hr.finishingPackage')}: ${data.tierLabel} · ${data.meta.name} · ${data.meta.price}`,
+    `${t('hr.finishingPackage')}: ${data.tierLabel} Ã‚Â· ${data.meta.name} Ã‚Â· ${data.meta.price}`,
     `${t('hr.packageReceiptName')}: ${data.company}`,
     `${t('hr.position')}: ${data.position}`,
     `${t('hr.finishingFields')}: ${t('hr.finishingFieldsCount', { visible: data.visibleCount, total: data.totalCount, custom: data.customCount, required: data.requiredCount })}`,
-    `${t('hr.finishingAppearance')}: ${data.templateLabel} • ${data.fontLabel}`,
+    `${t('hr.finishingAppearance')}: ${data.templateLabel} Ã¢â‚¬Â¢ ${data.fontLabel}`,
     `${t('hr.sheetOutputLanguageLabel')}: ${getHrSheetLanguageLabel()}`,
     `${t('hr.finishingStorage')}: ${data.email}`,
     `${t('hr.finishingPaymentStatus')}: ${data.paymentStatus}`,
@@ -5537,9 +5593,9 @@ function renderHrRecap(animate = false) {
   const screeningDetail = [candidate.screeningDetail, candidate.selectionNote]
     .map((value) => String(value || '').trim())
     .filter(Boolean)
-    .join(' · ') || '-';
+    .join(' Ã‚Â· ') || '-';
   const cells = [`
-      <td><b>${escapeHtml(candidate.name || '-')}</b><br><span>${escapeHtml(candidate.email || '-')} · ${escapeHtml(candidate.wa || '-')}</span></td>`];
+      <td><b>${escapeHtml(candidate.name || '-')}</b><br><span>${escapeHtml(candidate.email || '-')} Ã‚Â· ${escapeHtml(candidate.wa || '-')}</span></td>`];
   if (matchEnabled) {
     cells.push(`<td>${escapeHtml(candidate.match || t('cv.levelLow'))}${escapeHtml(score)}</td>`);
   }
@@ -5603,7 +5659,7 @@ function renderCandidatePortal() {
   }
   if (cvMatch) cvMatch.classList.toggle('hidden', !autofillEnabled);
   if (state.cvParse && autofillEnabled) {
-    if (cvState) cvState.textContent = `${t('portal.cvReady')} · ${state.cvParse.level} · ${state.cvParse.score}`;
+    if (cvState) cvState.textContent = `${t('portal.cvReady')} Ã‚Â· ${state.cvParse.level} Ã‚Â· ${state.cvParse.score}`;
     if (cvMatch) {
       cvMatch.textContent = `${t('portal.matchLabel')}: ${state.cvParse.level}`;
       cvMatch.classList.add('matched');
@@ -6064,6 +6120,9 @@ function saveSyncSettings() {
   state.webhookUrl = webhook;
   state.gformUrl = gform;
   state.hrDriveFolderUrl = drive;
+  state.hrSheetTested = false;
+  state.hrSheetTestNote = '';
+  persistSheetSettingsToStorage();
   syncHrPackageFromSettings();
   renderSyncStatus();
   triggerConfetti();
@@ -6098,6 +6157,7 @@ function saveHrSheetIntegration() {
   state.hrSheetTested = false;
   state.hrSheetTestNote = '';
   state.hrSheetOutputLanguage = getHrSheetOutputLanguage();
+  persistSheetSettingsToStorage();
   syncHrPackageFromSettings();
   renderSyncStatus();
   renderHrPackageStatus();
@@ -6140,7 +6200,7 @@ function renderHrSheetTabsPreview() {
   if (!list) return;
   const tabs = buildHrSheetTabsPayload([]);
   list.innerHTML = tabs.map((tab, index) => `
-    <span class="hr-sheet-tab-chip" title="${escapeHtml(tab.columns.join(' · '))}">
+    <span class="hr-sheet-tab-chip" title="${escapeHtml(tab.columns.join(' Ã‚Â· '))}">
       <b>${index + 1}. ${escapeHtml(tab.name)}</b>
       <small>${tab.columns.length}</small>
     </span>`).join('');
@@ -6283,7 +6343,7 @@ function renderCurrentQuestion() {
     bodyHtml = `
       <div class="rating-stars">
         ${[1, 2, 3, 4, 5].map(n => `
-          <button type="button" onclick="selectRating('${q.id}', ${n})" class="rating-star ${selected >= n ? 'active' : ''}">★</button>
+          <button type="button" onclick="selectRating('${q.id}', ${n})" class="rating-star ${selected >= n ? 'active' : ''}">Ã¢Ëœâ€¦</button>
         `).join('')}
         <span class="rating-caption">${selected ? `${escapeHtml(selected)} / 5` : escapeHtml(t('form.ratingSelect'))}</span>
       </div>
@@ -6322,7 +6382,7 @@ function renderCurrentQuestion() {
               </div>
             </div>
             <span class="text-sm font-black text-brand-600" style="color: var(--accent-color)">
-              ${selectedIdx === oIdx ? '✓' : ''}
+              ${selectedIdx === oIdx ? 'Ã¢Å“â€œ' : ''}
             </span>
           </div>
         `).join('')}
@@ -6566,11 +6626,11 @@ function getHrSheetI18n(lang = getHrSheetOutputLanguage()) {
       education: 'Education', experience: 'Experience', skills: 'Skills', salary: 'Salary Expectation', notice: 'Notice Period', benefit: 'Benefits'
     },
     zh: {
-      tabRecap: '候选人汇总', tabScreening: '筛选', tabDetail: '申请人详情',
-      ts: '时间戳', name: '姓名', email: '邮箱', wa: 'WhatsApp', domicile: '所在地', position: '职位', company: '公司',
-      selection: '筛选状态', cvMatch: '简历匹配', cvScore: '简历分数', cvLink: '简历链接', coverLink: '求职信链接', hrEmail: 'HR 邮箱',
-      screeningAnswer: '筛选回答', advScreening: '进阶筛选', selectionNote: '筛选备注', matchLevel: '匹配等级', matchNote: '匹配备注',
-      education: '教育背景', experience: '工作经验', skills: '技能', salary: '期望薪资', notice: '到岗时间', benefit: '福利'
+      tabRecap: 'Ã¥â‚¬â„¢Ã©â‚¬â€°Ã¤ÂºÂºÃ¦Â±â€¡Ã¦â‚¬Â»', tabScreening: 'Ã§Â­â€ºÃ©â‚¬â€°', tabDetail: 'Ã§â€Â³Ã¨Â¯Â·Ã¤ÂºÂºÃ¨Â¯Â¦Ã¦Æ’â€¦',
+      ts: 'Ã¦â€”Â¶Ã©â€”Â´Ã¦Ë†Â³', name: 'Ã¥Â§â€œÃ¥ÂÂ', email: 'Ã©â€šÂ®Ã§Â®Â±', wa: 'WhatsApp', domicile: 'Ã¦â€°â‚¬Ã¥Å“Â¨Ã¥Å“Â°', position: 'Ã¨ÂÅ’Ã¤Â½Â', company: 'Ã¥â€¦Â¬Ã¥ÂÂ¸',
+      selection: 'Ã§Â­â€ºÃ©â‚¬â€°Ã§Å Â¶Ã¦â‚¬Â', cvMatch: 'Ã§Â®â‚¬Ã¥Å½â€ Ã¥Å’Â¹Ã©â€¦Â', cvScore: 'Ã§Â®â‚¬Ã¥Å½â€ Ã¥Ë†â€ Ã¦â€¢Â°', cvLink: 'Ã§Â®â‚¬Ã¥Å½â€ Ã©â€œÂ¾Ã¦Å½Â¥', coverLink: 'Ã¦Â±â€šÃ¨ÂÅ’Ã¤Â¿Â¡Ã©â€œÂ¾Ã¦Å½Â¥', hrEmail: 'HR Ã©â€šÂ®Ã§Â®Â±',
+      screeningAnswer: 'Ã§Â­â€ºÃ©â‚¬â€°Ã¥â€ºÅ¾Ã§Â­â€', advScreening: 'Ã¨Â¿â€ºÃ©ËœÂ¶Ã§Â­â€ºÃ©â‚¬â€°', selectionNote: 'Ã§Â­â€ºÃ©â‚¬â€°Ã¥Â¤â€¡Ã¦Â³Â¨', matchLevel: 'Ã¥Å’Â¹Ã©â€¦ÂÃ§Â­â€°Ã§ÂºÂ§', matchNote: 'Ã¥Å’Â¹Ã©â€¦ÂÃ¥Â¤â€¡Ã¦Â³Â¨',
+      education: 'Ã¦â€¢â„¢Ã¨â€šÂ²Ã¨Æ’Å’Ã¦â„¢Â¯', experience: 'Ã¥Â·Â¥Ã¤Â½Å“Ã§Â»ÂÃ©ÂªÅ’', skills: 'Ã¦Å â‚¬Ã¨Æ’Â½', salary: 'Ã¦Å“Å¸Ã¦Å“â€ºÃ¨â€“ÂªÃ¨Âµâ€ž', notice: 'Ã¥Ë†Â°Ã¥Â²â€”Ã¦â€”Â¶Ã©â€”Â´', benefit: 'Ã§Â¦ÂÃ¥Ë†Â©'
     }
   };
   return dict[lang] || dict.id;
@@ -6782,9 +6842,9 @@ async function triggerFormSubmissionSuccess() {
     summaryText.textContent = t('success.respondent', { name: nameVal, form: p.companyName });
     if (state.activePresetKey === 'recruit') {
       if (hasHrCapability('pro')) {
-        summaryText.textContent += ` • ${t('portal.matchLabel')}: ${state.cvParse ? state.cvParse.level : t('cv.levelLow')}`;
+        summaryText.textContent += ` Ã¢â‚¬Â¢ ${t('portal.matchLabel')}: ${state.cvParse ? state.cvParse.level : t('cv.levelLow')}`;
       }
-      summaryText.textContent += ` • ${t('hr.statusLabel')}: ${hrStatusLabel(state.hrSelectionStatus)}`;
+      summaryText.textContent += ` Ã¢â‚¬Â¢ ${t('hr.statusLabel')}: ${hrStatusLabel(state.hrSelectionStatus)}`;
     }
   }
   if (statusText) statusText.textContent = t('success.sending');
@@ -6795,8 +6855,8 @@ async function triggerFormSubmissionSuccess() {
   const result = await sendToGoogleSheet(buildSubmissionPayload(), state.webhookUrl);
   const statusLabel = result.ok ? t('success.sent') : result.simulated ? t('success.simulated') : t('success.failed');
   if (statusText) statusText.textContent = `${t('success.statusPrefix')}${result.message}`;
-  if (sheetStatusText) sheetStatusText.textContent = `${t('hr.packageStorageStatus')}: ${statusLabel} · ${result.message}`;
-  if (summaryText) summaryText.textContent += ` • ${statusLabel}`;
+  if (sheetStatusText) sheetStatusText.textContent = `${t('hr.packageStorageStatus')}: ${statusLabel} Ã‚Â· ${result.message}`;
+  if (summaryText) summaryText.textContent += ` Ã¢â‚¬Â¢ ${statusLabel}`;
   showToast(result.message);
 }
 
@@ -6834,7 +6894,7 @@ function changeFontFamily(fontName) {
   showToast(t('toast.font', { name: key ? t(key) : fontName }));
 }
 
-// Setup Keyboard Hotkeys (A, B, C, D, 1-5 & Enter ↵)
+// Setup Keyboard Hotkeys (A, B, C, D, 1-5 & Enter Ã¢â€ Âµ)
 function setupKeyboardNavigation() {
   window.addEventListener('keydown', (e) => {
     const activeModal = document.querySelector('#paste-link-modal:not(.hidden), #success-submit-modal:not(.hidden), #qris-modal:not(.hidden), #payment-qris-modal:not(.hidden)');
@@ -6881,6 +6941,17 @@ function closePasteModal() {
   if (m) m.classList.add('hidden');
 }
 
+function resetSheetSettings() {
+  resetSheetSettingsStorage();
+  syncHrPackageFromSettings();
+  ['modal-email-input','modal-gform-input','modal-webhook-input','modal-drive-input','hr-sheet-email-input','hr-sheet-webhook-input','hr-sheet-drive-input','sync-email-input','sync-gform-input','sync-webhook-input','sync-drive-input']
+    .forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+  renderSyncStatus();
+  renderHrPackageStatus();
+  renderHrFinishingSummary();
+  showToast(t('toast.sheetReset'));
+}
+
 function applyPastedGForm() {
   const emailInput = document.getElementById('modal-email-input');
   const gformInput = document.getElementById('modal-gform-input');
@@ -6905,9 +6976,14 @@ function applyPastedGForm() {
   state.gformUrl = gform;
   state.webhookUrl = webhook;
   state.hrDriveFolderUrl = drive;
+  state.hrSheetTested = false;
+  state.hrSheetTestNote = '';
+  persistSheetSettingsToStorage();
   syncHrPackageFromSettings();
   closePasteModal();
   renderSyncStatus();
+  renderHrPackageStatus();
+  renderHrFinishingSummary();
   triggerConfetti();
   showToast(webhook ? t('toast.settingsSavedWebhook') : t('toast.settingsSavedSim'));
 }
