@@ -3050,4 +3050,11 @@ body.applicant-full-template .app-header,
 body.applicant-full-template .app-subheader,
 body.applicant-full-template .brand-cover-wrapper,
 body.applicant-full-template .brand-identity-card { display: none !important; }
+body.public-applicant-mode #recruit-side-switcher-form,
+body.public-applicant-mode #form-nav-row,
+body.public-applicant-mode #workspace-guide,
+body.public-applicant-mode #header-dashboard-btn,
+body.public-applicant-mode #landing-nav,
+body[data-app-mode="public_applicant"] .hr-back-to-portal,
+body[data-app-mode="public_applicant"] [data-hr-preview-only] { display: none !important; }
 

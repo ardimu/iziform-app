@@ -59,6 +59,10 @@ const state = {
   hrSheetTestNote: '',
   hrSheetOutputLanguage: 'id',
   hrSharedConfigApplied: false,
+  // App mode contract (reusable across categories):
+  // - 'hr_preview': HR is composing/previewing inside the app; back-to-HR controls are allowed.
+  // - 'public_applicant': shared applicant link; back-to-HR controls must be hidden.
+  appMode: 'hr_preview',
   paymentMethod: 'idr',
   paymentMethodManuallySet: false,
   isSimulation: false,
@@ -3479,9 +3483,18 @@ function toggleViews() {
   const dashboardButton = document.getElementById('header-dashboard-btn');
   const linkPill = document.getElementById('header-link-pill-wrap');
   const isForm = state.view === 'form';
-  const isApplicantFullTemplate = isForm && state.activePresetKey === 'recruit' && state.hrActiveSide === 'b';
+  const isRecruitForm = isForm && state.activePresetKey === 'recruit';
+  const isApplicantSide = isRecruitForm && state.hrActiveSide === 'b';
+  const isPublicApplicant = isPublicApplicantMode();
+  // Both modes: applicant side uses full template (no double UI). 
+  // HR preview: show back-to-Portal HR switcher. Public applicant: hide all back-to-HR controls.
+  const isApplicantFullTemplate = isApplicantSide;
 
+  const mode = isPublicApplicant ? 'public_applicant' : 'hr_preview';
+  document.body.dataset.appMode = mode;
   document.body.classList.toggle('applicant-full-template', isApplicantFullTemplate);
+  document.body.classList.toggle('public-applicant-mode', isPublicApplicant && isApplicantSide);
+  document.body.classList.toggle('hr-preview-mode', !isPublicApplicant);
 
   const languageControl = document.getElementById('language-control');
   const hideApplicantLanguageToggle = isApplicantFullTemplate;
@@ -3489,15 +3502,16 @@ function toggleViews() {
   if (dashboard) dashboard.classList.toggle('hidden', state.view !== 'dashboard');
   if (form) form.classList.toggle('hidden', !isForm);
   if (banner) banner.classList.toggle('hidden', !(isForm && state.isSimulation) || isApplicantFullTemplate);
-  if (ribbon) ribbon.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit') || isApplicantFullTemplate);
-  if (portal) portal.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit'));
-  if (stickyHeader) stickyHeader.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit'));
-  if (careerShell) careerShell.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit'));
+  if (ribbon) ribbon.classList.toggle('hidden', !isRecruitForm || isApplicantFullTemplate);
+  if (portal) portal.classList.toggle('hidden', !isRecruitForm);
+  if (stickyHeader) stickyHeader.classList.toggle('hidden', !isRecruitForm);
+  if (careerShell) careerShell.classList.toggle('hidden', !isRecruitForm);
   const formNavRow = document.getElementById('form-nav-row');
   const workspaceGuide = document.getElementById('workspace-guide');
   const appHeader = document.querySelector('.app-header');
   const appSubheader = document.querySelector('.app-subheader');
-  if (formSideSwitcher) formSideSwitcher.classList.toggle('hidden', !(isForm && state.activePresetKey === 'recruit') || isApplicantFullTemplate);
+  // HR preview: keep side switcher visible as "Kembali ke Portal HR" path; Public applicant: never show.
+  if (formSideSwitcher) formSideSwitcher.classList.toggle('hidden', !isRecruitForm || isPublicApplicant);
   if (formNavRow) formNavRow.classList.toggle('hidden', isApplicantFullTemplate);
   if (workspaceGuide) workspaceGuide.classList.toggle('hidden', isApplicantFullTemplate);
   if (landingNav) landingNav.classList.toggle('hidden', isForm || isApplicantFullTemplate);
@@ -3531,7 +3545,9 @@ function renderInfoPanels() {
 function openInfoPanel(panelKey) {
   if (!Object.prototype.hasOwnProperty.call(INFO_PANEL_IDS, panelKey)) return;
   clearAdvanceTimer();
+  if (isPublicApplicantMode()) return;
   if (panelKey === 'hrBuilder') {
+    setAppMode('hr_preview');
     state.activePresetKey = 'recruit';
     state.hrActiveSide = 'a';
   }
@@ -3547,13 +3563,25 @@ function closeInfoPanel() {
 }
 
 function openMainSection(sectionId) {
+  if (isPublicApplicantMode()) return;
+  setAppMode('hr_preview');
   state.activePanel = '';
   renderInfoPanels();
   scrollToSection(sectionId);
 }
 
 function renderDashboard() {
+  if (isPublicApplicantMode()) {
+    state.view = 'form';
+    state.activePresetKey = state.activePresetKey || 'recruit';
+    state.hrActiveSide = 'b';
+    toggleViews();
+    renderActivePresetHeader();
+    renderCurrentQuestion();
+    return;
+  }
   clearAdvanceTimer();
+  setAppMode('hr_preview');
   state.hrActiveSide = 'a';
   state.view = 'dashboard';
   state.currentStepIndex = 0;
@@ -4495,6 +4523,8 @@ function renderHrSideSwitcher() {
 }
 
 function openRecruitWorkspace() {
+  if (isPublicApplicantMode()) return;
+  setAppMode('hr_preview');
   clearAdvanceTimer();
   state.activePresetKey = 'recruit';
   state.currentStepIndex = 0;
@@ -4505,10 +4535,17 @@ function openRecruitWorkspace() {
 }
 
 function setHrActiveSide(side, silent = false) {
-  state.hrActiveSide = side === 'b' ? 'b' : 'a';
+  const nextSide = side === 'b' ? 'b' : 'a';
+  // Public applicant mode: never allow navigation back to HR/builder side.
+  if (nextSide === 'a' && isPublicApplicantMode()) {
+    renderHrSideSwitcher();
+    return;
+  }
+  state.hrActiveSide = nextSide;
   state.activePresetKey = 'recruit';
   clearAdvanceTimer();
   if (state.hrActiveSide === 'a') {
+    setAppMode('hr_preview');
     state.view = 'dashboard';
     state.activePanel = 'hrBuilder';
     toggleViews();
@@ -5979,9 +6016,23 @@ function getHrSharedConfigFromUrl() {
   }
 }
 
+function getAppMode() {
+  return state.appMode === 'public_applicant' ? 'public_applicant' : 'hr_preview';
+}
+
+function isPublicApplicantMode() {
+  return getAppMode() === 'public_applicant';
+}
+
+function setAppMode(mode) {
+  state.appMode = mode === 'public_applicant' ? 'public_applicant' : 'hr_preview';
+  return state.appMode;
+}
+
 function applyHrSharedConfigFromUrl() {
   const config = getHrSharedConfigFromUrl();
   if (!config) return false;
+  setAppMode('public_applicant');
   state.hrSharedConfigApplied = true;
   state.hrPackage = {
     ...state.hrPackage,
@@ -6021,6 +6072,8 @@ function applyHrSharedConfigFromUrl() {
   renderSyncStatus();
   renderHrPackageStatus();
   renderHrFinishingSummary();
+  // Public applicant link always opens candidate side in public mode.
+  setAppMode('public_applicant');
   setHrActiveSide('b', true);
   return true;
 }
@@ -6207,11 +6260,13 @@ function renderHrSheetTabsPreview() {
 
 function chooseCategory(presetKey, simulation = false) {
   if (!state.presets[presetKey]) return;
+  if (isPublicApplicantMode()) return;
   if (presetKey === 'recruit' && !simulation) {
     openRecruitWorkspace();
     return;
   }
   clearAdvanceTimer();
+  setAppMode('hr_preview');
   state.activePresetKey = presetKey;
   if (presetKey === 'recruit') state.hrActiveSide = 'b';
   state.currentStepIndex = 0;
@@ -6229,7 +6284,9 @@ function chooseCategory(presetKey, simulation = false) {
 }
 
 function backToDashboard() {
+  if (isPublicApplicantMode()) return;
   clearAdvanceTimer();
+  setAppMode('hr_preview');
   state.hrActiveSide = 'a';
   state.activePanel = '';
   renderDashboard();
