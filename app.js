@@ -3114,6 +3114,23 @@ function updateDisplayTrigger() {
   if (value) value.textContent = t(`theme.${state.currentTheme}`);
 }
 
+function positionDisplayMenu() {
+  const menu = document.getElementById('display-menu');
+  const wrap = document.getElementById('display-trigger-wrap');
+  if (!menu || !wrap || menu.classList.contains('hidden')) return;
+  menu.style.left = '0px';
+  menu.style.right = 'auto';
+  const rect = menu.getBoundingClientRect();
+  const pad = 8;
+  if (rect.right > window.innerWidth - pad) {
+    const shift = rect.right - (window.innerWidth - pad);
+    menu.style.left = `${-shift}px`;
+  }
+  if (menu.getBoundingClientRect().left < pad) {
+    menu.style.left = `${pad - wrap.getBoundingClientRect().left}px`;
+  }
+}
+
 function toggleDisplayMenu() {
   const menu = document.getElementById('display-menu');
   const button = document.getElementById('display-menu-btn');
@@ -3121,12 +3138,17 @@ function toggleDisplayMenu() {
   const shouldOpen = menu.classList.contains('hidden');
   menu.classList.toggle('hidden', !shouldOpen);
   button.setAttribute('aria-expanded', String(shouldOpen));
+  if (shouldOpen) requestAnimationFrame(positionDisplayMenu);
 }
 
 function closeDisplayMenu() {
   const menu = document.getElementById('display-menu');
   const button = document.getElementById('display-menu-btn');
-  if (menu) menu.classList.add('hidden');
+  if (menu) {
+    menu.classList.add('hidden');
+    menu.style.left = '';
+    menu.style.right = '';
+  }
   if (button) button.setAttribute('aria-expanded', 'false');
 }
 
@@ -3476,7 +3498,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupHrUploadDropzones();
   setupKeyboardNavigation();
   if (applyHrSharedConfigFromUrl()) showToast(t('toast.sharedConfigLoaded'));
-  window.addEventListener('resize', updateCandidatePortalOffsets);
+  window.addEventListener('resize', () => { updateCandidatePortalOffsets(); positionDisplayMenu(); });
   observeCandidatePortalOffsets();
   if (document.fonts?.ready) document.fonts.ready.then(updateCandidatePortalOffsets);
   document.addEventListener('click', (event) => {
