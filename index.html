@@ -62,22 +62,24 @@
 
       <div class="control-group display-control" id="display-control">
         <span class="control-label" data-i18n="controls.display">Tampilan</span>
-        <button type="button" id="display-menu-btn" class="display-trigger" aria-expanded="false" aria-controls="display-menu" onclick="toggleDisplayMenu()" data-i18n-aria="controls.displayAria" aria-label="Buka pengaturan tampilan">
-          <span data-i18n="controls.theme">Tema</span>
-          <span class="display-trigger-value" id="display-trigger-value">Silicon Clean</span>
-          <span class="display-caret" aria-hidden="true">&#9662;</span>
-        </button>
-        <div id="display-menu" class="display-menu hidden">
-          <div class="display-menu-head">
-            <span data-i18n="controls.display">Tampilan</span>
-            <button type="button" onclick="closeDisplayMenu()" class="display-menu-close" data-i18n-aria="common.close" aria-label="Tutup">&#10005;</button>
-          </div>
-          <span class="control-label" data-i18n="controls.theme">Tema</span>
-          <div class="theme-chips">
-            <button onclick="setUITheme('silicon')" id="theme-btn-silicon" class="style-chip active" data-i18n="theme.silicon">Silicon Clean</button>
-            <button onclick="setUITheme('midnight')" id="theme-btn-midnight" class="style-chip" data-i18n="theme.midnight">Midnight Gold</button>
-            <button onclick="setUITheme('cyber')" id="theme-btn-cyber" class="style-chip" data-i18n="theme.cyber">Cyber Neo</button>
-            <button onclick="setUITheme('terracotta')" id="theme-btn-terracotta" class="style-chip" data-i18n="theme.terracotta">Terracotta</button>
+        <div class="display-trigger-wrap" id="display-trigger-wrap">
+          <button type="button" id="display-menu-btn" class="display-trigger" aria-expanded="false" aria-controls="display-menu" onclick="toggleDisplayMenu()" data-i18n-aria="controls.displayAria" aria-label="Buka pengaturan tampilan">
+            <span data-i18n="controls.theme">Tema</span>
+            <span class="display-trigger-value" id="display-trigger-value">Silicon Clean</span>
+            <span class="display-caret" aria-hidden="true">&#9662;</span>
+          </button>
+          <div id="display-menu" class="display-menu hidden">
+            <div class="display-menu-head">
+              <span data-i18n="controls.display">Tampilan</span>
+              <button type="button" onclick="closeDisplayMenu()" class="display-menu-close" data-i18n-aria="common.close" aria-label="Tutup">&#10005;</button>
+            </div>
+            <span class="control-label" data-i18n="controls.theme">Tema</span>
+            <div class="theme-chips">
+              <button onclick="setUITheme('silicon')" id="theme-btn-silicon" class="style-chip active" data-i18n="theme.silicon">Silicon Clean</button>
+              <button onclick="setUITheme('midnight')" id="theme-btn-midnight" class="style-chip" data-i18n="theme.midnight">Midnight Gold</button>
+              <button onclick="setUITheme('cyber')" id="theme-btn-cyber" class="style-chip" data-i18n="theme.cyber">Cyber Neo</button>
+              <button onclick="setUITheme('terracotta')" id="theme-btn-terracotta" class="style-chip" data-i18n="theme.terracotta">Terracotta</button>
+            </div>
           </div>
         </div>
       </div>

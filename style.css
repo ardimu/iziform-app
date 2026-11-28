@@ -866,6 +866,7 @@ body.theme-terracotta {
 .language-plan-note { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.58rem; font-weight: 700; color: var(--text-faint); }
 .language-plan-note.locked { color: var(--text-muted); }
 .display-control { position: relative; }
+.display-trigger-wrap { position: relative; display: inline-flex; }
 .display-trigger {
   display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap;
   border: 1px solid var(--border-subtle); background: var(--surface-raised); color: var(--text-body);
@@ -876,7 +877,7 @@ body.theme-terracotta {
 .display-trigger-value { color: var(--accent-color); }
 .display-caret { color: var(--text-faint); font-size: 0.7rem; }
 .display-menu {
-  position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 60;
+  position: absolute; left: 0; right: auto; top: calc(100% + 0.5rem); z-index: 60;
   display: flex; flex-direction: column; gap: 0.55rem; width: min(21rem, calc(100vw - 2rem));
   padding: 1rem; border-radius: 1.15rem; background: var(--surface-raised);
   border: 1px solid var(--border-subtle); box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.35);
@@ -2217,7 +2218,7 @@ body[data-preset="recruit"] .hr-career-ribbon { display: flex; }
   .language-plan-note { display: none; }
   .display-trigger { padding: 0.28rem 0.45rem; gap: 0.3rem; }
   .display-trigger > span:first-child { display: none; }
-  .display-menu { right: 0; width: min(19rem, calc(100vw - 2rem)); }
+  .display-menu { left: 0; right: auto; width: min(19rem, calc(100vw - 2rem)); max-width: calc(100vw - 1.5rem); }
   .pricing-header { align-items: flex-start; }
   .pricing-header-tools { align-items: flex-start; width: 100%; }
   .pricing-compact-note { text-align: left; }
