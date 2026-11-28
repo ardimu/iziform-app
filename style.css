@@ -2979,9 +2979,10 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-setup-readiness[data-state="ready"] .hr-setup-readiness-dot { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16); }
 .hr-setup-readiness b { font-size: 0.6875rem; font-weight: 900; color: var(--text-headline); }
 .hr-setup-readiness small { flex: 1 1 14rem; font-size: 0.5625rem; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
-.hr-sheet-integration { margin: 0 0 1rem; padding: 0.85rem; border-radius: 1rem; background: var(--surface-soft); border: 1px solid var(--border-subtle); }
+.hr-sheet-accordion { margin: 0 0 1rem; }
+.hr-sheet-integration-body { padding: 0.85rem; }
+.hr-sheet-integration-body.hr-accordion-body { gap: 0; }
 .hr-sheet-head { display: flex; flex-direction: column; gap: 0.25rem; }
-.hr-sheet-eyebrow { font-size: 0.625rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-color); }
 .hr-sheet-head p { margin: 0; font-size: 0.5625rem; line-height: 1.55; color: var(--text-faint); }
 .hr-sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin-top: 0.75rem; }
 .hr-sheet-grid label { display: block; margin-bottom: 0.3rem; }
