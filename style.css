@@ -793,12 +793,11 @@ body.theme-terracotta {
   font-size: 0.8125rem; font-weight: 900; letter-spacing: -0.03em;
   box-shadow: 0 8px 18px -6px var(--accent-ring);
 }
-.brand-mark-copy { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.brand-mark-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 0.05rem; min-width: 0; line-height: 1.1; }
 .brand-name { font-size: 1.125rem; font-weight: 900; letter-spacing: -0.035em; color: var(--text-headline); }
-.brand-tier {
-  font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 0.2rem 0.5rem; border-radius: 999px;
-  background: var(--accent-soft); color: var(--accent-color); border: 1px solid var(--accent-ring);
+.brand-tagline {
+  display: block; color: var(--text-muted); font-size: 0.62rem; font-weight: 600;
+  letter-spacing: 0.01em; white-space: nowrap; margin-top: 0.1rem;
 }
 .landing-nav { display: flex; align-items: center; justify-content: center; gap: clamp(0.6rem, 1.2vw, 1.15rem); min-width: 0; }
 .landing-nav a {
@@ -2215,7 +2214,7 @@ body[data-preset="recruit"] .hr-career-ribbon { display: flex; }
   .brand-mark { gap: 0.4rem; }
   .brand-mark-icon { width: 2rem; height: 2rem; border-radius: 0.7rem; }
   .brand-name { font-size: 1rem; }
-  .brand-tier { display: none; }
+  .brand-tagline { font-size: 0.58rem; }
   .header-actions { gap: 0.35rem; }
   .connection-pill { max-width: 6.5rem; padding: 0.35rem 0.5rem; font-size: 0.5625rem; }
   .header-button-primary { padding: 0.5rem 0.6rem; font-size: 0.625rem; }
@@ -3273,7 +3272,7 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
 .support-history-row b { color: var(--text-muted); font-weight: 600; }
 .support-history-row span { color: var(--text-main); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 .support-dash-story p { margin: 0; font-size: 0.84rem; line-height: 1.65; color: var(--text-body); }
-.footer-inner-simple { justify-content: flex-end !important; min-height: 64px; }
-.footer-inner-simple .footer-copy { margin-left: auto; text-align: right; color: var(--text-muted); font-size: 0.82rem; }
+.footer-inner-simple { justify-content: center !important; min-height: 64px; }
+.footer-inner-simple .footer-copy { margin: 0 auto; text-align: center; color: var(--text-muted); font-size: 0.82rem; width: 100%; }
 @media (max-width: 900px) { .support-dashboard-grid { grid-template-columns: 1fr; } .support-dashboard-head { flex-direction: column; align-items: stretch; } .support-dashboard-actions .btn { width: 100%; } }
 @media (max-width: 768px) { .support-dashboard { padding-top: 0.75rem; } .support-dashboard-card { padding: 1rem; border-radius: 1rem; } .footer-inner-simple { justify-content: center !important; } .footer-inner-simple .footer-copy { margin-left: 0; text-align: center; } }
