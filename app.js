@@ -545,8 +545,8 @@ const PRICING_PLANS = {
         checkoutUrl: ''
       },
       usd: {
-        oldPrice: '$4',
-        price: '$2',
+        oldPrice: '$8',
+        price: '$4',
         periodKey: 'pricing.perForm',
         ctaKey: 'pricing.choosePro',
         checkoutUrl: 'https://checkout.example.com/iziform-pro-usd'
@@ -564,7 +564,7 @@ const PRICING_PLANS = {
         checkoutUrl: ''
       },
       usd: {
-        oldPrice: '$10',
+        oldPrice: '$14',
         price: '$7',
         periodKey: 'pricing.perProject',
         ctaKey: 'pricing.chooseBusiness',
@@ -1163,7 +1163,7 @@ const I18N = {
     'hr.matchThreshold': 'Batas kriteria Match Score',
     'hr.uiTemplateLabel': 'Template UI HR',
     'hr.uiPreviewLabel': 'Pratinjau langsung',
-    'hr.uiTier': 'Tier',
+    'hr.uiTier': 'Paket',
     'hr.uiTemplate.clean01': 'Free \u2014 Netral',
     'hr.uiTemplate.clean02': 'Free \u2014 Kertas Simpel',
     'hr.uiTemplate.softDusk': 'Free \u2014 Gelap Lembut',
@@ -1175,8 +1175,8 @@ const I18N = {
     'hr.capabilityFree': 'Free: form standar & dokumen dasar \u2022 tanpa auto-fill CV atau skor kecocokan \u2022 template dasar \u2022 Bahasa Indonesia',
     'hr.capabilityPro': 'Pro: auto-fill CV ringkas \u2022 kecocokan Tinggi/Sedang/Rendah \u2022 rekap terstruktur \u2022 template Pro \u2022 output bahasa Google Sheet pelamar (ID/EN/中文)',
     'hr.capabilityBusiness': 'Business: screening menyeluruh \u2022 seleksi lanjutan \u2022 semua template termasuk Veilo \u2022 output bahasa Google Sheet pelamar (ID/EN/中文)',
-    'hr.templateAccess': 'Akses template: {tier}',
-    'hr.templateLocked': 'Template {tier} memerlukan paket {tier}. Pilih paket tersebut untuk membukanya.',
+    'hr.templateAccess': 'Akses template: {plan}',
+    'hr.templateLocked': 'Template ini memerlukan paket {plan}. Pilih paket tersebut untuk membukanya.',
     'hr.templateLockedOption': 'Terkunci \u2022 {tier}',
     'hr.uiTemplate.pro01': 'Pro \u2014 Warm Editorial Batik Accent',
     'hr.uiTemplate.pro02': 'Pro \u2014 Crisp Studio Frame',
@@ -1277,7 +1277,7 @@ const I18N = {
     'hr.packageContinueCheckout': 'Lanjutkan ke setup HR',
     'hr.packageFreeContinue': 'Lanjutkan dengan Free',
     'hr.packageModalEyebrow': 'Setup Paket HR',
-    'hr.packageModalTitle': 'Setup {tier}',
+    'hr.packageModalTitle': 'Setup {plan}',
     'hr.packageModalDesc': 'Periksa ringkasan paket dan tujuan penyimpanan sebelum form HR dinyatakan siap.',
     'hr.packageCompany': 'Nama Perusahaan',
     'hr.packageCompanyPlaceholder': 'Nama perusahaan sesuai data HR',
@@ -1337,7 +1337,7 @@ const I18N = {
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
     'hr.sheetDriveLabel': 'Folder Google Drive HR (opsional)',
     'hr.sheetOutputLanguageLabel': 'Bahasa output Google Sheet pelamar',
-    'hr.sheetOutputLanguageHint': 'Fitur bahasa output Sheet pelamar (ID/EN/中文) tersedia di paket Pro & Business. Bahasa sistem tetap tersedia untuk semua tier & kedua sisi.',
+    'hr.sheetOutputLanguageHint': 'Fitur bahasa output Sheet pelamar (ID/EN/中文) tersedia di paket Pro & Business. Bahasa sistem tetap tersedia untuk semua paket & kedua sisi.',
     'hr.sheetOutputLanguageLocked': 'Tersedia di Pro/Business',
     'hr.sheetTest': 'Tes Koneksi',
     'hr.sheetSave': 'Simpan Integrasi',
@@ -1363,7 +1363,7 @@ const I18N = {
     'hr.tierBusinessNote': 'Mohon untuk menyelesaikan pembayaran Business agar paket aktif dan form HR siap dipakai.',
     'hr.tierProPaymentCta': 'Pro \u2014 Lanjut Pembayaran',
     'hr.tierBusinessPaymentCta': 'Business \u2014 Lanjut Pembayaran',
-    'hr.templatePaymentRequired': 'Template {template} membutuhkan paket {tier}. Silakan selesaikan pembayaran untuk menggunakannya.',
+    'hr.templatePaymentRequired': 'Template {template} membutuhkan paket {plan}. Silakan selesaikan pembayaran untuk menggunakannya.',
     'hr.packageStorageStatus': 'Status Storage HR',
     'hr.packageSheetReady': 'Google Sheet HR: aktif',
     'hr.packageSheetPending': 'Google Sheet HR: belum diisi',
@@ -1480,7 +1480,8 @@ const I18N = {
     'sync.sendSimulated': 'Webhook belum diisi \u2014 data tersimpan sebagai simulasi lokal.',
     'sync.sendOk': 'Data JSON berhasil dikirim ke webhook Google Sheet.',
     'sync.sendHttpError': 'Gagal mengirim ke webhook (HTTP {status}).',
-    'sync.sendUnreachable': 'Webhook tidak dapat dijangkau \u2014 periksa URL atau CORS.',
+    'sync.sendAuthHint': 'Periksa izin Apps Script/deploy atau sambungkan ulang akun Google jika sesi berakhir.',
+    'sync.sendUnreachable': 'Webhook tidak dapat dijangkau \u2014 periksa URL, izin akses, atau CORS Apps Script.',
     'security.eyebrow': 'Keamanan Data',
     'security.title': 'Data tetap milik Anda, dari awal sampai akhir.',
     'security.desc': 'Alurnya sederhana dan transparan: jawaban dikirim langsung dari browser ke webhook Google Sheet yang Anda pasang sendiri.',
@@ -1835,7 +1836,7 @@ const I18N = {
     'hr.matchThreshold': 'Match Score threshold',
     'hr.uiTemplateLabel': 'HR UI template',
     'hr.uiPreviewLabel': 'Live preview',
-    'hr.uiTier': 'Tier',
+    'hr.uiTier': 'Plan',
     'hr.uiTemplate.clean01': 'Free \u2014 Neutral',
     'hr.uiTemplate.clean02': 'Free \u2014 Simple Paper',
     'hr.uiTemplate.softDusk': 'Free \u2014 Soft Dusk',
@@ -1847,9 +1848,9 @@ const I18N = {
     'hr.capabilityFree': 'Free: standard form & basic documents \u2022 no CV autofill or match score \u2022 basic templates \u2022 Indonesian only',
     'hr.capabilityPro': 'Pro: concise CV autofill \u2022 High/Medium/Low match \u2022 structured recap \u2022 Pro templates \u2022 applicant Google Sheet language output (ID/EN/中文)',
     'hr.capabilityBusiness': 'Business: deeper screening \u2022 advanced selection \u2022 all templates including Veilo \u2022 applicant Google Sheet language output (ID/EN/中文)',
-    'hr.templateAccess': 'Template access: {tier}',
-    'hr.templateLocked': 'The {tier} template requires the {tier} plan. Choose that plan to unlock it.',
-    'hr.templateLockedOption': 'Locked \u2022 {tier}',
+    'hr.templateAccess': 'Template access: {plan}',
+    'hr.templateLocked': 'This template requires the {plan} plan. Choose that plan to unlock it.',
+    'hr.templateLockedOption': 'Locked \u2022 {plan}',
     'hr.uiTemplate.pro01': 'Pro \u2014 Warm Editorial Batik Accent',
     'hr.uiTemplate.pro02': 'Pro \u2014 Crisp Studio Frame',
     'hr.uiTemplate.pro03': 'Pro \u2014 Soft Executive Heritage',
@@ -1940,8 +1941,8 @@ const I18N = {
     'hr.starterName': 'Pro',
     'hr.packageDraft': 'Package not activated',
     'hr.packageActive': 'Package active',
-    'hr.packageActiveTier': 'Active package \u00B7 {tier}',
-    'hr.packageSelectedTier': '{tier} \u00B7 Selected',
+    'hr.packageActiveTier': 'Active package \u00B7 {plan}',
+    'hr.packageSelectedTier': '{plan} \u00B7 Selected',
     'hr.packageSelectedPending': 'Payment pending \u2014 the form recap stays accessible.',
     'hr.packageReady': 'HR form is ready to use',
     'hr.packageChange': 'Change package',
@@ -1949,7 +1950,7 @@ const I18N = {
     'hr.packageContinueCheckout': 'Continue to HR setup',
     'hr.packageFreeContinue': 'Continue with Free',
     'hr.packageModalEyebrow': 'HR Package Setup',
-    'hr.packageModalTitle': '{tier} setup',
+    'hr.packageModalTitle': '{plan} setup',
     'hr.packageModalDesc': 'Review the package summary and storage destination before marking the HR form ready.',
     'hr.packageCompany': 'Company Name',
     'hr.packageCompanyPlaceholder': 'Company name from HR data',
@@ -2035,7 +2036,7 @@ const I18N = {
     'hr.tierBusinessNote': 'Please complete the Business payment so the package is active and the HR form is ready.',
     'hr.tierProPaymentCta': 'Pro \u2014 Continue to Payment',
     'hr.tierBusinessPaymentCta': 'Business \u2014 Continue to Payment',
-    'hr.templatePaymentRequired': 'The {template} template requires the {tier} package. Please complete the payment to use it.',
+    'hr.templatePaymentRequired': 'The {template} template requires the {plan} package. Please complete the payment to use it.',
     'hr.packageStorageStatus': 'HR Storage Status',
     'hr.packageSheetReady': 'HR Google Sheet: active',
     'hr.packageSheetPending': 'HR Google Sheet: not set',
@@ -2147,7 +2148,8 @@ const I18N = {
     'sync.sendSimulated': 'Webhook is empty \u2014 data is kept as a local simulation.',
     'sync.sendOk': 'JSON data was sent to the Google Sheet webhook.',
     'sync.sendHttpError': 'Failed to send to webhook (HTTP {status}).',
-    'sync.sendUnreachable': 'Webhook is unreachable \u2014 check the URL or CORS.',
+    'sync.sendAuthHint': 'Check Apps Script deploy permissions or reconnect your Google account if the session expired.',
+    'sync.sendUnreachable': 'Webhook is unreachable \u2014 check the URL, access permission, or Apps Script CORS.',
     'security.eyebrow': 'Data Security',
     'security.title': 'Your data stays yours, end to end.',
     'security.desc': 'The flow is simple and transparent: answers travel from the browser straight to the Google Sheet webhook you set up.',
@@ -2514,7 +2516,7 @@ const I18N = {
     'hr.capabilityBusiness': 'Business\uFF1A\u6DF1\u5EA6\u7B5B\u9009 \u2022 \u8FDB\u9636\u9009\u62D4 \u2022 \u5168\u90E8\u6A21\u677F\u542B Veilo \u2022 \u5019\u9009\u4EBA Google Sheet \u8BED\u8A00\u8F93\u51FA (ID/EN/\u4E2D\u6587)',
     'hr.templateAccess': '\u5F53\u524D\u5957\u9910\u53EF\u7528\u6A21\u677F\uFF1A{tier}',
     'hr.templateLocked': '{tier} \u6A21\u677F\u3002\u8BF7\u9009\u62E9 {tier} \u6216\u4FDD\u6301\u5F53\u524D\u5957\u9910\uFF0C\u7136\u540E\u7EE7\u7EED\u7ED3\u8D26\u3002',
-    'hr.templateLockedOption': '\u5DF2\u9501\u5B9A \u2022 {tier}',
+    'hr.templateLockedOption': '\u5DF2\u9501\u5B9A \u2022 {plan}',
     'hr.uiTemplate.pro01': 'Pro \u2014 \u6E29\u6696\u7F16\u8F91\u98CE',
     'hr.uiTemplate.pro02': 'Pro \u2014 \u5DE5\u4F5C\u5BA4\u8FB9\u6846',
     'hr.uiTemplate.pro03': 'Pro \u2014 \u67D4\u548C\u9AD8\u7BA1\u98CE',
@@ -2610,8 +2612,8 @@ const I18N = {
     'hr.packageSelectedHint': '\u8BF7\u7EE7\u7EED\u5230\u652F\u4ED8\u6B65\u9AA4\u4EE5\u5B8C\u6210\u5957\u9910\u542F\u7528\u3002',
     'hr.packageDraft': '\u8349\u7A3F\u5957\u9910',
     'hr.packageActive': '\u5F53\u524D\u5957\u9910',
-    'hr.packageActiveTier': '\u5F53\u524D\u5957\u9910 \u00B7 {tier}',
-    'hr.packageSelectedTier': '{tier} \u5957\u9910 \u00B7 \u5DF2\u9009\u62E9',
+    'hr.packageActiveTier': '\u5F53\u524D\u5957\u9910 \u00B7 {plan}',
+    'hr.packageSelectedTier': '{plan} \u5957\u9910 \u00B7 \u5DF2\u9009\u62E9',
     'hr.packageSelectedPending': '\u5DF2\u9009\u62E9 \u2014 \u8BF7\u5148\u5B8C\u6210\u652F\u4ED8\u4EE5\u4F7F\u7528',
     'hr.packageReady': 'HR \u8868\u5355\u51C6\u5907\u53D1\u5E03',
     'hr.packageChange': '\u66F4\u6539\u5957\u9910',
@@ -2619,7 +2621,7 @@ const I18N = {
     'hr.packageContinueCheckout': '\u524D\u5F80\u652F\u4ED8\u5E76\u6253\u5F00 Portal HR',
     'hr.packageFreeContinue': '\u7EE7\u7EED\u4F7F\u7528\u514D\u8D39\u7248',
     'hr.packageModalEyebrow': 'HR \u5957\u9910\u542F\u7528',
-    'hr.packageModalTitle': '\u8BBE\u7F6E {tier}',
+    'hr.packageModalTitle': '\u8BBE\u7F6E {plan}',
     'hr.packageModalDesc': '\u586B\u5199 HR \u6570\u636E\u5E76\u786E\u8BA4\u5B58\u50A8\uFF0C\u4EE5\u4FBF\u5019\u9009\u4EBA\u56DE\u590D\u8FDB\u5165\u60A8\u7684 Google Sheet\u3002',
     'hr.packageCompany': '\u516C\u53F8 / \u54C1\u724C\u540D\u79F0',
     'hr.packageCompanyPlaceholder': '\u4F7F\u7528 HR \u8BBE\u7F6E\u4E2D\u7684\u516C\u53F8\u540D\u79F0\u6216\u624B\u52A8\u586B\u5199',
@@ -2830,7 +2832,8 @@ const I18N = {
     'sync.sendSimulated': 'Webhook \u4E3A\u7A7A \u2014 \u5DF2\u5728\u672C\u5730\u8BB0\u5F55\u63D0\u4EA4\u3002',
     'sync.sendOk': 'JSON \u5DF2\u6210\u529F\u53D1\u9001\u5230\u60A8\u7684 Google Sheet Webhook\u3002',
     'sync.sendHttpError': '\u7AEF\u70B9\u62D2\u7EDD\u4E86 Webhook\uFF08HTTP {status}\uFF09\u3002',
-    'sync.sendUnreachable': '\u65E0\u6CD5\u8BBF\u95EE Webhook \u2014 \u8BF7\u68C0\u67E5 URL \u6216 CORS\u3002',
+    'sync.sendAuthHint': '\u8BF7\u68C0\u67E5 Apps Script 部\u7F72\u6743\u9650\uFF0C\u6216\u5728\u4F1A\u8BDD\u8FC7\u671F\u65F6\u91CD\u65B0\u8FDE接 Google 账号。',
+    'sync.sendUnreachable': '\u65E0\u6CD5\u8BBF\u95EE Webhook \u2014 \u8BF7\u68C0\u67E5 URL\u3001\u8BBF\u95EE\u6743\u9650\u6216 Apps Script CORS\u3002',
     'security.eyebrow': '\u6570\u636E\u5B89\u5168\u4E0E\u6240\u6709\u6743',
     'security.title': '\u60A8\u7684\u6570\u636E\u7531\u60A8\u638C\u63A7\u3002',
     'security.desc': 'iziForm \u4F5C\u4E3A\u8868\u5355\u754C\u9762\u3002\u63D0\u4EA4\u7684 JSON \u76F4\u63A5\u53D1\u9001\u5230\u60A8\u7684 Google Sheet Webhook\u3002',
@@ -4386,7 +4389,7 @@ function selectHrUiTemplate(templateKey) {
   const template = HR_UI_TEMPLATES.find((item) => item.key === templateKey);
   if (!template) return;
   if (!isHrTemplateAllowed(templateKey)) {
-    showToast(t('hr.templateLocked', { tier: getHrTierDisplayLabel(template.tier) }));
+    showToast(t('hr.templateLocked', { plan: getHrTierDisplayLabel(template.tier) }));
     openHrPackageModal(template.tier);
     enforceHrLanguagePlan();
     return;
@@ -4442,7 +4445,7 @@ function renderHrUiTemplateGallery() {
   select.innerHTML = ['free', 'pro', 'business'].map((tier) => {
     const options = HR_UI_TEMPLATES.filter((template) => template.tier === tier).map((template) => {
       const allowed = isHrTemplateAllowed(template.key);
-      const suffix = allowed ? '' : ` \u00B7 ${t('hr.templateLockedOption', { tier: getHrTierDisplayLabel(template.tier) })}`;
+      const suffix = allowed ? '' : ` \u00B7 ${t('hr.templateLockedOption', { plan: getHrTierDisplayLabel(template.tier) })}`;
       return `<option value="${template.key}" data-template="${template.theme}"${allowed ? '' : ' disabled'}>${escapeHtml(getHrTemplateLabel(template) + suffix)}</option>`;
     }).join('');
     return `<optgroup label="${escapeHtml(t(`pricing.${tier}`))}">${options}</optgroup>`;
@@ -4460,7 +4463,7 @@ function renderHrUiPreview() {
   }
   setTextById('hr-ui-preview-name', getHrTemplateLabel(template));
   setTextById('hr-ui-preview-tier', t(`pricing.${template.tier}`));
-  setTextById('hr-template-access', t('hr.templateAccess', { tier: getHrTierDisplayLabel(getHrCapabilityPlan()) }));
+  setTextById('hr-template-access', t('hr.templateAccess', { plan: getHrTierDisplayLabel(getHrCapabilityPlan()) }));
   renderHrTemplatePreviewStage();
 }
 
@@ -4939,12 +4942,12 @@ function getHrPackageStatusCopy(active, plan) {
     const meta = getHrPackageMeta(plan);
     if (plan !== 'free' && state.hrPackage.paymentPending === true) {
       return {
-        label: t('hr.packageSelectedTier', { tier: meta.tier }),
+        label: t('hr.packageSelectedTier', { plan: meta.tier }),
         detail: t('hr.packageSelectedPending')
       };
     }
     return {
-      label: t('hr.packageActiveTier', { tier: meta.tier }),
+      label: t('hr.packageActiveTier', { plan: meta.tier }),
       detail: `${t('hr.packageReady')} \u00B7 ${meta.name} \u00B7 ${meta.price}`
     };
   }
@@ -5038,7 +5041,7 @@ function renderHrPackageModalTier() {
   const confirmButton = document.getElementById('hr-package-confirm-btn');
   if (confirmButton) confirmButton.textContent = gated || pending ? paymentLabel : getHrTierCtaLabel(plan);
   const title = document.querySelector('#hr-package-modal .modal-title');
-  if (title) title.textContent = gated || pending ? paymentLabel : t('hr.packageModalTitle', { tier: meta.tier });
+  if (title) title.textContent = gated || pending ? paymentLabel : t('hr.packageModalTitle', { plan: meta.tier });
 }
 
 function renderHrPackageStorageStatus() {
@@ -5421,7 +5424,7 @@ function activateHrPackageDirect(planKey) {
   if (requiredPlan && getHrTierRank(plan) < getHrTierRank(requiredPlan)) {
     showToast(t('hr.templatePaymentRequired', {
       template: getHrTemplateLabel(getHrUiTemplate()),
-      tier: t(`pricing.${requiredPlan}`)
+      plan: t(`pricing.${requiredPlan}`)
     }));
     return;
   }
@@ -6957,7 +6960,8 @@ async function sendToGoogleSheet(payload, webhookUrl) {
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
-      return { ok: false, simulated: false, message: t('sync.sendHttpError', { status: res.status }) };
+      const authMsg = (res.status === 401 || res.status === 403) ? ` ${t('sync.sendAuthHint')}` : '';
+      return { ok: false, simulated: false, status: res.status, message: t('sync.sendHttpError', { status: res.status }) + authMsg };
     }
     return { ok: true, simulated: false, message: t('sync.sendOk') };
   } catch (err) {
