@@ -1112,6 +1112,8 @@ const I18N = {
     'hero.chipInteractive': 'Interaktif',
     'hero.chipSheet': 'Google Sheet',
     'categories.eyebrow': 'Pilih Kategori',
+    'categories.statusReady': 'Ready',
+    'categories.statusInProgress': 'In Progress',
     'categories.title': 'Satu kategori, satu alur form yang utuh.',
     'categories.desc': 'Klik kartu untuk membuka form dan langsung masuk ke alur yang dipilih. Termasuk kategori Pilihan Sendiri.',
     'categories.open': 'Buka Form',
@@ -1830,6 +1832,8 @@ const I18N = {
     'hero.chipInteractive': 'Interactive',
     'hero.chipSheet': 'Google Sheet',
     'categories.eyebrow': 'Choose a category',
+    'categories.statusReady': 'Ready',
+    'categories.statusInProgress': 'In Progress',
     'categories.title': 'One category, one complete form flow.',
     'categories.desc': 'Click a card to open the form and enter the selected flow directly. Includes a Custom category.',
     'categories.open': 'Open form',
@@ -2540,6 +2544,8 @@ const I18N = {
     'hero.chipInteractive': '\u4EA4\u4E92\u5F0F',
     'hero.chipSheet': 'Google Sheet',
     'categories.eyebrow': '\u9009\u62E9\u5206\u7C7B',
+    'categories.statusReady': 'Ready',
+    'categories.statusInProgress': '\u8FDB\u884C\u4E2D',
     'categories.title': '\u4E00\u4E2A\u5206\u7C7B\uFF0C\u4E00\u4E2A\u5B8C\u6574\u7684\u8868\u5355\u6D41\u7A0B\u3002',
     'categories.desc': '\u70B9\u51FB\u5361\u7247\u5373\u53EF\u6253\u5F00\u8868\u5355\u5E76\u8FDB\u5165\u5BF9\u5E94\u6D41\u7A0B\uFF0C\u5305\u542B\u201C\u81EA\u5B9A\u4E49\u201D\u5206\u7C7B\u3002',
     'categories.open': '\u6253\u5F00\u8868\u5355',
@@ -3861,10 +3867,15 @@ function renderDashboard() {
   if (grid) {
     grid.innerHTML = Object.keys(state.presets).map((key, index) => {
       const p = getPreset(key);
+      const showStatus = key !== 'custom';
+      const isReady = key === 'recruit';
+      const statusClass = isReady ? 'is-ready' : 'is-progress';
+      const statusLabel = isReady ? t('categories.statusReady') : t('categories.statusInProgress');
       return `
         <article class="category-card-wrap">
           <button type="button" onclick="chooseCategory('${key}', false)"
                   class="category-card" aria-label="${escapeHtml(t('categories.open'))}: ${escapeHtml(p.categoryLabel)}">
+            ${showStatus ? `<span class="category-status-badge ${statusClass}">${escapeHtml(statusLabel)}</span>` : ''}
             <span class="category-index">${String(index + 1).padStart(2, '0')}</span>
             <span class="category-icon" aria-hidden="true">${escapeHtml(p.categoryIcon)}</span>
             <span class="category-card-copy">

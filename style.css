@@ -1640,6 +1640,10 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .candidate-p
   cursor: pointer; transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .category-index { position: absolute; top: 0.85rem; right: 1rem; font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.1em; color: var(--text-faint); opacity: 0.65; }
+.category-status-badge { position: absolute; top: 0.75rem; left: 0.85rem; display: inline-flex; align-items: center; padding: 0.22rem 0.55rem; border-radius: 999px; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; z-index: 2; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.category-status-badge.is-ready { background: #3f7a57; color: #ffffff; border: 1px solid rgba(63,122,87,.35); }
+.category-status-badge.is-progress { background: #b45a5a; color: #ffffff; border: 1px solid rgba(180,90,90,.35); }
+.category-card:has(.category-status-badge) { padding-top: 2.45rem; }
 .category-card::before {
   content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: 1.5rem 0 0 1.5rem;
   background: var(--accent-color); opacity: 0; transition: opacity 0.25s ease;
