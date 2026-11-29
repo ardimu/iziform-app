@@ -1180,6 +1180,9 @@ body.theme-midnight .hr-form-field select, body.theme-cyber .hr-form-field selec
 @media (max-width: 720px) { .hr-pricing-currency-switch { margin-left: 0; width: 100%; } .hr-pricing-currency-switch .payment-option { flex: 1; } }
 .hr-free-chip { flex-shrink: 0; padding: 0.25rem 0.5rem; border-radius: 999px; border: 1px solid var(--accent-ring); background: var(--accent-soft); color: var(--accent-color); font-family: inherit; font-size: 0.5rem; font-weight: 900; cursor: pointer; }
 .hr-pricing-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.hr-pricing-mini-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hr-pricing-amount-free { align-items: baseline; gap: 0.35rem; }
+.hr-pricing-forever { font-size: 0.6875rem; font-weight: 800; color: var(--text-faint); }
 .hr-pricing-mini-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 0.75rem; border-radius: 0.9rem; border: 1px solid var(--border-subtle); background: var(--surface-soft); }
 .hr-pricing-mini-business { border-color: var(--accent-ring); background: var(--accent-soft); }
 .hr-pricing-ribbon.promo-badge { position: static; display: inline-block; max-width: 100%; margin-bottom: 0.45rem; padding: 0.2rem 0.4rem; border-radius: 999px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.4rem; letter-spacing: 0.04em; }
@@ -2281,7 +2284,7 @@ body[data-preset="recruit"] .hr-career-ribbon { display: flex; }
   .hr-accordion { margin-top: 0.65rem; }
   .hr-accordion-summary { padding: 0.75rem 0.85rem; }
   .hr-accordion-body { padding: 0.6rem; }
-  .hr-pricing-mini-grid { grid-template-columns: 1fr; }
+  .hr-pricing-mini-grid, .hr-pricing-mini-grid-3 { grid-template-columns: 1fr; }
   .candidate-portal-head, .candidate-cv-card { flex-direction: column; }
   .candidate-company-sticky { top: 8.5rem; padding: 0.5rem 0.65rem; }
   .candidate-company-meta > span:first-child { max-width: 6rem; }

@@ -696,8 +696,8 @@ Object.values(HR_TEMPLATES).forEach((entry) => {
 });
 
 const HR_PRICING = {
-  idr: { old: 'Rp49.000', price: 'Rp29.000', businessOld: 'Rp99.000', businessPrice: 'Rp69.000' },
-  usd: { old: '$3.99', price: '$1.99', businessOld: '$6.99', businessPrice: '$3.90' }
+  idr: { old: 'Rp69.000', price: 'Rp49.000', businessOld: 'Rp150.000', businessPrice: 'Rp99.000' },
+  usd: { old: '$6', price: '$3.99', businessOld: '$15', businessPrice: '$6.99' }
 };
 
 const HR_STATUS_KEYS = ['new', 'shortlist', 'interview', 'accepted', 'rejected'];
@@ -1488,6 +1488,20 @@ const I18N = {
     'hr.colDocuments': 'Dokumen',
     'hr.docCv': 'CV',
     'hr.docCover': 'Surat lamaran',
+    'hr.freeBenefit1': '1 Form Aktif',
+    'hr.freeBenefit2': '50 Respon / Bulan',
+    'hr.freeBenefit3': 'Tersambung ke Google Sheet',
+    'hr.freeBenefit4': 'Watermark iziForm',
+    'hr.proBenefit1': 'Respon Tanpa Batas',
+    'hr.proBenefit2': 'Hapus Watermark iziForm',
+    'hr.proBenefit3': 'Auto-Fill dari Upload CV (PDF/DOCX)',
+    'hr.proBenefit4': 'Hasil Kecocokan Sederhana (Bagus / Cukup / Kurang) & Analisis Ringkas',
+    'hr.businessBenefit1': 'Semua Fitur PRO',
+    'hr.businessBenefit2': 'Skor Persentase Kecocokan (%) & Analisis Kandidat Lengkap',
+    'hr.businessBenefit3': 'Multi-Form / Multi-Proyek',
+    'hr.businessBenefit4': 'Akses Multi-Admin / Tim',
+    'hr.businessBenefit5': 'Rekap & Analitik Otomatis',
+    'hr.businessBenefit6': 'Prioritas Support',
     'hr.benefitPortal': 'Portal lamaran Portal Kandidat aktif',
     'hr.benefitCv': 'Auto-fill PDF CV + kecocokan Tinggi/Sedang/Rendah',
     'hr.benefitSheet': 'Rekap 1 Google Sheet HR + output bahasa pelamar (ID/EN/中文)',
@@ -1593,7 +1607,8 @@ const I18N = {
     'pricing.perProject': '/proyek',
     'pricing.freeRibbon': 'PAKET AWAL',
     'pricing.free': 'Free',
-    'pricing.freeScope': 'PAKET AWAL',
+    'pricing.freeScope': 'Gratis / Selamanya',
+    'pricing.forever': '/ selamanya',
     'pricing.freeNote': 'Untuk mencoba dan kebutuhan personal.',
     'pricing.freeBenefit1': '1 Form Aktif',
     'pricing.freeBenefit2': '50 respon/bulan',
@@ -2214,6 +2229,20 @@ const I18N = {
     'hr.colDocuments': 'Documents',
     'hr.docCv': 'CV',
     'hr.docCover': 'Cover letter',
+    'hr.freeBenefit1': '1 Active Form',
+    'hr.freeBenefit2': '50 Responses / Month',
+    'hr.freeBenefit3': 'Connected to Google Sheet',
+    'hr.freeBenefit4': 'iziForm Watermark',
+    'hr.proBenefit1': 'Unlimited Responses',
+    'hr.proBenefit2': 'Remove iziForm Watermark',
+    'hr.proBenefit3': 'Auto-Fill from CV Upload (PDF/DOCX)',
+    'hr.proBenefit4': 'Simple Match Result (Good / Fair / Low) & Brief Analysis',
+    'hr.businessBenefit1': 'All PRO Features',
+    'hr.businessBenefit2': 'Match Percentage Score (%) & Full Candidate Analysis',
+    'hr.businessBenefit3': 'Multi-Form / Multi-Project',
+    'hr.businessBenefit4': 'Multi-Admin / Team Access',
+    'hr.businessBenefit5': 'Automatic Recap & Analytics',
+    'hr.businessBenefit6': 'Priority Support',
     'hr.benefitPortal': 'Candidate Portal application enabled',
     'hr.benefitCv': 'PDF CV auto-fill + High/Medium/Low match',
     'hr.benefitSheet': 'Recap in 1 HR Google Sheet + applicant language output (ID/EN/中文)',
@@ -2314,7 +2343,8 @@ const I18N = {
     'pricing.perProject': '/project',
     'pricing.freeRibbon': 'STARTER PLAN',
     'pricing.free': 'Free',
-    'pricing.freeScope': 'STARTER PLAN',
+    'pricing.freeScope': 'Free / Forever',
+    'pricing.forever': '/ forever',
     'pricing.freeNote': 'For trying iziForm and personal use.',
     'pricing.freeBenefit1': '1 Active Form',
     'pricing.freeBenefit2': '50 responses/month',
@@ -2944,6 +2974,20 @@ const I18N = {
     'hr.colDocuments': '\u6587\u6863',
     'hr.docCv': '\u7B80\u5386',
     'hr.docCover': '\u6C42\u804C\u4FE1',
+    'hr.freeBenefit1': '1 \u4E2A\u6D3B\u8DC3\u8868\u5355',
+    'hr.freeBenefit2': '\u6BCF\u6708 50 \u4EFD\u56DE\u590D',
+    'hr.freeBenefit3': '\u8FDE\u63A5\u5230 Google Sheet',
+    'hr.freeBenefit4': 'iziForm \u6C34\u5370',
+    'hr.proBenefit1': '\u65E0\u9650\u56DE\u590D',
+    'hr.proBenefit2': '\u79FB\u9664 iziForm \u6C34\u5370',
+    'hr.proBenefit3': '\u4ECE CV \u4E0A\u4F20\u81EA\u52A8\u586B\u5145 (PDF/DOCX)',
+    'hr.proBenefit4': '\u7B80\u5355\u5339\u914D\u7ED3\u679C\uFF08\u826F\u597D / \u4E00\u822C / \u8F83\u4F4E\uFF09\u4E0E\u7B80\u8981\u5206\u6790',
+    'hr.businessBenefit1': '\u5305\u542B\u6240\u6709 PRO \u529F\u80FD',
+    'hr.businessBenefit2': '\u5339\u914D\u767E\u5206\u6BD4\u5206\u6570 (%) \u4E0E\u5B8C\u6574\u5019\u9009\u4EBA\u5206\u6790',
+    'hr.businessBenefit3': '\u591A\u8868\u5355 / \u591A\u9879\u76EE',
+    'hr.businessBenefit4': '\u591A\u7BA1\u7406\u5458 / \u56E2\u961F\u8BBF\u95EE',
+    'hr.businessBenefit5': '\u81EA\u52A8\u6C47\u603B\u4E0E\u5206\u6790',
+    'hr.businessBenefit6': '\u4F18\u5148\u652F\u6301',
     'hr.benefitPortal': '\u4E13\u4E1A\u5019\u9009\u4EBA\u95E8\u6237\uFF0C\u9002\u914D B \u7AEF\u4F53\u9A8C',
     'hr.benefitCv': 'PDF \u7B80\u5386\u81EA\u52A8\u8BFB\u53D6 + \u9AD8/\u4E2D/\u4F4E\u5339\u914D',
     'hr.benefitSheet': '\u6C47\u603B\u5230 1 \u4E2A HR Google Sheet + \u5019\u9009\u4EBA\u8BED\u8A00\u8F93\u51FA (ID/EN/\u4E2D\u6587)',
@@ -5274,19 +5318,19 @@ function getHrPackageMeta(planKey) {
       name: t('pricing.free'),
       price: state.paymentMethod === 'usd' ? '$0' : 'Rp0',
       periodKey: 'pricing.freeScope',
-      benefitKeys: PRICING_PLANS.free.benefitKeys
+      benefitKeys: ['hr.freeBenefit1', 'hr.freeBenefit2', 'hr.freeBenefit3', 'hr.freeBenefit4']
     },
     pro: {
-      name: t('hr.starterName'),
+      name: t('pricing.pro'),
       price: data.price,
       periodKey: 'pricing.perMonth',
-      benefitKeys: ['hr.benefitPortal', 'hr.benefitCv', 'hr.benefitSheet']
+      benefitKeys: ['hr.proBenefit1', 'hr.proBenefit2', 'hr.proBenefit3', 'hr.proBenefit4']
     },
     business: {
       name: t('pricing.business'),
       price: data.businessPrice,
       periodKey: 'pricing.perMonth',
-      benefitKeys: ['hr.benefitMultiRole', 'hr.benefitBusinessTemplate', 'hr.benefitFilter']
+      benefitKeys: ['hr.businessBenefit1', 'hr.businessBenefit2', 'hr.businessBenefit3', 'hr.businessBenefit4', 'hr.businessBenefit5', 'hr.businessBenefit6']
     }
   };
   return { key: plan, tier: t(tierKeys[plan]), ...config[plan] };
@@ -5809,7 +5853,9 @@ function confirmHrPackage() {
 
 function renderHrPricing() {
   const data = HR_PRICING[state.paymentMethod] || HR_PRICING.idr;
+  const isUsd = state.paymentMethod === 'usd';
   const prices = [
+    ['hr-free-price-new', isUsd ? '$0' : 'Rp0'],
     ['hr-price-old', data.old],
     ['hr-price-new', data.price],
     ['hr-business-price-old', data.businessOld],
@@ -5819,6 +5865,8 @@ function renderHrPricing() {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
   });
+  const freePeriod = document.getElementById('hr-free-price-period');
+  if (freePeriod) freePeriod.textContent = t('pricing.forever');
   renderHrPackageStatus();
 }
 
