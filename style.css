@@ -3213,3 +3213,44 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
 }
 
 .hr-package-change-btn { display: none !important; }
+
+
+/* Compact HR Google Sheet readiness */
+.hr-sheet-integration-body { padding: 0.75rem !important; display: grid; gap: 0.6rem; }
+.hr-sheet-integration-body .hr-accordion-hint { margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--text-muted); }
+.hr-google-auth-card { gap: 0.5rem !important; padding: 0.75rem !important; margin-bottom: 0 !important; border-radius: 12px; }
+.hr-google-auth-row { gap: 0.5rem 0.75rem !important; align-items: center !important; }
+.hr-google-profile { gap: 8px; }
+.hr-google-avatar { width: 34px; height: 34px; }
+.hr-google-name { font-size: 0.84rem; line-height: 1.2; }
+.hr-google-email { font-size: 0.76rem; line-height: 1.2; }
+.hr-google-actions { gap: 0.45rem !important; margin-left: auto; align-items: center; }
+.hr-google-badge { min-height: 32px; padding: 0.3rem 0.65rem; font-size: 0.72rem; }
+.hr-google-connect-btn { min-height: 36px !important; padding: 0.45rem 0.85rem !important; font-size: 0.78rem; }
+.hr-google-client-id-row.hidden { display: none !important; margin: 0 !important; padding: 0 !important; }
+.hr-sheet-link-card { gap: 0.6rem !important; padding: 0.7rem 0.85rem !important; margin-bottom: 0 !important; border-radius: 12px; }
+.hr-sheet-link-title { font-size: 0.82rem; line-height: 1.25; margin: 0; }
+.hr-sheet-link-status { font-size: 0.76rem; line-height: 1.35; margin-top: 0.15rem; }
+.hr-sheet-open-link { min-height: 36px !important; padding: 0.4rem 0.75rem !important; font-size: 0.76rem; }
+.hr-sheet-output-clean { margin: 0 !important; padding: 0.7rem 0.85rem !important; border-radius: 12px; display: grid; gap: 0.35rem; }
+.hr-sheet-output-clean .hr-template-label { margin: 0; font-size: 0.78rem; line-height: 1.3; }
+.hr-sheet-output-clean .hr-sheet-output-language-select { margin: 0; min-height: 40px; }
+.hr-sheet-output-clean .hr-hint, .hr-sheet-output-clean #hr-sheet-output-language-hint { margin: 0; font-size: 0.72rem; line-height: 1.4; color: var(--text-muted); }
+.hr-sheet-toolbar-clean { margin-top: 0 !important; gap: 0.5rem; }
+.hr-sheet-toolbar-clean .hr-cardbox-mini { min-height: 38px; padding: 0.45rem 0.8rem; font-size: 0.76rem; flex: 0 1 auto; }
+.hr-sheet-status { margin-top: 0 !important; padding: 0.45rem 0.7rem; border-radius: 8px; font-size: 0.72rem; line-height: 1.35; }
+.hr-sheet-tabs-preview.hidden { display: none !important; }
+@media (max-width: 768px) {
+  .hr-google-auth-row { flex-direction: row; align-items: center; }
+  .hr-google-profile { flex: 1 1 100%; }
+  .hr-google-actions { width: 100%; margin-left: 0; justify-content: flex-start; }
+  .hr-google-actions .hr-google-connect-btn, .hr-google-actions .hr-google-badge, .hr-google-actions #hr-google-disconnect-btn { width: auto; }
+  .hr-sheet-toolbar-clean .hr-cardbox-mini { width: 100%; }
+}
+@media (max-width: 520px) {
+  .hr-google-auth-row { flex-direction: column; align-items: stretch; }
+  .hr-google-actions { width: 100%; }
+  .hr-google-actions .hr-google-connect-btn, .hr-google-actions #hr-google-disconnect-btn, .hr-google-actions .hr-google-badge { width: 100%; justify-content: center; text-align: center; }
+  .hr-sheet-link-card { align-items: stretch; }
+  .hr-sheet-open-link { width: 100%; text-align: center; }
+}
