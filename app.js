@@ -6376,10 +6376,23 @@ function renderHrSheetLinkUi() {
   });
 }
 
-function getHrProvisionedSheetTitle() {
+function getHrSheetPlanSuffix(planKey = getHrCapabilityPlan()) {
+  const plan = normalizeHrPackagePlan(planKey);
+  const label = plan === 'business' ? 'Business' : plan === 'pro' ? 'Pro' : 'Free';
+  return `${label} made by iziForm`;
+}
+
+function stripHrSheetPlanSuffix(title) {
+  return String(title || '')
+    .replace(/\s*-\s*(Free|Pro|Business)\s+made by iziForm\s*$/i, '')
+    .trim();
+}
+
+function getHrProvisionedSheetTitle(planKey = getHrCapabilityPlan()) {
   const r = currentHrRequirement ? currentHrRequirement() : {};
   const pos = String((r && r.position) || getPreset('recruit').categoryLabel || 'Form').trim();
-  return `Rekap Kandidat - ${pos}`;
+  const base = stripHrSheetPlanSuffix(`Rekap Kandidat - ${pos}`);
+  return `${base} - ${getHrSheetPlanSuffix(planKey)}`;
 }
 
 async function fetchGoogleUserInfo(accessToken) {
@@ -6522,9 +6535,17 @@ async function provisionGoogleSheet(options = {}) {
     let sheetUrl = state.hrSheetUrl || '';
     if (sheetId) {
       try {
-        const existing = await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(sheetId)}?fields=spreadsheetId,spreadsheetUrl`, { method: 'GET' });
+        const existing = await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(sheetId)}?fields=spreadsheetId,spreadsheetUrl,properties.title`, { method: 'GET' });
         sheetId = existing.spreadsheetId || sheetId;
         sheetUrl = existing.spreadsheetUrl || sheetUrl;
+        const existingTitle = String((existing.properties && existing.properties.title) || '').trim();
+        if (existingTitle !== title) {
+          await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(sheetId)}:batchUpdate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify({ requests: [{ updateSpreadsheetProperties: { properties: { title }, fields: 'title' } }] })
+          });
+        }
       } catch (e) {
         if (e.status === 404) { sheetId = ''; sheetUrl = ''; }
         else throw e;
