@@ -918,11 +918,6 @@
         <button type="button" onclick="backToDashboard()" class="form-change-btn" data-i18n="form.change">Ganti Kategori</button>
       </div>
 
-      <div id="recruit-side-switcher-form" class="recruit-side-switcher recruit-side-switcher-form hidden" role="tablist" aria-label="Recruitment sides">
-        <button type="button" onclick="setHrActiveSide('a')" id="form-side-a-btn" class="recruit-side-btn" role="tab" aria-selected="false"><span data-i18n="hr.sideA">Portal HR</span></button>
-        <button type="button" onclick="setHrActiveSide('b')" id="form-side-b-btn" class="recruit-side-btn active" role="tab" aria-selected="true"><span data-i18n="hr.sideB">Portal Kandidat</span></button>
-      </div>
-
       <details class="workspace-guide" id="workspace-guide">
         <summary data-i18n="how.title">Tiga langkah dari ide ke Sheet terisi.</summary>
         <div class="workspace-guide-steps">
@@ -963,6 +958,9 @@
 
       <div id="recruit-portal-layout" class="recruit-portal-layout">
         <div id="career-portal-shell" class="career-portal-shell hidden">
+      <div id="recruit-side-switcher-form" class="recruit-side-switcher recruit-side-switcher-form recruit-side-switcher-compact hidden">
+        <button type="button" onclick="setHrActiveSide('a')" id="form-side-a-btn" class="recruit-side-btn recruit-back-hr-btn"><span aria-hidden="true">&larr;</span> <span data-i18n="hr.backToPortalHr">Kembali ke Portal HR</span></button>
+      </div>
         <section class="career-hero">
           <div id="career-company-banner" class="career-company-banner"></div>
           <div class="career-hero-body">

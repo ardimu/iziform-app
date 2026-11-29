@@ -1157,6 +1157,7 @@ const I18N = {
     'hr.logoClear': 'Hapus Logo',
     'hr.sideA': 'Portal HR',
     'hr.sideB': 'Portal Kandidat',
+    'hr.backToPortalHr': 'Kembali ke Portal HR',
     'hr.companyPresetLabel': 'Preset perusahaan sampel',
     'hr.block.identity': '1. Identitas & Profil Perusahaan',
     'hr.block.overview': '2. Job Overview',
@@ -1880,7 +1881,8 @@ const I18N = {
     'hr.logoHint': 'Leave empty to use automatic initials.',
     'hr.logoClear': 'Clear Logo',
     'hr.sideA': 'Portal HR',
-    'hr.sideB': 'Portal Kandidat',
+    'hr.sideB': 'Candidate Portal',
+    'hr.backToPortalHr': 'Back to HR Portal',
     'hr.companyPresetLabel': 'Sample company presets',
     'hr.block.identity': '1. Identity & Company Profile',
     'hr.block.overview': '2. Job Overview',
@@ -2596,7 +2598,8 @@ const I18N = {
     'hr.logoHint': '\u652F\u6301 logo \u6216\u56FE\u7247\u6587\u4EF6\u3002',
     'hr.logoClear': '\u79FB\u9664 Logo',
     'hr.sideA': 'Portal HR',
-    'hr.sideB': 'Portal Kandidat',
+    'hr.sideB': '\u5019\u9009\u4EBA\u95E8\u6237',
+    'hr.backToPortalHr': '\u8FD4\u56DE HR \u95E8\u6237',
     'hr.companyPresetLabel': '\u4F7F\u7528\u516C\u53F8\u9884\u8BBE',
     'hr.block.identity': '1. \u516C\u53F8\u8EAB\u4EFD',
     'hr.block.overview': '2. \u804C\u4F4D\u6982\u89C8',
@@ -4797,18 +4800,18 @@ function renderCompanyIdentity() {
 
 function renderHrSideSwitcher() {
   const isSideA = state.hrActiveSide !== 'b';
-  [
-    ['hr-side-a-btn', 'form-side-a-btn', true],
-    ['hr-side-b-btn', 'form-side-b-btn', false]
-  ].forEach(([panelId, formId, isA]) => {
+  [['hr-side-a-btn', true], ['hr-side-b-btn', false]].forEach(([id, isA]) => {
     const active = isA ? isSideA : !isSideA;
-    [panelId, formId].forEach((id) => {
-      const button = document.getElementById(id);
-      if (!button) return;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-selected', String(active));
-    });
+    const button = document.getElementById(id);
+    if (!button) return;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
   });
+  const backBtn = document.getElementById('form-side-a-btn');
+  if (backBtn) {
+    backBtn.classList.remove('active');
+    backBtn.setAttribute('aria-selected', 'false');
+  }
 }
 
 function openRecruitWorkspace() {

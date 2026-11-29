@@ -1071,6 +1071,9 @@ body[data-lang-theme="en"] .hero-preview { border-radius: 1.1rem; transform: non
 .recruit-side-btn:hover { color: var(--text-headline); }
 .recruit-side-btn.active { border-color: var(--accent-ring); background: var(--accent-soft); color: var(--accent-color); }
 .recruit-side-switcher-form { position: relative; z-index: 37; margin: 0 0 1rem; background-color: var(--surface-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.recruit-side-switcher-compact { display: inline-flex; width: fit-content; max-width: 100%; padding: 0.2rem; margin: 0 0 0.75rem; border-radius: 0.75rem; background: var(--surface-soft); }
+.recruit-side-switcher-compact .recruit-back-hr-btn { flex: 0 0 auto; width: auto; padding: 0.45rem 0.8rem; font-size: 0.5625rem; line-height: 1.2; border-radius: 0.55rem; color: var(--text-faint); background: transparent; border-color: transparent; display: inline-flex; align-items: center; gap: 0.35rem; }
+.recruit-side-switcher-compact .recruit-back-hr-btn:hover { color: var(--accent-color); background: var(--accent-soft); border-color: var(--accent-ring); }
 .hr-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; margin-top: 1.25rem; }
 .hr-form-field { display: flex; flex-direction: column; gap: 0.35rem; }
 .hr-form-field > span { font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
