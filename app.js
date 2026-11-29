@@ -575,14 +575,14 @@ const PRICING_PLANS = {
       idr: {
         oldPrice: 'Rp49.000',
         price: 'Rp29.000',
-        periodKey: 'pricing.perMonth',
+        periodKey: 'pricing.singleUse',
         ctaKey: 'pricing.choosePro',
         checkoutUrl: ''
       },
       usd: {
         oldPrice: '$3.99',
         price: '$1.99',
-        periodKey: 'pricing.perMonth',
+        periodKey: 'pricing.singleUse',
         ctaKey: 'pricing.choosePro',
         checkoutUrl: 'https://checkout.example.com/iziform-pro-usd'
       }
@@ -594,14 +594,14 @@ const PRICING_PLANS = {
       idr: {
         oldPrice: 'Rp99.000',
         price: 'Rp69.000',
-        periodKey: 'pricing.perMonth',
+        periodKey: 'pricing.singleUse',
         ctaKey: 'pricing.chooseBusiness',
         checkoutUrl: ''
       },
       usd: {
         oldPrice: '$6.99',
         price: '$3.90',
-        periodKey: 'pricing.perMonth',
+        periodKey: 'pricing.singleUse',
         ctaKey: 'pricing.chooseBusiness',
         checkoutUrl: 'https://checkout.example.com/iziform-business-usd'
       }
@@ -1602,6 +1602,7 @@ const I18N = {
     'pricing.compactNote': 'Sekali pakai tanpa langganan \u00B7 Free tetap tersedia',
     'pricing.singlePass': 'Sekali Pakai',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
+    'pricing.singleUse': 'sekali pakai',
     'pricing.perMonth': '/bulan',
     'pricing.perForm': '/form',
     'pricing.perProject': '/proyek',
@@ -2338,6 +2339,7 @@ const I18N = {
     'pricing.compactNote': 'Single pass, no subscription \u00B7 Free stays available',
     'pricing.singlePass': 'Single Pass',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
+    'pricing.singleUse': 'one-time',
     'pricing.perMonth': '/mo',
     'pricing.perForm': '/form',
     'pricing.perProject': '/project',
@@ -5323,13 +5325,13 @@ function getHrPackageMeta(planKey) {
     pro: {
       name: t('pricing.pro'),
       price: data.price,
-      periodKey: 'pricing.perMonth',
+      periodKey: 'pricing.singleUse',
       benefitKeys: ['hr.proBenefit1', 'hr.proBenefit2', 'hr.proBenefit3', 'hr.proBenefit4']
     },
     business: {
       name: t('pricing.business'),
       price: data.businessPrice,
-      periodKey: 'pricing.perMonth',
+      periodKey: 'pricing.singleUse',
       benefitKeys: ['hr.businessBenefit1', 'hr.businessBenefit2', 'hr.businessBenefit3', 'hr.businessBenefit4', 'hr.businessBenefit5', 'hr.businessBenefit6']
     }
   };
