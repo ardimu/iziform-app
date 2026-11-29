@@ -6139,35 +6139,47 @@ function clearGoogleAccessToken() {
 }
 
 function renderGoogleAuthUi() {
-  const profile = document.getElementById('hr-google-auth-profile');
-  const avatar = document.getElementById('hr-google-avatar');
-  const name = document.getElementById('hr-google-name');
-  const email = document.getElementById('hr-google-email');
-  const connectBtn = document.getElementById('hr-google-connect-btn');
-  const disconnectBtn = document.getElementById('hr-google-disconnect-btn');
-  const badge = document.getElementById('hr-google-auth-badge');
   const connected = hasGoogleAccount();
-  if (profile) profile.classList.toggle('hidden', !connected);
-  if (avatar) {
-    if (connected && state.googleAuth.picture) { avatar.src = state.googleAuth.picture; avatar.classList.remove('hidden'); }
-    else { avatar.removeAttribute('src'); avatar.classList.add('hidden'); }
-  }
-  if (name) name.textContent = state.googleAuth.name || state.googleAuth.email || 'Google Account';
-  if (email) email.textContent = state.googleAuth.email || '';
-  if (connectBtn) connectBtn.textContent = connected ? t('hr.googleReconnect') : t('hr.googleConnect');
-  if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !connected);
-  if (badge) badge.textContent = hasGoogleSession() ? t('hr.googleConnected') : (connected ? t('hr.googleSessionExpired') : t('hr.googleDisconnected'));
+  const pairs = [
+    {profile:'hr-google-auth-profile',avatar:'hr-google-avatar',name:'hr-google-name',email:'hr-google-email',connect:'hr-google-connect-btn',disconnect:'hr-google-disconnect-btn',badge:'hr-google-auth-badge'},
+    {profile:'modal-google-auth-profile',avatar:'modal-google-avatar',name:'modal-google-name',email:'modal-google-email',connect:'modal-google-connect-btn',disconnect:'modal-google-disconnect-btn',badge:'modal-google-auth-badge'}
+  ];
+  pairs.forEach(ids => {
+    const profile = document.getElementById(ids.profile);
+    const avatar = document.getElementById(ids.avatar);
+    const name = document.getElementById(ids.name);
+    const email = document.getElementById(ids.email);
+    const connectBtn = document.getElementById(ids.connect);
+    const disconnectBtn = document.getElementById(ids.disconnect);
+    const badge = document.getElementById(ids.badge);
+    if (profile) profile.classList.toggle('hidden', !connected);
+    if (avatar) {
+      if (connected && state.googleAuth.picture) { avatar.src = state.googleAuth.picture; avatar.classList.remove('hidden'); }
+      else { avatar.removeAttribute('src'); avatar.classList.add('hidden'); }
+    }
+    if (name) name.textContent = state.googleAuth.name || state.googleAuth.email || 'Google Account';
+    if (email) email.textContent = state.googleAuth.email || '';
+    if (connectBtn) connectBtn.textContent = connected ? t('hr.googleReconnect') : t('hr.googleConnect');
+    if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !connected);
+    if (badge) badge.textContent = hasGoogleSession() ? t('hr.googleConnected') : (connected ? t('hr.googleSessionExpired') : t('hr.googleDisconnected'));
+  });
 }
 
 function renderHrSheetLinkUi() {
-  const link = document.getElementById('hr-sheet-open-link');
-  const status = document.getElementById('hr-sheet-link-status');
   const ready = Boolean(state.hrSheetId && state.hrSheetUrl);
-  if (link) {
-    link.href = ready ? state.hrSheetUrl : '#';
-    link.classList.toggle('hidden', !ready);
-  }
-  if (status) status.textContent = ready ? t('hr.sheetAutoReadyDetail', { title: getHrProvisionedSheetTitle() }) : t('hr.sheetNotCreated');
+  [['hr-sheet-open-link','hr-sheet-link-status'],['modal-sheet-open-link','modal-sheet-status']].forEach(([linkId,statusId]) => {
+    const link = document.getElementById(linkId);
+    const status = document.getElementById(statusId);
+    if (link) { link.href = ready ? state.hrSheetUrl : '#'; link.classList.toggle('hidden', !ready); }
+    if (status) {
+      if (statusId === 'modal-sheet-status') {
+        status.textContent = ready ? t('hr.sheetAutoReadyDetail', { title: getHrProvisionedSheetTitle() }) : t('hr.sheetStatusIdle');
+        status.dataset.state = ready ? 'ready' : 'idle';
+      } else {
+        status.textContent = ready ? t('hr.sheetAutoReadyDetail', { title: getHrProvisionedSheetTitle() }) : t('hr.sheetNotCreated');
+      }
+    }
+  });
 }
 
 function getHrProvisionedSheetTitle() {
@@ -7591,16 +7603,8 @@ function openPasteModal() {
   clearAdvanceTimer();
   const m = document.getElementById('paste-link-modal');
   if (m) m.classList.remove('hidden');
-
-  const emailInput = document.getElementById('modal-email-input');
-  const gformInput = document.getElementById('modal-gform-input');
-  const webhookInput = document.getElementById('modal-webhook-input');
-  const driveInput = document.getElementById('modal-drive-input');
-  if (emailInput) emailInput.value = state.googleEmail;
-  if (gformInput) gformInput.value = state.gformUrl;
-  if (webhookInput) webhookInput.value = state.webhookUrl;
-  if (driveInput) driveInput.value = state.hrDriveFolderUrl;
   renderSyncStatus();
+  renderGoogleAuthUi();
 }
 
 function closePasteModal() {
@@ -7611,48 +7615,15 @@ function closePasteModal() {
 function resetSheetSettings() {
   resetSheetSettingsStorage();
   syncHrPackageFromSettings();
-  ['modal-email-input','modal-gform-input','modal-webhook-input','modal-drive-input','hr-sheet-email-input','hr-sheet-webhook-input','hr-sheet-drive-input','sync-email-input','sync-gform-input','sync-webhook-input','sync-drive-input']
-    .forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
   renderSyncStatus();
+  renderGoogleAuthUi();
   renderHrPackageStatus();
   renderHrFinishingSummary();
   showToast(t('toast.sheetReset'));
 }
 
 function applyPastedGForm() {
-  const emailInput = document.getElementById('modal-email-input');
-  const gformInput = document.getElementById('modal-gform-input');
-  const webhookInput = document.getElementById('modal-webhook-input');
-  const driveInput = document.getElementById('modal-drive-input');
-
-  const email = emailInput ? emailInput.value.trim() : '';
-  const gform = gformInput ? gformInput.value.trim() : '';
-  const webhook = webhookInput ? webhookInput.value.trim() : '';
-  const drive = driveInput ? driveInput.value.trim() : '';
-
-  if (email && !isValidEmail(email)) {
-    showToast(t('toast.invalidEmail'));
-    return;
-  }
-  if (!isValidWebhook(webhook) || !isValidWebhook(gform) || !isValidWebhook(drive)) {
-    showToast(t('toast.invalidUrl'));
-    return;
-  }
-
-  state.googleEmail = email;
-  state.gformUrl = gform;
-  state.webhookUrl = webhook;
-  state.hrDriveFolderUrl = drive;
-  state.hrSheetTested = false;
-  state.hrSheetTestNote = '';
-  persistSheetSettingsToStorage();
-  syncHrPackageFromSettings();
   closePasteModal();
-  renderSyncStatus();
-  renderHrPackageStatus();
-  renderHrFinishingSummary();
-  triggerConfetti();
-  showToast(webhook ? t('toast.settingsSavedWebhook') : t('toast.settingsSavedSim'));
 }
 
 function copyFormLink() {

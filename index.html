@@ -96,7 +96,6 @@
             <p class="hero-description" data-i18n="hero.desc">Ganti form yang biasa-biasa aja menjadi form dengan Gaya dan Elegant.<br><span class="hero-desc-next">Data langsung masuk ke Google Sheet kamu sendiri.</span></p>
             <div class="hero-actions">
               <button type="button" onclick="scrollToSection('kategori')" class="btn btn-primary"><span data-i18n="hero.choose">Pilih Kategori</span> <span>&rarr;</span></button>
-              <button type="button" onclick="openPasteModal()" class="btn btn-secondary" data-i18n="header.settings">Pengaturan Sheet</button>
             </div>
             <div class="hero-proof">
               <span data-i18n="hero.proofCategories"><b>7</b> kategori siap pakai</span>
@@ -1142,35 +1141,36 @@
     <div class="modal-card">
       <button onclick="closePasteModal()" class="modal-close" data-i18n-aria="common.close" aria-label="Tutup">&#10005;</button>
       <span class="modal-eyebrow" data-i18n="modal.eyebrow">Pengaturan Akun &amp; Sheet</span>
-      <h3 class="modal-title" data-i18n="modal.title">Hubungkan Google Sheet Anda</h3>
-      <p class="modal-description" data-i18n="modal.desc">Isi identitas email Google, tautan form, dan webhook Apps Script. Data submission dikirim ke webhook ini.</p>
+      <h3 class="modal-title" data-i18n="modal.title">Sambungkan Akun Google</h3>
+      <p class="modal-description" data-i18n="modal.desc">Sambungkan akun Google Anda agar Sheet/data berjalan otomatis di akun Google Anda masing-masing. iziForm tidak menyimpan salinan permanen jawaban Anda.</p>
 
       <div class="modal-form">
-        <div>
-          <label for="modal-email-input" class="modal-label" data-i18n="sync.googleEmail">Email Google</label>
-          <input type="email" id="modal-email-input" class="modal-input modal-input-plain" data-i18n-placeholder="sync.emailPlaceholder" placeholder="nama@email.com">
-        </div>
-        <div>
-          <label for="modal-gform-input" class="modal-label" data-i18n="sync.gform">Link Google Form</label>
-          <div class="modal-input-wrap">
-            <span class="modal-input-icon" aria-hidden="true">&gt;</span>
-            <input type="url" id="modal-gform-input" class="modal-input" data-i18n-placeholder="sync.gformPlaceholder" placeholder="https://docs.google.com/forms/d/e/.../viewform">
+        <div class="hr-google-auth-card hr-google-auth-card-clean" id="modal-google-auth-card">
+          <div class="hr-google-auth-row">
+            <div class="hr-google-profile hidden" id="modal-google-auth-profile">
+              <img id="modal-google-avatar" class="hr-google-avatar hidden" alt="Google profile" referrerpolicy="no-referrer">
+              <div class="hr-google-meta">
+                <div class="hr-google-name" id="modal-google-name">Google Account</div>
+                <div class="hr-google-email" id="modal-google-email">-</div>
+              </div>
+            </div>
+            <div class="hr-google-actions">
+              <span class="hr-google-badge" id="modal-google-auth-badge" data-i18n="hr.googleDisconnected">Belum terhubung</span>
+              <button type="button" id="modal-google-connect-btn" class="btn btn-primary hr-google-connect-btn" onclick="connectGoogleAccount()" data-i18n="hr.googleConnect">Sambungkan Akun Google</button>
+              <button type="button" id="modal-google-disconnect-btn" class="hr-cardbox-mini hidden" onclick="disconnectGoogleAccount()" data-i18n="hr.googleDisconnect">Putuskan / Ganti Akun</button>
+            </div>
           </div>
         </div>
-        <div>
-          <label for="modal-webhook-input" class="modal-label" data-i18n="sync.webhookUrl">Google Sheet Webhook URL</label>
-          <input type="url" id="modal-webhook-input" class="modal-input modal-input-plain" data-i18n-placeholder="sync.webhookPlaceholder" placeholder="https://script.google.com/macros/s/.../exec">
-          <p id="paste-sync-status" class="modal-hint" data-i18n="sync.pasteSimulated">Webhook: belum diisi (mode simulasi)</p>
-        </div>
-        <div>
-          <label for="modal-drive-input" class="modal-label" data-i18n="sync.driveFolder">Folder Google Drive HR (opsional)</label>
-          <input type="url" id="modal-drive-input" class="modal-input modal-input-plain" data-i18n-placeholder="sync.drivePlaceholder" placeholder="https://drive.google.com/drive/folders/...">
-          <p class="modal-hint" data-i18n="sync.driveHint">Tautan folder ikut dalam payload dokumen agar Apps Script HR menyimpan CV & surat lamaran ke Drive Anda.</p>
+        <div class="hr-sheet-status-block">
+          <div class="hr-sheet-sync-status" id="modal-sheet-status" data-state="idle" data-i18n="hr.sheetStatusIdle">Sheet HR akan dibuat/terhubung otomatis setelah akun Google tersambung.</div>
+          <div class="hr-sheet-open-row">
+            <a id="modal-sheet-open-link" class="hr-sheet-open-link hidden" href="#" target="_blank" rel="noopener" data-i18n="hr.sheetOpenLink">Buka Google Sheet</a>
+          </div>
         </div>
         <p class="modal-security-note" data-i18n="sync.ownership">iziForm tidak menyimpan salinan permanen jawaban Anda. Sheet tetap berada di bawah akun dan kontrol Anda sendiri.</p>
         <div class="modal-actions-row">
           <button type="button" onclick="resetSheetSettings()" class="modal-secondary modal-reset-sheet" data-i18n="modal.resetSheet">Putuskan / Reset Sheet</button>
-          <button onclick="applyPastedGForm()" class="modal-primary" data-i18n="modal.save">Simpan Pengaturan</button>
+          <button onclick="closePasteModal()" class="modal-primary" data-i18n="common.close">Tutup</button>
         </div>
       </div>
     </div>
