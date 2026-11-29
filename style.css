@@ -3307,7 +3307,9 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
 #panel-support .support-bottom-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:stretch;}
 #panel-support .support-modal-section{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:1rem;padding:1.15rem;box-shadow:none;}
 #panel-support .support-dash-label{font-family:inherit;font-size:0.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-color);margin-bottom:0.65rem;}
-#panel-support .support-flow-list,#panel-support .support-history-row,#panel-support .support-modal-story p,#panel-support .modal-description,#panel-support .modal-hint{font-family:inherit;font-size:0.875rem;line-height:1.65;color:var(--text-body);}
+#panel-support .support-flow-list,#panel-support .support-history-row,#panel-support .support-modal-story p,#panel-support .support-story-body p,#panel-support .modal-description,#panel-support .modal-hint{font-family:inherit;font-size:0.875rem;line-height:1.65;color:var(--text-body);}
+#panel-support .support-story-body{display:flex;flex-direction:column;gap:0.75rem;}
+#panel-support .support-story-body p{margin:0;}
 #panel-support .support-history-card{padding:0.9rem 1.15rem;}
 #panel-support .support-history-card .support-dash-label{margin-bottom:0.45rem;}
 #panel-support .support-history-card .support-history-list{gap:0.35rem;}
