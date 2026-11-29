@@ -3103,3 +3103,108 @@ body[data-app-mode="public_applicant"] [data-hr-preview-only] { display: none !i
 .hr-sheet-toolbar-clean{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .hr-google-auth-card-clean .hr-google-auth-row{align-items:flex-start}
 @media (max-width:720px){.hr-sheet-link-card{flex-direction:column;align-items:flex-start}}
+
+
+/* ===== Responsive polish (desktop + mobile) ===== */
+:root { --touch-target: 44px; }
+.btn, .header-button, .language-option, .payment-option, .style-chip, .display-trigger, .display-menu-close,
+.hr-template-btn, .hr-cardbox-mini, .hr-package-next-btn, .hr-package-change-btn, .hr-free-chip,
+.recruit-side-btn, .dock-btn, .modal-primary, .modal-secondary, .hr-sheet-open-link, .sticky-apply-btn,
+.hr-google-connect-btn, .hr-finish-btn, .panel-back-btn, .form-back-btn, .form-change-btn, .footer-support-btn,
+.support-tab, .checkout-close, .modal-close, .hr-template-btn, .hr-ui-template-select, .hr-sheet-output-language-select {
+  min-height: var(--touch-target);
+}
+.language-option, .payment-option, .style-chip, .display-trigger, .hr-template-btn, .hr-cardbox-mini,
+.recruit-side-btn, .hr-package-next-btn, .hr-free-chip, .hr-sheet-open-link, .support-tab {
+  min-width: 44px;
+}
+input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="date"], input[type="number"], select, textarea {
+  min-height: var(--touch-target);
+  font-size: 16px;
+}
+@media (min-width: 769px) {
+  input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="date"], input[type="number"], select, textarea { font-size: 0.875rem; }
+}
+.hero-desc-next { display: block; margin-top: 0.15em; }
+.hero-description, .hero-title, .hr-block-title, .hr-accordion-hint, .section-title, .section-desc { overflow-wrap: anywhere; word-break: break-word; }
+.theme-accent-text { color: var(--accent-color); font-weight: 800; text-shadow: 0 0 0.01px currentColor; }
+[data-theme="midnight"] .theme-accent-text, [data-theme="cyber"] .theme-accent-text { filter: saturate(1.05) brightness(1.05); }
+
+.hr-google-name, .hr-google-email, .hr-sheet-link-status, .hr-sheet-link-title, #hr-google-auth-badge {
+  overflow-wrap: anywhere; word-break: break-word; white-space: normal;
+}
+.hr-google-profile { min-width: 0; flex: 1 1 220px; }
+.hr-google-meta, .hr-sheet-link-card > div { min-width: 0; }
+.hr-sheet-open-link { text-align: center; }
+.hr-google-actions { justify-content: flex-end; }
+.hr-sheet-link-card { align-items: center; }
+.hr-sheet-link-card .hr-sheet-open-link { flex-shrink: 0; }
+
+.display-trigger, .display-menu-close, .style-chip, .language-option, .payment-option { touch-action: manipulation; }
+.display-menu { max-height: min(70vh, 32rem); overflow: auto; overscroll-behavior: contain; }
+
+.hr-pricing-currency-switch { max-width: 100%; }
+.hr-pricing-currency-switch .payment-option { flex: 1 1 auto; }
+.payment-switch { max-width: 100%; flex-wrap: wrap; }
+.payment-switch .payment-option { flex: 1 1 auto; }
+
+.hr-sheet-output-language-select, #hr-ui-template-select, #hr-font-pair-select, .hr-form-field select, .hr-form-field input, .hr-form-field textarea {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+}
+.hr-sheet-toolbar-clean .hr-cardbox-mini { flex: 1 1 180px; }
+
+@media (max-width: 768px) {
+  .container-shell { padding-left: 1rem; padding-right: 1rem; }
+  .landing-hero { grid-template-columns: 1fr; gap: 2rem; padding: 2.5rem 0 3rem; }
+  .hero-visual { display: none; }
+  .hero-copy { max-width: 100%; }
+  .hero-title { font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; }
+  .hero-description { font-size: 0.95rem; line-height: 1.75; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .btn { width: 100%; }
+
+  .subheader-inner { flex-wrap: wrap; gap: 0.65rem; }
+  .language-control { flex: 1 1 100%; order: 1; justify-content: space-between; }
+  .display-control { flex: 1 1 100%; order: 2; margin-left: 0; justify-content: space-between; }
+  .display-trigger-wrap { width: 100%; }
+  .display-trigger { width: 100%; justify-content: space-between; }
+  .display-menu { width: min(100%, calc(100vw - 2rem)); left: 0; right: 0; }
+
+  .category-grid, .pricing-grid, .steps-grid, .security-grid, .showcase-grid, .demo-grid, .custom-tier-grid, .custom-track-grid,
+  .hr-builder-grid, .hr-pricing-mini-grid, .hr-form-grid, .recruit-portal-layout { grid-template-columns: 1fr; }
+
+  .hr-pricing-head-row { flex-direction: column; align-items: stretch; }
+  .hr-pricing-head-left { width: 100%; justify-content: space-between; }
+  .hr-pricing-currency-switch { width: 100%; margin-left: 0; }
+  .hr-pricing-currency-switch .payment-option { flex: 1; }
+
+  .hr-sheet-link-card { flex-direction: column; align-items: stretch; }
+  .hr-sheet-link-card .hr-sheet-open-link { width: 100%; }
+  .hr-google-auth-row { flex-direction: column; align-items: stretch; }
+  .hr-google-actions { width: 100%; justify-content: stretch; }
+  .hr-google-actions .btn, .hr-google-actions .hr-cardbox-mini, .hr-google-actions .hr-google-badge { width: 100%; justify-content: center; }
+  .hr-google-profile { width: 100%; }
+  .hr-sheet-toolbar-clean { flex-direction: column; }
+  .hr-sheet-toolbar-clean .hr-cardbox-mini { width: 100%; }
+
+  .candidate-portal-head, .candidate-cv-card, .form-nav-row, .status-row { flex-direction: column; align-items: stretch; }
+  .form-nav-label { width: 100%; order: 3; margin-left: 0; }
+  .form-change-btn { margin-left: 0; }
+  .dock-progress-wrap { width: 100%; order: 3; justify-content: center; }
+  .question-nav-row { flex-wrap: wrap; gap: 0.75rem; }
+  .question-nav-row .dock-btn { flex: 1 1 140px; }
+}
+
+@media (max-width: 480px) {
+  .header-inner { min-height: 3.75rem; }
+  .brand-name { font-size: 1rem; }
+  .header-button { padding: 0.55rem 0.75rem; font-size: 0.6875rem; }
+  .hero-title { font-size: clamp(1.85rem, 9vw, 2.5rem); }
+  .hero-desc-next { margin-top: 0.2em; }
+  .payment-switch { width: 100%; }
+  .payment-switch .payment-option { flex: 1 1 0; padding: 0.55rem 0.5rem; font-size: 0.6875rem; }
+  .hr-pricing-mini-card, .hr-google-auth-card, .hr-sheet-link-card, .hr-sheet-output-clean { padding: 1rem; }
+  .hr-google-avatar { width: 44px; height: 44px; }
+  .display-menu { padding: 0.85rem; }
+  .style-chip { font-size: 0.6875rem; }
+}
