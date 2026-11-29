@@ -3871,7 +3871,6 @@ function renderDashboard() {
             <span class="category-arrow" aria-hidden="true">&rarr;</span>
           </button>
           ${key === 'custom' ? `<button type="button" onclick="openInfoPanel('custom')" class="custom-options-btn">${escapeHtml(t('custom.options'))}</button>` : ''}
-          ${key === 'recruit' ? `<span id="hr-package-dashboard-badge" class="category-package-badge"></span>` : ''}
         </article>
       `;
     }).join('');
@@ -5278,9 +5277,7 @@ function renderHrPackageStatus() {
   const freeChip = document.getElementById('hr-free-try-btn');
   if (freeChip) { freeChip.classList.add('hidden'); freeChip.style.display = 'none'; }
   const dashboardBadge = document.getElementById('hr-package-dashboard-badge');
-  if (dashboardBadge) dashboardBadge.textContent = active
-    ? t('hr.packageBadgeActive', { plan: meta.tier })
-    : t('hr.packageFreeLabel');
+  if (dashboardBadge) { dashboardBadge.textContent = ''; dashboardBadge.classList.add('hidden'); }
   renderHrPackageTriggerLabels();
   renderHrPackageStorageStatus();
   renderHrPackageReceipt();
