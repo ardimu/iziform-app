@@ -2522,6 +2522,11 @@ const I18N = {
     'hr.veiloLineTwo': '\u7B80\u6D01\u3001\u6709\u54C1\u4F4D\u7684\u4F18\u96C5\u3002',
     'hr.veiloLineThree': '\u5B89\u9759\u3001\u4ECE\u5BB9\u5730\u5448\u73B0\u3002',
     'hr.fontPairLabel': '\u8BE5\u6A21\u677F\u7684\u5B57\u4F53\u642D\u914D',
+    'hr.fontPairHeritage': 'Heritage Serif',
+    'hr.fontPairExecutive': 'Executive Clean',
+    'hr.fontPairEditorial': 'Editorial Serif',
+    'hr.fontPairStudio': 'Studio Grotesk',
+    'hr.fontPairTemplate': '\u8DDF\u968F\u6A21\u677F\uFF08\u9ED8\u8BA4\uFF09',
     'hr.fontPair.editorial': 'Editorial Serif',
     'hr.fontPair.studio': 'Studio Sans',
     'hr.fontPair.executive': 'Executive Serif',
@@ -2636,6 +2641,8 @@ const I18N = {
     'hr.finishCta': '\u4FDD\u5B58\u5E76\u9884\u89C8\u8868\u5355',
     'hr.packageViewFinishing': '\u67E5\u770B\u5B8C\u6210\u6458\u8981',
     'hr.finishingEyebrow': 'HR \u6700\u7EC8\u786E\u8BA4',
+    'hr.pricingTitle': '\u9009\u62E9\u60A8\u7684\u5957\u9910',
+    'hr.starterName': 'iziForm HR Starter',
     'hr.finishingTitle': 'HR \u8868\u5355\u5DF2\u51C6\u5907\u5206\u4EAB\u7ED9\u5019\u9009\u4EBA',
     'hr.finishingDesc': '\u68C0\u67E5\u5957\u9910\u72B6\u6001\u3001\u804C\u4F4D\u6458\u8981\u548C\u94FE\u63A5\uFF0C\u7136\u540E\u5206\u4EAB\u7ED9\u5019\u9009\u4EBA\u3002',
     'hr.finishingReady': '\u51C6\u5907\u5206\u4EAB',
@@ -2676,6 +2683,8 @@ const I18N = {
     'hr.sheetTabsTitle': 'Google Sheet \u6807\u7B7E\u9875',
     'hr.sheetTabsHint': '\u5217\u6839\u636E\u5F53\u524D\u5957\u9910\u548C\u53EF\u89C1\u5361\u7247\u81EA\u52A8\u8C03\u6574\u3002Pro/Business \u53EF\u4F7F\u7528 ID/EN/\u4E2D\u6587 \u8F93\u51FA\u6807\u7B7E\u3002',
     'hr.sheetStatusIdle': '\u586B\u5199\u540E\u4FDD\u5B58\uFF0C\u8BA9\u5019\u9009\u4EBA\u94FE\u63A5\u643A\u5E26\u6B64\u8BBE\u7F6E\u3002',
+    'hr.sheetStatusEmpty': '\u672A\u586B\u5199',
+    'hr.sheetStatusReady': '\u5DF2\u8FDE\u63A5\uFF1A{message}',
     'hr.sheetStatusSaved': 'Sheet \u8BBE\u7F6E\u5DF2\u4FDD\u5B58\u3002\u5019\u9009\u4EBA\u94FE\u63A5\u5C06\u643A\u5E26\u6B64\u8BBE\u7F6E\u3002',
     'hr.sheetStatusFailed': '\u8FDE\u63A5\u5931\u8D25\uFF0C\u4F46\u8BBE\u7F6E\u5DF2\u4FDD\u5B58\uFF1A{message}',
     'hr.finishingLinkLabel': '\u5019\u9009\u4EBA\u63D0\u4EA4\u94FE\u63A5',
@@ -2687,12 +2696,17 @@ const I18N = {
     'hr.finishingLinkCopyFailed': '\u81EA\u52A8\u590D\u5236\u4E0D\u53EF\u7528\uFF0C\u8BF7\u624B\u52A8\u590D\u5236\u94FE\u63A5\u3002',
     'hr.packageBadgeDraft': '\u8349\u7A3F / \u53EF\u66F4\u6539',
     'hr.packageBadgeActive': '{plan} \u5DF2\u542F\u7528 - \u5DF2\u6FC0\u6D3B',
+    'hr.packageFreeLabel': '\u514D\u8D39\u7248\u5957\u9910',
     'hr.tierFreeBenefit1': '1 \u4E2A\u6D3B\u8DC3\u8868\u5355 \u00B7 \u6BCF\u6708 50 \u4EFD\u56DE\u590D',
     'hr.tierFreeBenefit2': '\u57FA\u7840 HR Google Sheet',
     'hr.tierFreeBenefit3': '\u65E0\u81EA\u52A8\u5339\u914D \u00B7 \u57FA\u7840\u4E3B\u9898',
     'hr.tierFreeBenefit4': '\u5E26 iziForm \u54C1\u724C',
     'hr.tierProNote': '\u9009\u62E9 Pro \u5373\u53EF\u9884\u89C8\uFF1B\u652F\u4ED8\u540E HR \u8868\u5355\u624D\u4F1A\u542F\u7528\u3002',
     'hr.tierBusinessNote': '\u9009\u62E9 Business \u5373\u53EF\u9884\u89C8\uFF1B\u652F\u4ED8\u540E HR \u8868\u5355\u624D\u4F1A\u542F\u7528\u3002',
+    'hr.tierBusinessCta': '\u9009\u62E9 Business',
+    'hr.tierProCta': '\u9009\u62E9 Pro',
+    'hr.tierFreeCta': '\u5F00\u59CB\u514D\u8D39\u7248',
+    'hr.tierFreeLabel': '\u514D\u8D39',
     'hr.tierProPaymentCta': 'Pro \u2014 \u524D\u5F80\u652F\u4ED8',
     'hr.tierBusinessPaymentCta': 'Business \u2014 \u524D\u5F80\u652F\u4ED8',
     'hr.templatePaymentRequired': '\u6A21\u677F {template} \u9700\u8981 {tier} \u5957\u9910\u3002\u5B8C\u6210\u652F\u4ED8\u540E\u8BE5\u6A21\u677F\u624D\u4F1A\u5E94\u7528\u3002',
@@ -2780,6 +2794,11 @@ const I18N = {
     'sync.googleEmail': 'Google \u90AE\u7BB1',
     'sync.googlePlaceholder': 'account@company.com',
     'sync.webhookUrl': 'Google Sheet Webhook\uFF08\u53EF\u9009\uFF09',
+    'sync.sheetWebhook': 'Sheet Webhook',
+    'sync.headerSheetOnly': 'Sheet \u672A\u8FDE\u63A5',
+    'sync.headerConnected': 'Sheet \u5DF2\u8FDE\u63A5',
+    'sync.webhookPlaceholder': 'https://script.google.com/macros/s/.../exec',
+    'sync.emailPlaceholder': 'nama@email.com',
     'sync.gform': 'Google Form \u94FE\u63A5\uFF08\u53EF\u9009\uFF09',
     'sync.gformOptional': 'Google Form \u94FE\u63A5\uFF08\u53EF\u9009\uFF09',
     'sync.gformPlaceholder': 'https://docs.google.com/forms/...',
@@ -2841,6 +2860,12 @@ const I18N = {
     'pricing.title': '\u6839\u636E\u9700\u6C42\u9009\u62E9\u5957\u9910\u3002',
     'pricing.desc': '\u7CFB\u7EDF\u8BED\u8A00 ID/EN/\u4E2D\u6587 \u5728\u6240\u6709\u5957\u9910\u548C\u4E24\u7AEF\u5F00\u653E\u3002Pro/Business \u589E\u52A0\u5019\u9009\u4EBA Google Sheet \u8BED\u8A00\u8F93\u51FA\u3002\u60A8\u7684\u6570\u636E\u4ECD\u6D41\u5165\u60A8\u81EA\u5DF1\u7684 Google Sheet\u3002',
     'pricing.compactNote': '\u7CBE\u7B80\u5361\u7247 \u00B7 \u6EDA\u52A8\u67E5\u770B\u66F4\u591A\u4F18\u52BF',
+    'pricing.businessRibbon': 'Business',
+    'pricing.business': 'Business',
+    'pricing.proRibbon': 'Pro',
+    'pricing.pro': 'Pro',
+    'pricing.free': 'Free',
+    'pricing.promoBadge': 'PROMO \u65B0\u4E0A\u7EBF',
     'pricing.singlePass': '\u5355\u6B21',
     'pricing.monthly': '/ \u6708',
     'pricing.perForm': '/ \u6D3B\u8DC3\u8868\u5355',
@@ -2899,6 +2924,8 @@ const I18N = {
     'support.title': '\u652F\u6301 iziForm',
     'support.desc': '\u9009\u62E9\u652F\u6301\u65B9\u5F0F\uFF0C\u5E2E\u52A9\u6211\u4EEC\u6301\u7EED\u5F00\u53D1\u3002',
     'support.webDesc': '\u901A\u8FC7 Web / Global \u652F\u4ED8\u7EE7\u7EED\uFF0C\u83B7\u5F97\u4E0E\u7ED3\u8D26\u4E00\u81F4\u7684\u5F39\u7A97\u4F53\u9A8C\u3002',
+    'support.web': 'Web / Global ($)',
+    'support.qris': 'QRIS (IDR)',
     'support.webCta': '\u901A\u8FC7 Web \u7EE7\u7EED\u652F\u6301 ($)',
     'support.webHint': '\u652F\u4ED8\u5F39\u7A97\u5C06\u6253\u5F00\u652F\u4ED8\u65B9\u5F0F\u3001\u786E\u8BA4\u548C\u5B8C\u6210\u6B65\u9AA4\u3002',
     'toast.supportMethod': '\u5DF2\u9009\u62E9\u652F\u6301\u65B9\u5F0F\uFF1A{name}',
@@ -2981,7 +3008,9 @@ const I18N = {
     'cv.levelExcellent': '\u975E\u5E38\u5339\u914D',
     'cv.levelGood': '\u5339\u914D',
     'cv.levelFair': '\u90E8\u5206\u5339\u914D',
-    'cv.levelLow': '\u4F4E\u5339\u914D',
+    'cv.levelLow': '\u4F4E',
+    'cv.levelMedium': '\u4E2D',
+    'cv.levelHigh': '\u9AD8',
     'cv.matchedLabel': '\u68C0\u6D4B\u5230\u7684\u5173\u952E\u8BCD',
     'cv.noMatch': '\u672A\u68C0\u6D4B\u5230\u5173\u952E\u8BCD',
     'cv.fieldsFilled': '\u5DF2\u586B\u5145\u5B57\u6BB5',
@@ -3131,16 +3160,16 @@ function positionDisplayMenu() {
   const menu = document.getElementById('display-menu');
   const wrap = document.getElementById('display-trigger-wrap');
   if (!menu || !wrap || menu.classList.contains('hidden')) return;
-  menu.style.left = '0px';
-  menu.style.right = 'auto';
+  menu.style.left = 'auto';
+  menu.style.right = '0px';
   const rect = menu.getBoundingClientRect();
   const pad = 8;
   if (rect.right > window.innerWidth - pad) {
-    const shift = rect.right - (window.innerWidth - pad);
-    menu.style.left = `${-shift}px`;
+    menu.style.right = `${Math.max(0, rect.right - (window.innerWidth - pad))}px`;
   }
-  if (menu.getBoundingClientRect().left < pad) {
-    menu.style.left = `${pad - wrap.getBoundingClientRect().left}px`;
+  const leftRect = menu.getBoundingClientRect();
+  if (leftRect.left < pad) {
+    menu.style.right = `${Math.max(0, parseFloat(menu.style.right || '0') - (pad - leftRect.left))}px`;
   }
 }
 

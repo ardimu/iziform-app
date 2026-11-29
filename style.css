@@ -845,9 +845,10 @@ body.theme-terracotta {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
-.subheader-inner { min-height: 3rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
-.control-group { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
-.control-label { font-size: 0.625rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); white-space: nowrap; }
+.subheader-inner { min-height: 3rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.45rem; padding-bottom: 0.45rem; flex-wrap: nowrap; }
+.control-group { display: flex; align-items: center; gap: 0.625rem; min-width: 0; flex: 0 1 auto; }
+.control-label { font-size: 0.625rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); white-space: nowrap; flex-shrink: 0; }
+.display-control { margin-left: auto; justify-content: flex-end; }
 .language-switch, .payment-switch {
   display: inline-flex; align-items: center; gap: 0.15rem; padding: 0.15rem; max-width: 100%;
   border-radius: 0.75rem; background: var(--surface-raised); border: 1px solid var(--border-subtle);
@@ -877,7 +878,7 @@ body.theme-terracotta {
 .display-trigger-value { color: var(--accent-color); }
 .display-caret { color: var(--text-faint); font-size: 0.7rem; }
 .display-menu {
-  position: absolute; left: 0; right: auto; top: calc(100% + 0.5rem); z-index: 60;
+  position: absolute; right: 0; left: auto; top: calc(100% + 0.5rem); z-index: 60;
   display: flex; flex-direction: column; gap: 0.55rem; width: min(21rem, calc(100vw - 2rem));
   padding: 1rem; border-radius: 1.15rem; background: var(--surface-raised);
   border: 1px solid var(--border-subtle); box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.35);
@@ -2218,7 +2219,7 @@ body[data-preset="recruit"] .hr-career-ribbon { display: flex; }
   .language-plan-note { display: none; }
   .display-trigger { padding: 0.28rem 0.45rem; gap: 0.3rem; }
   .display-trigger > span:first-child { display: none; }
-  .display-menu { left: 0; right: auto; width: min(19rem, calc(100vw - 2rem)); max-width: calc(100vw - 1.5rem); }
+  .display-menu { right: 0; left: auto; width: min(19rem, calc(100vw - 2rem)); max-width: calc(100vw - 1.5rem); }
   .pricing-header { align-items: flex-start; }
   .pricing-header-tools { align-items: flex-start; width: 100%; }
   .pricing-compact-note { text-align: left; }
