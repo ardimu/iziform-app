@@ -15,7 +15,7 @@ function loadSheetSettingsFromStorage() {
     if (typeof parsed.gformUrl === 'string') state.gformUrl = parsed.gformUrl;
     if (typeof parsed.webhookUrl === 'string') state.webhookUrl = parsed.webhookUrl;
     if (typeof parsed.hrDriveFolderUrl === 'string') state.hrDriveFolderUrl = parsed.hrDriveFolderUrl;
-    if (typeof parsed.googleClientId === 'string') state.googleClientId = parsed.googleClientId;
+    if (typeof parsed.googleClientId === 'string' && parsed.googleClientId.trim()) state.googleClientId = parsed.googleClientId.trim();
     if (typeof parsed.hrSheetId === 'string') state.hrSheetId = parsed.hrSheetId;
     if (typeof parsed.hrSheetUrl === 'string') state.hrSheetUrl = parsed.hrSheetUrl;
     if (typeof parsed.hrSheetProvisionedAt === 'string') state.hrSheetProvisionedAt = parsed.hrSheetProvisionedAt;
@@ -40,7 +40,7 @@ function persistSheetSettingsToStorage() {
       gformUrl: state.gformUrl || '',
       webhookUrl: state.webhookUrl || '',
       hrDriveFolderUrl: state.hrDriveFolderUrl || '',
-      googleClientId: state.googleClientId || '',
+      googleClientId: getConfiguredGoogleClientId(),
       hrSheetId: state.hrSheetId || '',
       hrSheetUrl: state.hrSheetUrl || '',
       hrSheetProvisionedAt: state.hrSheetProvisionedAt || '',
@@ -64,7 +64,7 @@ function resetSheetSettingsStorage() {
   state.hrDriveFolderUrl = '';
   state.hrSheetTested = false;
   state.hrSheetTestNote = '';
-  state.googleClientId = state.googleClientId || '';
+  state.googleClientId = state.googleClientId || DEFAULT_GOOGLE_CLIENT_ID;
   state.googleAuth = { connected: Boolean(state.googleAuth && state.googleAuth.connected), email: state.googleAuth && state.googleAuth.email || '', name: state.googleAuth && state.googleAuth.name || '', picture: state.googleAuth && state.googleAuth.picture || '', accessToken: '', expiresAt: 0 };
   state.hrSheetId = '';
   state.hrSheetUrl = '';
@@ -6114,16 +6114,21 @@ function isValidWebhook(value) {
   }
 }
 
+const DEFAULT_GOOGLE_CLIENT_ID = '635877672411-anej1olfkl32ug8juogi9i8u0i12v2jn.apps.googleusercontent.com';
 const GOOGLE_OAUTH_SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid';
 const GOOGLE_SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets';
 const GOOGLE_DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
 let googleTokenClient = null;
 let googleTokenClientId = '';
 
+function getConfiguredGoogleClientId() {
+  return String(state.googleClientId || DEFAULT_GOOGLE_CLIENT_ID || '').trim();
+}
+
 function getGoogleClientId() {
   const input = document.getElementById('hr-google-client-id-input');
   const fromInput = input ? input.value.trim() : '';
-  return fromInput || String(state.googleClientId || '').trim();
+  return fromInput || getConfiguredGoogleClientId();
 }
 
 function hasGoogleSession() {
@@ -6217,7 +6222,7 @@ function requestGoogleAccessToken(interactive = true) {
     showToast(t('hr.googleClientIdMissing'));
     return Promise.reject(new Error('missing_client_id'));
   }
-  state.googleClientId = clientId;
+  state.googleClientId = clientId || getConfiguredGoogleClientId();
   persistSheetSettingsToStorage();
   let client;
   try { client = ensureGoogleTokenClient(clientId); }
@@ -6749,7 +6754,7 @@ function renderSyncStatus() {
   if (webhookInput && document.activeElement !== webhookInput) webhookInput.value = state.webhookUrl;
   if (gformInput && document.activeElement !== gformInput) gformInput.value = state.gformUrl;
   if (driveInput && document.activeElement !== driveInput) driveInput.value = state.hrDriveFolderUrl;
-  if (clientIdInput && document.activeElement !== clientIdInput) clientIdInput.value = state.googleClientId || '';
+  if (clientIdInput && document.activeElement !== clientIdInput) clientIdInput.value = getConfiguredGoogleClientId();
   if (sheetOutputLanguage) {
     sheetOutputLanguage.value = state.hrSheetOutputLanguage;
     sheetOutputLanguage.disabled = sheetOutputLocked;
@@ -6800,7 +6805,7 @@ function readHrSheetIntegrationInputs() {
 function saveHrSheetIntegration() {
   const values = readHrSheetIntegrationInputs();
   if (!values) return;
-  state.googleClientId = values.clientId || state.googleClientId || '';
+  state.googleClientId = values.clientId || getConfiguredGoogleClientId();
   state.googleEmail = (state.googleAuth && state.googleAuth.email) ? state.googleAuth.email : state.googleEmail;
   state.hrSheetTested = Boolean(state.hrSheetId && hasGoogleAccount());
   state.hrSheetTestNote = state.hrSheetTested ? t('hr.sheetAutoReady') : state.hrSheetTestNote;

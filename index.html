@@ -712,61 +712,6 @@
               </div>
                 </div>
               </details>
-              <details class="hr-accordion hr-sheet-accordion" id="hr-sheet-integration">
-                <summary class="hr-accordion-summary">
-                  <span data-i18n="hr.sheetIntegrationTitle">Kesiapan Google Sheet HR</span>
-                  <span class="hr-accordion-icon" aria-hidden="true"></span>
-                </summary>
-                <div class="hr-accordion-body hr-sheet-integration-body">
-                  <p class="hr-accordion-hint" data-i18n="hr.sheetIntegrationHint">Sambungkan akun Google HR Anda. Google Sheet rekap pelamar akan dibuatkan secara otomatis.</p>
-
-                  <div class="hr-google-auth-card hr-google-auth-card-clean" id="hr-google-auth-card">
-                    <div class="hr-google-auth-row">
-                      <div class="hr-google-profile hidden" id="hr-google-auth-profile">
-                        <img id="hr-google-avatar" class="hr-google-avatar hidden" alt="Google profile" referrerpolicy="no-referrer">
-                        <div class="hr-google-meta">
-                          <div class="hr-google-name" id="hr-google-name">Google Account</div>
-                          <div class="hr-google-email" id="hr-google-email">-</div>
-                        </div>
-                      </div>
-                      <div class="hr-google-actions">
-                        <span class="hr-google-badge" id="hr-google-auth-badge" data-i18n="hr.googleDisconnected">Belum terhubung</span>
-                        <button type="button" id="hr-google-connect-btn" class="btn btn-primary hr-google-connect-btn" onclick="connectGoogleAccount()" data-i18n="hr.googleConnect">Sambungkan Akun Google</button>
-                        <button type="button" id="hr-google-disconnect-btn" class="hr-cardbox-mini hidden" onclick="disconnectGoogleAccount()" data-i18n="hr.googleDisconnect">Putuskan / Ganti Akun</button>
-                      </div>
-                    </div>
-                    <div class="hr-google-client-id-row hidden" aria-hidden="true">
-                      <label for="hr-google-client-id-input" class="hr-template-label" data-i18n="hr.googleClientIdLabel">OAuth Client ID (Google Cloud)</label>
-                      <input type="text" id="hr-google-client-id-input" class="modal-input modal-input-plain" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
-                      <div class="hr-hint" data-i18n="hr.googleClientIdHint">Diperlukan sekali untuk Google OAuth. Simpan Client ID dari Google Cloud Console (Web application, origin aplikasi ini diizinkan).</div>
-                    </div>
-                  </div>
-
-                  <div class="hr-sheet-link-card hr-sheet-link-card-clean" id="hr-sheet-link-card">
-                    <div>
-                      <div class="hr-sheet-link-title" data-i18n="hr.sheetAutoActiveTitle">Google Sheet Otomatis Aktif</div>
-                      <div class="hr-sheet-link-status" id="hr-sheet-link-status" data-i18n="hr.sheetNotCreated">Belum dibuat otomatis.</div>
-                    </div>
-                    <a href="#" id="hr-sheet-open-link" class="hr-sheet-open-link hidden" target="_blank" rel="noopener" data-i18n="hr.sheetOpenLink">Buka Google Sheet</a>
-                  </div>
-
-                  <div class="hr-sheet-output-language hr-sheet-output-clean" id="hr-sheet-output-clean">
-                    <label for="hr-sheet-output-language" class="hr-template-label" data-i18n="hr.sheetOutputLanguageLabel">Bahasa Output Sheet Pelamar (Pro/Business)</label>
-                    <select id="hr-sheet-output-language" class="modal-input modal-input-plain hr-sheet-output-language-select" onchange="setHrSheetOutputLanguage(this.value)">
-                      <option value="id" data-i18n="hr.sheetOutputLanguageId">Indonesia (ID)</option>
-                      <option value="en" data-i18n="hr.sheetOutputLanguageEn">English (EN)</option>
-                      <option value="zh" data-i18n="hr.sheetOutputLanguageZh">中文 (ZH)</option>
-                    </select>
-                    <div class="hr-hint" id="hr-sheet-output-language-hint" data-i18n="hr.sheetOutputLanguageHint">Default: Indonesia. Tersedia di paket Pro &amp; Business. Pelamar tetap melihat bahasa yang mereka pilih di link; rekap admin mengikuti bahasa ini.</div>
-                  </div>
-
-                  <div class="hr-sheet-toolbar hr-sheet-toolbar-clean">
-                    <button type="button" id="hr-sheet-provision-btn" class="hr-cardbox-mini" onclick="provisionGoogleSheet()" data-i18n="hr.sheetProvision">Buat / Sinkronkan Sheet Otomatis</button>
-                  </div>
-                  <div class="hr-sheet-status" id="hr-sheet-status" data-state="idle">Belum ada tes kirim Sheet.</div>
-                  <div id="hr-sheet-tabs-preview" class="hr-sheet-tabs-preview hidden"></div>
-                </div>
-              </details>
               <details class="hr-accordion" id="hr-accordion-ui-template">
                 <summary class="hr-accordion-summary">
                   <span data-i18n="hr.accordionUiTemplate">Tampilan UI, Font &amp; Template</span>
@@ -805,6 +750,61 @@
                   <button type="button" onclick="openHrTemplatePreviewModal()" class="btn btn-secondary" data-i18n="hr.uiPreviewLarge">Preview besar</button>
                 </div>
               </div>
+                </div>
+              </details>
+              <details class="hr-accordion hr-sheet-accordion" id="hr-sheet-integration">
+                <summary class="hr-accordion-summary">
+                  <span data-i18n="hr.sheetIntegrationTitle">Kesiapan Google Sheet HR</span>
+                  <span class="hr-accordion-icon" aria-hidden="true"></span>
+                </summary>
+                <div class="hr-accordion-body hr-sheet-integration-body">
+                  <p class="hr-accordion-hint" data-i18n="hr.sheetIntegrationHint">Sambungkan akun Google HR Anda. Google Sheet rekap pelamar akan dibuatkan secara otomatis.</p>
+
+                  <div class="hr-google-auth-card hr-google-auth-card-clean" id="hr-google-auth-card">
+                    <div class="hr-google-auth-row">
+                      <div class="hr-google-profile hidden" id="hr-google-auth-profile">
+                        <img id="hr-google-avatar" class="hr-google-avatar hidden" alt="Google profile" referrerpolicy="no-referrer">
+                        <div class="hr-google-meta">
+                          <div class="hr-google-name" id="hr-google-name">Google Account</div>
+                          <div class="hr-google-email" id="hr-google-email">-</div>
+                        </div>
+                      </div>
+                      <div class="hr-google-actions">
+                        <span class="hr-google-badge" id="hr-google-auth-badge" data-i18n="hr.googleDisconnected">Belum terhubung</span>
+                        <button type="button" id="hr-google-connect-btn" class="btn btn-primary hr-google-connect-btn" onclick="connectGoogleAccount()" data-i18n="hr.googleConnect">Sambungkan Akun Google</button>
+                        <button type="button" id="hr-google-disconnect-btn" class="hr-cardbox-mini hidden" onclick="disconnectGoogleAccount()" data-i18n="hr.googleDisconnect">Putuskan / Ganti Akun</button>
+                      </div>
+                    </div>
+                    <div class="hr-google-client-id-row hidden" aria-hidden="true">
+                      <label for="hr-google-client-id-input" class="hr-template-label" data-i18n="hr.googleClientIdLabel">OAuth Client ID (Google Cloud)</label>
+                      <input type="text" id="hr-google-client-id-input" class="modal-input modal-input-plain" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" value="635877672411-anej1olfkl32ug8juogi9i8u0i12v2jn.apps.googleusercontent.com">
+                      <div class="hr-hint" data-i18n="hr.googleClientIdHint">Diperlukan sekali untuk Google OAuth. Simpan Client ID dari Google Cloud Console (Web application, origin aplikasi ini diizinkan).</div>
+                    </div>
+                  </div>
+
+                  <div class="hr-sheet-link-card hr-sheet-link-card-clean" id="hr-sheet-link-card">
+                    <div>
+                      <div class="hr-sheet-link-title" data-i18n="hr.sheetAutoActiveTitle">Google Sheet Otomatis Aktif</div>
+                      <div class="hr-sheet-link-status" id="hr-sheet-link-status" data-i18n="hr.sheetNotCreated">Belum dibuat otomatis.</div>
+                    </div>
+                    <a href="#" id="hr-sheet-open-link" class="hr-sheet-open-link hidden" target="_blank" rel="noopener" data-i18n="hr.sheetOpenLink">Buka Google Sheet</a>
+                  </div>
+
+                  <div class="hr-sheet-output-language hr-sheet-output-clean" id="hr-sheet-output-clean">
+                    <label for="hr-sheet-output-language" class="hr-template-label" data-i18n="hr.sheetOutputLanguageLabel">Bahasa Output Sheet Pelamar (Pro/Business)</label>
+                    <select id="hr-sheet-output-language" class="modal-input modal-input-plain hr-sheet-output-language-select" onchange="setHrSheetOutputLanguage(this.value)">
+                      <option value="id" data-i18n="hr.sheetOutputLanguageId">Indonesia (ID)</option>
+                      <option value="en" data-i18n="hr.sheetOutputLanguageEn">English (EN)</option>
+                      <option value="zh" data-i18n="hr.sheetOutputLanguageZh">中文 (ZH)</option>
+                    </select>
+                    <div class="hr-hint" id="hr-sheet-output-language-hint" data-i18n="hr.sheetOutputLanguageHint">Default: Indonesia. Tersedia di paket Pro &amp; Business. Pelamar tetap melihat bahasa yang mereka pilih di link; rekap admin mengikuti bahasa ini.</div>
+                  </div>
+
+                  <div class="hr-sheet-toolbar hr-sheet-toolbar-clean">
+                    <button type="button" id="hr-sheet-provision-btn" class="hr-cardbox-mini" onclick="provisionGoogleSheet()" data-i18n="hr.sheetProvision">Buat / Sinkronkan Sheet Otomatis</button>
+                  </div>
+                  <div class="hr-sheet-status" id="hr-sheet-status" data-state="idle">Belum ada tes kirim Sheet.</div>
+                  <div id="hr-sheet-tabs-preview" class="hr-sheet-tabs-preview hidden"></div>
                 </div>
               </details>
               </div>
