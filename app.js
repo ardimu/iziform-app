@@ -1300,7 +1300,7 @@ const I18N = {
     'hr.packageReceiptStorageValue': 'Google Sheet HR + Google Drive HR',
     'hr.packageReceiptNotes': 'Catatan',
     'hr.packageDone': 'Selesai',
-    'hr.finishCta': '\u4FDD\u5B58\u5E76\u67E5\u770B\u8868\u5355',
+    'hr.finishCta': 'Simpan & Tinjau Form',
     'hr.packageViewFinishing': '\u67E5\u770B\u6458\u8981\u4E0E\u540E\u7eed\u6B65\u9AA4',
     'hr.finishingEyebrow': 'Tahap Akhir HR',
     'hr.finishingTitle': 'Ringkasan & tindak lanjut setup HR',
@@ -1619,7 +1619,7 @@ const I18N = {
     'modal.title': 'Hubungkan Google Sheet Anda',
     'modal.desc': 'Isi identitas email Google, tautan form, dan webhook Apps Script. Data submission dikirim ke webhook ini.',
     'modal.save': 'Simpan Pengaturan',
-    'modal.resetSheet': '断开 / 重置 Sheet',
+    'modal.resetSheet': 'Putuskan / Reset Sheet',
     'success.title': 'Form berhasil dikirim!',
     'success.desc': 'Payload JSON jawaban responden dikirim ke webhook Google Sheet yang Anda simpan. Jika webhook kosong, statusnya adalah simulasi lokal.',
     'success.summary': 'Data Ringkasan:',
@@ -3246,6 +3246,7 @@ function refreshLanguageUi() {
   renderHrCardboxOverview();
   renderCvMatchPanel();
   renderCandidatePortal();
+  renderHrFinishingSummary();
   updateDisplayTrigger();
   updateCandidatePortalOffsets();
 }
@@ -3264,6 +3265,7 @@ function setLanguage(lang, options = {}) {
   renderPaymentMethod();
   renderPricing();
   if (state.view === 'form') {
+    renderHrBuilder();
     renderActivePresetHeader();
     renderCurrentQuestion();
     updateFloatingDock();
@@ -3275,6 +3277,7 @@ function setLanguage(lang, options = {}) {
   renderHrStatusList();
   renderHrRecapGuide();
   renderHrRecap();
+  renderHrFinishingSummary();
   if (!silent) showToast(t('toast.language', { name: LANGUAGE_LABELS[lang] || lang.toUpperCase() }));
 }
 
