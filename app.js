@@ -15,6 +15,21 @@ function loadSheetSettingsFromStorage() {
     if (typeof parsed.gformUrl === 'string') state.gformUrl = parsed.gformUrl;
     if (typeof parsed.webhookUrl === 'string') state.webhookUrl = parsed.webhookUrl;
     if (typeof parsed.hrDriveFolderUrl === 'string') state.hrDriveFolderUrl = parsed.hrDriveFolderUrl;
+    if (typeof parsed.googleClientId === 'string') state.googleClientId = parsed.googleClientId;
+    if (typeof parsed.hrSheetId === 'string') state.hrSheetId = parsed.hrSheetId;
+    if (typeof parsed.hrSheetUrl === 'string') state.hrSheetUrl = parsed.hrSheetUrl;
+    if (typeof parsed.hrSheetProvisionedAt === 'string') state.hrSheetProvisionedAt = parsed.hrSheetProvisionedAt;
+    if (parsed.googleAuth && typeof parsed.googleAuth === 'object') {
+      state.googleAuth = {
+        connected: Boolean(parsed.googleAuth.connected),
+        email: String(parsed.googleAuth.email || ''),
+        name: String(parsed.googleAuth.name || ''),
+        picture: String(parsed.googleAuth.picture || ''),
+        accessToken: '',
+        expiresAt: 0
+      };
+      if (state.googleAuth.connected && state.googleAuth.email) state.googleEmail = state.googleAuth.email;
+    }
   } catch (_) {}
 }
 
@@ -24,9 +39,19 @@ function persistSheetSettingsToStorage() {
       googleEmail: state.googleEmail || '',
       gformUrl: state.gformUrl || '',
       webhookUrl: state.webhookUrl || '',
-      hrDriveFolderUrl: state.hrDriveFolderUrl || ''
+      hrDriveFolderUrl: state.hrDriveFolderUrl || '',
+      googleClientId: state.googleClientId || '',
+      hrSheetId: state.hrSheetId || '',
+      hrSheetUrl: state.hrSheetUrl || '',
+      hrSheetProvisionedAt: state.hrSheetProvisionedAt || '',
+      googleAuth: {
+        connected: Boolean(state.googleAuth && state.googleAuth.connected),
+        email: String(state.googleAuth && state.googleAuth.email || ''),
+        name: String(state.googleAuth && state.googleAuth.name || ''),
+        picture: String(state.googleAuth && state.googleAuth.picture || '')
+      }
     };
-    const hasValue = Object.values(payload).some(Boolean);
+    const hasValue = payload.webhookUrl || payload.hrSheetId || payload.googleClientId || (payload.googleAuth && payload.googleAuth.connected) || payload.gformUrl || payload.hrDriveFolderUrl || payload.googleEmail;
     if (hasValue) localStorage.setItem(SHEET_SETTINGS_STORAGE_KEY, JSON.stringify(payload));
     else localStorage.removeItem(SHEET_SETTINGS_STORAGE_KEY);
   } catch (_) {}
@@ -39,6 +64,11 @@ function resetSheetSettingsStorage() {
   state.hrDriveFolderUrl = '';
   state.hrSheetTested = false;
   state.hrSheetTestNote = '';
+  state.googleClientId = state.googleClientId || '';
+  state.googleAuth = { connected: Boolean(state.googleAuth && state.googleAuth.connected), email: state.googleAuth && state.googleAuth.email || '', name: state.googleAuth && state.googleAuth.name || '', picture: state.googleAuth && state.googleAuth.picture || '', accessToken: '', expiresAt: 0 };
+  state.hrSheetId = '';
+  state.hrSheetUrl = '';
+  state.hrSheetProvisionedAt = '';
   try { localStorage.removeItem(SHEET_SETTINGS_STORAGE_KEY); } catch (_) {}
 }
 
@@ -58,6 +88,11 @@ const state = {
   hrSheetTested: false,
   hrSheetTestNote: '',
   hrSheetOutputLanguage: 'id',
+  googleClientId: '',
+  googleAuth: { connected: false, email: '', name: '', picture: '', accessToken: '', expiresAt: 0 },
+  hrSheetId: '',
+  hrSheetUrl: '',
+  hrSheetProvisionedAt: '',
   hrSharedConfigApplied: false,
   // App mode contract (reusable across categories):
   // - APP_MODE.HR_PREVIEW: builder/editor session; HR may preview applicant side and navigate back to Portal HR.
@@ -1331,7 +1366,30 @@ const I18N = {
     'hr.finishingPortalLink': 'Link portal',
     'hr.cardboxAlignment': 'Cardbox mengikuti {plan} \u00B7 {capability}',
     'hr.sheetIntegrationTitle': 'Kesiapan Google Sheet HR',
-    'hr.sheetIntegrationHint': 'Atur endpoint Apps Script dan akun Google HR. Link pelamar membawa pengaturan ini agar submission masuk ke Sheet Anda. Untuk Pro/Business, pilih bahasa output Sheet pelamar (ID/EN/中文).',
+    'hr.sheetIntegrationHint': 'Sambungkan akun Google HR untuk membuat Google Sheet otomatis. Data pelamar dikirim langsung ke Sheet akun Anda (Direct Google API). Untuk Pro/Business, pilih bahasa output Sheet pelamar (ID/EN/中文).',
+    'hr.googleConnect': 'Sambungkan Akun Google',
+    'hr.googleReconnect': 'Sambungkan Ulang',
+    'hr.googleDisconnect': 'Putuskan',
+    'hr.googleConnected': 'Terhubung',
+    'hr.googleDisconnected': 'Belum terhubung',
+    'hr.googleSessionExpired': 'Sesi perlu diperbarui',
+    'hr.googleClientIdLabel': 'OAuth Client ID (Google Cloud)',
+    'hr.googleClientIdHint': 'Diperlukan sekali untuk Google OAuth. Simpan Client ID dari Google Cloud Console (Web application, origin aplikasi ini diizinkan).',
+    'hr.googleClientIdMissing': 'Masukkan OAuth Client ID Google terlebih dahulu.',
+    'hr.googleSdkMissing': 'Google Identity Services belum dimuat. Periksa koneksi lalu muat ulang.',
+    'hr.googleConnectOk': 'Akun Google terhubung: {email}',
+    'hr.googleConnectFailed': 'Gagal menyambungkan akun Google. Periksa Client ID, origin, dan izin OAuth.',
+    'hr.googleConnectFirst': 'Sambungkan akun Google HR terlebih dahulu.',
+    'hr.googleDisconnectedToast': 'Akun Google diputuskan dari sesi ini.',
+    'hr.sheetProvision': 'Buat / Sinkronkan Sheet Otomatis',
+    'hr.sheetProvisionOk': 'Google Sheet HR dibuat/disinkronkan otomatis.',
+    'hr.sheetAppendOk': 'Data pelamar berhasil ditambahkan ke Google Sheet.',
+    'hr.sheetAutoReady': 'Terhubung & Siap Menerima Data',
+    'hr.sheetAutoReadyDetail': 'Sheet aktif: {title}',
+    'hr.sheetAutoLinkLabel': 'Google Sheet HR',
+    'hr.sheetOpenLink': 'Buka Google Sheet',
+    'hr.sheetNotCreated': 'Belum dibuat otomatis.',
+    'hr.sheetAdvanced': 'Opsi lanjutan (Apps Script/Webhook)',
     'hr.sheetEmailLabel': 'Email akun Google HR',
     'hr.sheetEndpointLabel': 'Web App URL / Sheet endpoint',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
@@ -2004,7 +2062,30 @@ const I18N = {
     'hr.finishingPortalLink': 'Portal link',
     'hr.cardboxAlignment': 'Cardboxes follow {plan} \u00B7 {capability}',
     'hr.sheetIntegrationTitle': 'HR Google Sheet readiness',
-    'hr.sheetIntegrationHint': 'Set the Apps Script endpoint and HR Google account. The applicant link carries this setup. For Pro/Business, choose applicant Sheet output language (ID/EN/中文).',
+    'hr.sheetIntegrationHint': 'Connect the HR Google account to auto-create a Google Sheet. Applicant data is sent directly to your Sheet (Direct Google API). For Pro/Business, choose applicant Sheet output language (ID/EN/中文).',
+    'hr.googleConnect': 'Connect Google Account',
+    'hr.googleReconnect': 'Reconnect',
+    'hr.googleDisconnect': 'Disconnect',
+    'hr.googleConnected': 'Connected',
+    'hr.googleDisconnected': 'Not connected',
+    'hr.googleSessionExpired': 'Session needs refresh',
+    'hr.googleClientIdLabel': 'OAuth Client ID (Google Cloud)',
+    'hr.googleClientIdHint': 'Needed once for Google OAuth. Save a Client ID from Google Cloud Console (Web application, allow this app origin).',
+    'hr.googleClientIdMissing': 'Enter your Google OAuth Client ID first.',
+    'hr.googleSdkMissing': 'Google Identity Services is not loaded. Check connection and reload.',
+    'hr.googleConnectOk': 'Google account connected: {email}',
+    'hr.googleConnectFailed': 'Failed to connect Google account. Check Client ID, origin, and OAuth permissions.',
+    'hr.googleConnectFirst': 'Connect the HR Google account first.',
+    'hr.googleDisconnectedToast': 'Google account disconnected from this session.',
+    'hr.sheetProvision': 'Create / Sync Sheet Automatically',
+    'hr.sheetProvisionOk': 'HR Google Sheet created/synced automatically.',
+    'hr.sheetAppendOk': 'Applicant data appended to Google Sheet.',
+    'hr.sheetAutoReady': 'Connected & Ready to Receive Data',
+    'hr.sheetAutoReadyDetail': 'Active sheet: {title}',
+    'hr.sheetAutoLinkLabel': 'HR Google Sheet',
+    'hr.sheetOpenLink': 'Open Google Sheet',
+    'hr.sheetNotCreated': 'Not auto-created yet.',
+    'hr.sheetAdvanced': 'Advanced options (Apps Script/Webhook)',
     'hr.sheetEmailLabel': 'HR Google account email',
     'hr.sheetEndpointLabel': 'Web App URL / Sheet endpoint',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/macros/s/.../exec',
@@ -2677,7 +2758,30 @@ const I18N = {
     'hr.finishingPortalLink': '\u5019\u9009\u4EBA\u94FE\u63A5',
     'hr.cardboxAlignment': '\u5361\u7247\u5DF2\u5BF9\u9F50 {plan} \u00B7 {capability}',
     'hr.sheetIntegrationTitle': '\u51C6\u5907\u597D HR Google Sheet \u96C6\u6210',
-    'hr.sheetIntegrationHint': '\u8BBE\u7F6E Apps Script \u7AEF\u70B9\u548C HR Google \u8D26\u53F7\u3002\u5019\u9009\u4EBA\u94FE\u63A5\u5C06\u643A\u5E26\u6B64\u8BBE\u7F6E\u3002Pro/Business \u53EF\u9009\u62E9\u5019\u9009\u4EBA Sheet \u8F93\u51FA\u8BED\u8A00 (ID/EN/\u4E2D\u6587)\u3002',
+    'hr.sheetIntegrationHint': '\u8FDE\u63A5 HR Google \u8D26\u53F7\u4EE5\u81EA\u52A8\u521B\u5EFA Google Sheet\u3002\u5019\u9009\u4EBA\u6570\u636E\u5C06\u76F4\u63A5\u53D1\u9001\u5230\u60A8\u7684 Sheet\uFF08Direct Google API\uFF09\u3002Pro/Business \u53EF\u9009\u62E9\u5019\u9009\u4EBA Sheet \u8F93\u51FA\u8BED\u8A00 (ID/EN/\u4E2D\u6587)\u3002',
+    'hr.googleConnect': '\u8FDE\u63A5 Google \u8D26\u53F7',
+    'hr.googleReconnect': '\u91CD\u65B0\u8FDE\u63A5',
+    'hr.googleDisconnect': '\u65AD\u5F00\u8FDE\u63A5',
+    'hr.googleConnected': '\u5DF2\u8FDE\u63A5',
+    'hr.googleDisconnected': '\u672A\u8FDE\u63A5',
+    'hr.googleSessionExpired': '\u4F1A\u8BDD\u9700\u8981\u5237\u65B0',
+    'hr.googleClientIdLabel': 'OAuth Client ID (Google Cloud)',
+    'hr.googleClientIdHint': '\u7528\u4E8E Google OAuth\u3002\u4ECE Google Cloud Console \u4FDD\u5B58 Client ID\uFF08Web \u5E94\u7528\uFF0C\u5141\u8BB8\u6B64\u5E94\u7528\u6765\u6E90\uFF09\u3002',
+    'hr.googleClientIdMissing': '\u8BF7\u5148\u8F93\u5165 Google OAuth Client ID\u3002',
+    'hr.googleSdkMissing': 'Google Identity Services \u672A\u52A0\u8F7D\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u5E76\u5237\u65B0\u3002',
+    'hr.googleConnectOk': 'Google \u8D26\u53F7\u5DF2\u8FDE\u63A5\uFF1A{email}',
+    'hr.googleConnectFailed': '\u8FDE\u63A5 Google \u8D26\u53F7\u5931\u8D25\u3002\u8BF7\u68C0\u67E5 Client ID\u3001\u6765\u6E90\u548C OAuth \u6743\u9650\u3002',
+    'hr.googleConnectFirst': '\u8BF7\u5148\u8FDE\u63A5 HR Google \u8D26\u53F7\u3002',
+    'hr.googleDisconnectedToast': 'Google \u8D26\u53F7\u5DF2\u4ECE\u6B64\u4F1A\u8BDD\u65AD\u5F00\u3002',
+    'hr.sheetProvision': '\u81EA\u52A8\u521B\u5EFA/\u540C\u6B65 Sheet',
+    'hr.sheetProvisionOk': 'HR Google Sheet \u5DF2\u81EA\u52A8\u521B\u5EFA/\u540C\u6B65\u3002',
+    'hr.sheetAppendOk': '\u5019\u9009\u4EBA\u6570\u636E\u5DF2\u6DFB\u52A0\u5230 Google Sheet\u3002',
+    'hr.sheetAutoReady': '\u5DF2\u8FDE\u63A5\uFF0C\u51C6\u5907\u63A5\u6536\u6570\u636E',
+    'hr.sheetAutoReadyDetail': '\u6D3B\u52A8 Sheet\uFF1A{title}',
+    'hr.sheetAutoLinkLabel': 'HR Google Sheet',
+    'hr.sheetOpenLink': '\u6253\u5F00 Google Sheet',
+    'hr.sheetNotCreated': '\u5C1A\u672A\u81EA\u52A8\u521B\u5EFA\u3002',
+    'hr.sheetAdvanced': '\u9AD8\u7EA7\u9009\u9879\uFF08Apps Script/Webhook\uFF09',
     'hr.sheetEmailLabel': 'HR Google \u90AE\u7BB1\uFF08\u53EF\u9009\uFF09',
     'hr.sheetEndpointLabel': 'Web App URL / Sheet \u94FE\u63A5',
     'hr.sheetEndpointPlaceholder': 'https://script.google.com/.../exec',
@@ -5962,6 +6066,298 @@ function isValidWebhook(value) {
   }
 }
 
+const GOOGLE_OAUTH_SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid';
+const GOOGLE_SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets';
+const GOOGLE_DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
+let googleTokenClient = null;
+let googleTokenClientId = '';
+
+function getGoogleClientId() {
+  const input = document.getElementById('hr-google-client-id-input');
+  const fromInput = input ? input.value.trim() : '';
+  return fromInput || String(state.googleClientId || '').trim();
+}
+
+function hasGoogleSession() {
+  return Boolean(state.googleAuth && state.googleAuth.connected && state.googleAuth.accessToken && Date.now() < Number(state.googleAuth.expiresAt || 0));
+}
+
+function hasGoogleAccount() {
+  return Boolean(state.googleAuth && state.googleAuth.connected && state.googleAuth.email);
+}
+
+function clearGoogleAccessToken() {
+  if (state.googleAuth) {
+    state.googleAuth.accessToken = '';
+    state.googleAuth.expiresAt = 0;
+  }
+}
+
+function renderGoogleAuthUi() {
+  const profile = document.getElementById('hr-google-auth-profile');
+  const avatar = document.getElementById('hr-google-avatar');
+  const name = document.getElementById('hr-google-name');
+  const email = document.getElementById('hr-google-email');
+  const connectBtn = document.getElementById('hr-google-connect-btn');
+  const disconnectBtn = document.getElementById('hr-google-disconnect-btn');
+  const badge = document.getElementById('hr-google-auth-badge');
+  const connected = hasGoogleAccount();
+  if (profile) profile.classList.toggle('hidden', !connected);
+  if (avatar) {
+    if (connected && state.googleAuth.picture) { avatar.src = state.googleAuth.picture; avatar.classList.remove('hidden'); }
+    else { avatar.removeAttribute('src'); avatar.classList.add('hidden'); }
+  }
+  if (name) name.textContent = state.googleAuth.name || state.googleAuth.email || 'Google Account';
+  if (email) email.textContent = state.googleAuth.email || '';
+  if (connectBtn) connectBtn.textContent = connected ? t('hr.googleReconnect') : t('hr.googleConnect');
+  if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !connected);
+  if (badge) badge.textContent = hasGoogleSession() ? t('hr.googleConnected') : (connected ? t('hr.googleSessionExpired') : t('hr.googleDisconnected'));
+}
+
+function renderHrSheetLinkUi() {
+  const link = document.getElementById('hr-sheet-open-link');
+  const status = document.getElementById('hr-sheet-link-status');
+  const ready = Boolean(state.hrSheetId && state.hrSheetUrl);
+  if (link) {
+    link.href = ready ? state.hrSheetUrl : '#';
+    link.classList.toggle('hidden', !ready);
+  }
+  if (status) status.textContent = ready ? t('hr.sheetAutoReadyDetail', { title: getHrProvisionedSheetTitle() }) : t('hr.sheetNotCreated');
+}
+
+function getHrProvisionedSheetTitle() {
+  const r = currentHrRequirement ? currentHrRequirement() : {};
+  const pos = String((r && r.position) || getPreset('recruit').categoryLabel || 'Form').trim();
+  return `Rekap Kandidat - ${pos}`;
+}
+
+async function fetchGoogleUserInfo(accessToken) {
+  const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+  if (!res.ok) throw new Error(`userinfo_${res.status}`);
+  return res.json();
+}
+
+function ensureGoogleTokenClient(clientId) {
+  if (!window.google || !google.accounts || !google.accounts.oauth2) throw new Error('gis_unavailable');
+  if (googleTokenClient && googleTokenClientId === clientId) return googleTokenClient;
+  googleTokenClientId = clientId;
+  googleTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: GOOGLE_OAUTH_SCOPES,
+    callback: () => {}
+  });
+  return googleTokenClient;
+}
+
+function requestGoogleAccessToken(interactive = true) {
+  const clientId = getGoogleClientId();
+  if (!clientId) {
+    showToast(t('hr.googleClientIdMissing'));
+    return Promise.reject(new Error('missing_client_id'));
+  }
+  state.googleClientId = clientId;
+  persistSheetSettingsToStorage();
+  let client;
+  try { client = ensureGoogleTokenClient(clientId); }
+  catch (e) { showToast(t('hr.googleSdkMissing')); return Promise.reject(e); }
+  return new Promise((resolve, reject) => {
+    client.callback = async (resp) => {
+      if (!resp || resp.error) {
+        const msg = resp && resp.error_description ? resp.error_description : (resp && resp.error ? resp.error : 'oauth_error');
+        reject(new Error(msg));
+        return;
+      }
+      state.googleAuth.accessToken = resp.access_token;
+      state.googleAuth.expiresAt = Date.now() + (Math.max(30, Number(resp.expires_in || 3600) - 60) * 1000);
+      state.googleAuth.connected = true;
+      try {
+        const info = await fetchGoogleUserInfo(resp.access_token);
+        state.googleAuth.email = info.email || state.googleAuth.email || '';
+        state.googleAuth.name = info.name || info.given_name || state.googleAuth.email || '';
+        state.googleAuth.picture = info.picture || '';
+        if (state.googleAuth.email) state.googleEmail = state.googleAuth.email;
+      } catch (_) {}
+      persistSheetSettingsToStorage();
+      renderSyncStatus();
+      resolve(resp.access_token);
+    };
+    try {
+      client.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+    } catch (e) { reject(e); }
+  });
+}
+
+async function ensureGoogleAccessToken(interactive = false) {
+  if (hasGoogleSession()) return state.googleAuth.accessToken;
+  if (!hasGoogleAccount() && !interactive) throw new Error('google_not_connected');
+  return requestGoogleAccessToken(interactive);
+}
+
+async function connectGoogleAccount() {
+  try {
+    await requestGoogleAccessToken(true);
+    showToast(t('hr.googleConnectOk', { email: state.googleAuth.email || '' }));
+    if (!state.hrSheetId) await provisionGoogleSheet({ silent: true });
+  } catch (e) {
+    showToast(t('hr.googleConnectFailed'));
+  }
+}
+
+function disconnectGoogleAccount() {
+  const token = state.googleAuth && state.googleAuth.accessToken;
+  if (token && window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke) {
+    try { google.accounts.oauth2.revoke(token, () => {}); } catch (_) {}
+  }
+  state.googleAuth = { connected: false, email: '', name: '', picture: '', accessToken: '', expiresAt: 0 };
+  state.hrSheetId = '';
+  state.hrSheetUrl = '';
+  state.hrSheetProvisionedAt = '';
+  state.hrSheetTested = false;
+  state.hrSheetTestNote = '';
+  persistSheetSettingsToStorage();
+  renderSyncStatus();
+  showToast(t('hr.googleDisconnectedToast'));
+}
+
+async function googleApiFetch(url, options = {}, interactive = false) {
+  let token = await ensureGoogleAccessToken(interactive);
+  const doFetch = async (authToken) => fetch(url, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${authToken}`
+    }
+  });
+  let res = await doFetch(token);
+  if (res.status === 401) {
+    clearGoogleAccessToken();
+    token = await ensureGoogleAccessToken(true);
+    res = await doFetch(token);
+  }
+  if (!res.ok) {
+    let detail = '';
+    try { const body = await res.json(); detail = body.error && body.error.message ? body.error.message : JSON.stringify(body.error || body); } catch (_) {}
+    const err = new Error(`google_api_${res.status}`);
+    err.status = res.status;
+    err.detail = detail;
+    throw err;
+  }
+  const ct = res.headers.get('content-type') || '';
+  return ct.includes('application/json') ? res.json() : res.text();
+}
+
+function getHrSheetTabDefinitions() {
+  const tabs = buildHrSheetTabsPayload([], { outputLanguage: getHrSheetOutputLanguage() });
+  return tabs.map((tab, index) => {
+    const fallback = index === 0 ? 'Rekap Pelamar' : index === 1 ? 'Screening' : 'Detail Pelamar';
+    const name = String(tab.name || fallback).slice(0, 90);
+    return { ...tab, name, columns: Array.isArray(tab.columns) ? tab.columns : [] };
+  });
+}
+
+async function provisionGoogleSheet(options = {}) {
+  const silent = options.silent === true;
+  if (!hasGoogleAccount()) {
+    if (!silent) showToast(t('hr.googleConnectFirst'));
+    return null;
+  }
+  try {
+    await ensureGoogleAccessToken(true);
+    const title = getHrProvisionedSheetTitle();
+    const tabs = getHrSheetTabDefinitions();
+    let sheetId = state.hrSheetId || '';
+    let sheetUrl = state.hrSheetUrl || '';
+    if (sheetId) {
+      try {
+        const existing = await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(sheetId)}?fields=spreadsheetId,spreadsheetUrl`, { method: 'GET' });
+        sheetId = existing.spreadsheetId || sheetId;
+        sheetUrl = existing.spreadsheetUrl || sheetUrl;
+      } catch (e) {
+        if (e.status === 404) { sheetId = ''; sheetUrl = ''; }
+        else throw e;
+      }
+    }
+    if (!sheetId) {
+      const created = await googleApiFetch(GOOGLE_SHEETS_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({
+          properties: { title },
+          sheets: tabs.map((tab, index) => ({ properties: { sheetId: index, title: tab.name } }))
+        })
+      });
+      sheetId = created.spreadsheetId;
+      sheetUrl = created.spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${sheetId}/edit`;
+    }
+    await ensureHrSheetTabsAndHeaders(sheetId, tabs);
+    state.hrSheetId = sheetId;
+    state.hrSheetUrl = sheetUrl;
+    state.hrSheetProvisionedAt = new Date().toISOString();
+    state.hrSheetTested = true;
+    state.hrSheetTestNote = t('hr.sheetAutoReady');
+    persistSheetSettingsToStorage();
+    renderSyncStatus();
+    renderHrFinishingSummary();
+    if (!silent) showToast(t('hr.sheetProvisionOk'));
+    return sheetId;
+  } catch (e) {
+    if (e && e.status === 401) clearGoogleAccessToken();
+    state.hrSheetTested = false;
+    state.hrSheetTestNote = e && e.detail ? e.detail : (e && e.message ? e.message : t('toast.hrSheetTestFailed'));
+    renderSyncStatus();
+    if (!silent) showToast(t('toast.hrSheetTestFailed'));
+    return null;
+  }
+}
+
+async function ensureHrSheetTabsAndHeaders(sheetId, tabs) {
+  const meta = await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(sheetId)}?fields=sheets.properties(sheetId,title)`, { method: 'GET' });
+  const existing = (meta.sheets || []).map(s => s.properties || {});
+  const requests = [];
+  tabs.forEach((tab) => {
+    if (!existing.some(p => p.title === tab.name)) {
+      requests.push({ addSheet: { properties: { title: tab.name } } });
+    }
+  });
+  if (requests.length) {
+    await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(sheetId)}:batchUpdate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ requests })
+    });
+  }
+  for (const tab of tabs) {
+    const range = encodeURIComponent(`'${String(tab.name).replace(/'/g, "''")}'!A1`);
+    await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(sheetId)}/values/${range}?valueInputOption=RAW`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ values: [tab.columns] })
+    });
+  }
+}
+
+async function appendRecruitmentRowsToGoogleSheet(payload) {
+  if (!state.hrSheetId) {
+    const id = await provisionGoogleSheet({ silent: true });
+    if (!id) throw new Error('sheet_not_ready');
+  }
+  const tabs = Array.isArray(payload.sheetTabs) && payload.sheetTabs.length ? payload.sheetTabs : getHrSheetTabDefinitions();
+  await ensureHrSheetTabsAndHeaders(state.hrSheetId, tabs);
+  for (const tab of tabs) {
+    const rows = Array.isArray(tab.rows) && tab.rows.length ? tab.rows : [];
+    if (!rows.length) continue;
+    const range = encodeURIComponent(`'${String(tab.name).replace(/'/g, "''")}'!A:A`);
+    await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(state.hrSheetId)}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ values: rows })
+    });
+  }
+  return { ok: true, simulated: false, message: t('hr.sheetAppendOk') };
+}
+
 function encodeHrSharePayload(payload) {
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
   let binary = '';
@@ -6213,8 +6609,8 @@ function setStatusDot(element, active) {
 }
 
 function renderSyncStatus() {
-  const emailReady = isValidEmail(state.googleEmail);
-  const sheetReady = Boolean(state.webhookUrl);
+  const emailReady = isValidEmail(state.googleEmail) || Boolean(state.googleAuth && state.googleAuth.connected && state.googleAuth.email);
+  const sheetReady = Boolean(state.hrSheetId || state.webhookUrl);
 
   const googleText = document.getElementById('google-status-text');
   const sheetText = document.getElementById('sheet-status-text');
@@ -6226,8 +6622,8 @@ function renderSyncStatus() {
   const pasteHint = document.getElementById('paste-sync-status');
   const sheetStatus = document.getElementById('hr-sheet-status');
 
-  if (googleText) googleText.textContent = emailReady ? state.googleEmail : t('sync.googleEmpty');
-  if (sheetText) sheetText.textContent = sheetReady ? t('sync.sheetFilled') : t('sync.sheetEmpty');
+  if (googleText) googleText.textContent = emailReady ? (state.googleAuth.email || state.googleEmail) : t('sync.googleEmpty');
+  if (sheetText) sheetText.textContent = sheetReady ? (state.hrSheetId ? t('hr.sheetAutoReady') : t('sync.sheetFilled')) : t('sync.sheetEmpty');
   if (formHint) formHint.textContent = sheetReady ? t('sync.hintReady') : t('sync.hintSimulated');
   if (pasteHint) pasteHint.textContent = sheetReady ? t('sync.pasteActive') : t('sync.pasteSimulated');
 
@@ -6250,6 +6646,8 @@ function renderSyncStatus() {
   }
 
   renderHrSheetTabsPreview();
+  renderGoogleAuthUi();
+  renderHrSheetLinkUi();
 
   const emailInput = document.getElementById('sync-email-input');
   const webhookInput = document.getElementById('sync-webhook-input');
@@ -6261,6 +6659,7 @@ function renderSyncStatus() {
   const sheetOutputLanguage = document.getElementById('hr-sheet-output-language');
   const sheetOutputHint = document.getElementById('hr-sheet-output-language-hint');
   const sheetOutputLocked = getHrTierRank(getHrCapabilityPlan()) < getHrTierRank('pro');
+  const clientIdInput = document.getElementById('hr-google-client-id-input');
   state.hrSheetOutputLanguage = getHrSheetOutputLanguage();
   if (emailInput && document.activeElement !== emailInput) emailInput.value = state.googleEmail;
   if (webhookInput && document.activeElement !== webhookInput) webhookInput.value = state.webhookUrl;
@@ -6269,6 +6668,7 @@ function renderSyncStatus() {
   if (sheetEmailInput && document.activeElement !== sheetEmailInput) sheetEmailInput.value = state.googleEmail;
   if (sheetWebhookInput && document.activeElement !== sheetWebhookInput) sheetWebhookInput.value = state.webhookUrl;
   if (sheetDriveInput && document.activeElement !== sheetDriveInput) sheetDriveInput.value = state.hrDriveFolderUrl;
+  if (clientIdInput && document.activeElement !== clientIdInput) clientIdInput.value = state.googleClientId || '';
   if (sheetOutputLanguage) {
     sheetOutputLanguage.value = state.hrSheetOutputLanguage;
     sheetOutputLanguage.disabled = sheetOutputLocked;
@@ -6314,41 +6714,51 @@ function readHrSheetIntegrationInputs() {
   const emailInput = document.getElementById('hr-sheet-email-input');
   const webhookInput = document.getElementById('hr-sheet-webhook-input');
   const driveInput = document.getElementById('hr-sheet-drive-input');
-  const email = emailInput ? emailInput.value.trim() : state.googleEmail;
-  const webhook = webhookInput ? webhookInput.value.trim() : state.webhookUrl;
-  const drive = driveInput ? driveInput.value.trim() : state.hrDriveFolderUrl;
-
-  if (email && !isValidEmail(email)) {
+  const clientIdInput = document.getElementById('hr-google-client-id-input');
+  const email = emailInput ? emailInput.value.trim() : '';
+  const webhook = webhookInput ? webhookInput.value.trim() : '';
+  const drive = driveInput ? driveInput.value.trim() : '';
+  const clientId = clientIdInput ? clientIdInput.value.trim() : (state.googleClientId || '');
+  if (!isValidEmail(email) && email) {
+    showToast(t('toast.invalidEmail'));
+    return null;
+  }
+  if (!isValidWebhook(webhook)) {
     showToast(t('toast.hrSheetInvalid'));
     return null;
   }
-  if (!isValidWebhook(webhook) || !isValidWebhook(drive)) {
-    showToast(t('toast.hrSheetInvalid'));
-    return null;
-  }
-  return { email, webhook, drive };
+  return { email, webhook, drive, clientId };
 }
 
 function saveHrSheetIntegration() {
   const values = readHrSheetIntegrationInputs();
   if (!values) return;
-  state.googleEmail = values.email;
+  state.googleEmail = values.email || (state.googleAuth && state.googleAuth.email ? state.googleAuth.email : state.googleEmail);
   state.webhookUrl = values.webhook;
   state.hrDriveFolderUrl = values.drive;
-  state.hrSheetTested = false;
-  state.hrSheetTestNote = '';
-  state.hrSheetOutputLanguage = getHrSheetOutputLanguage();
+  state.googleClientId = values.clientId || state.googleClientId || '';
+  state.hrSheetTested = Boolean(state.hrSheetId && hasGoogleAccount());
+  state.hrSheetTestNote = state.hrSheetTested ? t('hr.sheetAutoReady') : '';
   persistSheetSettingsToStorage();
-  syncHrPackageFromSettings();
   renderSyncStatus();
-  renderHrPackageStatus();
   renderHrFinishingSummary();
-  triggerConfetti();
+  updatePublicApplyLink();
   showToast(t('toast.hrSheetSaved'));
 }
 
 async function testHrSheetConnection() {
   const values = readHrSheetIntegrationInputs();
+  if (state.hrSheetId && hasGoogleAccount()) {
+    state.hrSheetTested = false;
+    state.hrSheetTestNote = t('success.sending');
+    renderSyncStatus();
+    const result = await sendToGoogleSheet({ action: 'ping', source: 'iziform', preset: 'recruit' }, '');
+    state.hrSheetTested = result.ok;
+    state.hrSheetTestNote = result.message;
+    renderSyncStatus();
+    showToast(result.ok ? t('toast.hrSheetTestOk') : t('toast.hrSheetTestFailed'));
+    return;
+  }
   if (!values) return;
   if (!values.webhook) {
     state.hrSheetTested = false;
@@ -6949,6 +7359,27 @@ function buildSubmissionPayload() {
 }
 
 async function sendToGoogleSheet(payload, webhookUrl) {
+  const hasDirect = Boolean(state.hrSheetId && hasGoogleAccount());
+  if (hasDirect && payload && payload.action === 'submit' && payload.preset === 'recruit') {
+    try {
+      await ensureGoogleAccessToken(true);
+      return await appendRecruitmentRowsToGoogleSheet(payload);
+    } catch (err) {
+      const authMsg = (err && (err.status === 401 || err.status === 403)) ? ` ${t('sync.sendAuthHint')}` : '';
+      const detail = err && err.detail ? ` ${err.detail}` : '';
+      return { ok: false, simulated: false, status: err && err.status, message: (err && err.status ? t('sync.sendHttpError', { status: err.status }) : t('sync.sendUnreachable')) + authMsg + detail };
+    }
+  }
+  if (hasDirect && payload && payload.action === 'ping') {
+    try {
+      await ensureGoogleAccessToken(false);
+      await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(state.hrSheetId)}?fields=spreadsheetId`, { method: 'GET' });
+      return { ok: true, simulated: false, message: t('hr.sheetAutoReady') };
+    } catch (err) {
+      const authMsg = (err && (err.status === 401 || err.status === 403)) ? ` ${t('sync.sendAuthHint')}` : '';
+      return { ok: false, simulated: false, status: err && err.status, message: (err && err.status ? t('sync.sendHttpError', { status: err.status }) : t('sync.sendUnreachable')) + authMsg };
+    }
+  }
   if (!webhookUrl || !webhookUrl.trim()) {
     return { ok: false, simulated: true, message: t('sync.sendSimulated') };
   }
@@ -6956,7 +7387,7 @@ async function sendToGoogleSheet(payload, webhookUrl) {
   try {
     const res = await fetch(webhookUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
@@ -7238,3 +7669,6 @@ function triggerConfetti() {
     setTimeout(() => el.remove(), 3500);
   }
 }
+window.connectGoogleAccount = connectGoogleAccount;
+window.disconnectGoogleAccount = disconnectGoogleAccount;
+window.provisionGoogleSheet = provisionGoogleSheet;

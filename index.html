@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Fraunces:ital,wght@0,600;0,700;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="theme-silicon font-jakarta">
 
@@ -654,21 +655,28 @@
                 </summary>
                 <div class="hr-accordion-body hr-sheet-integration-body">
                   <div class="hr-sheet-head">
-                    <p data-i18n="hr.sheetIntegrationHint">Atur endpoint Apps Script dan akun Google HR. Link pelamar membawa pengaturan ini agar submission masuk ke Sheet Anda.</p>
+                    <p data-i18n="hr.sheetIntegrationHint">Sambungkan akun Google HR untuk membuat Google Sheet otomatis. Data pelamar dikirim langsung ke Sheet akun Anda.</p>
+                  </div>
+                  <div class="hr-google-auth-card" id="hr-google-auth-card">
+                    <div class="hr-google-auth-profile hidden" id="hr-google-auth-profile">
+                      <img id="hr-google-avatar" class="hr-google-avatar" alt="" referrerpolicy="no-referrer">
+                      <div class="hr-google-auth-copy">
+                        <b id="hr-google-name">Google Account</b>
+                        <span id="hr-google-email"></span>
+                      </div>
+                      <span class="hr-google-auth-badge" id="hr-google-auth-badge" data-i18n="hr.googleConnected">Terhubung</span>
+                    </div>
+                    <div class="hr-google-auth-actions">
+                      <button type="button" id="hr-google-connect-btn" class="btn btn-primary hr-google-connect-btn" onclick="connectGoogleAccount()" data-i18n="hr.googleConnect">Sambungkan Akun Google</button>
+                      <button type="button" id="hr-google-disconnect-btn" class="hr-cardbox-mini hidden" onclick="disconnectGoogleAccount()" data-i18n="hr.googleDisconnect">Putuskan</button>
+                    </div>
+                    <div class="hr-google-client-id-wrap">
+                      <label for="hr-google-client-id-input" class="hr-template-label" data-i18n="hr.googleClientIdLabel">OAuth Client ID (Google Cloud)</label>
+                      <input type="text" id="hr-google-client-id-input" class="modal-input modal-input-plain" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
+                      <small class="hr-field-hint" data-i18n="hr.googleClientIdHint">Diperlukan sekali untuk Google OAuth. Simpan Client ID dari Google Cloud Console (Web application, origin aplikasi ini diizinkan).</small>
+                    </div>
                   </div>
                   <div class="hr-sheet-grid">
-                    <div>
-                      <label for="hr-sheet-email-input" class="hr-template-label" data-i18n="hr.sheetEmailLabel">Email akun Google HR</label>
-                      <input type="email" id="hr-sheet-email-input" placeholder="nama@email.com" data-i18n-placeholder="sync.emailPlaceholder">
-                    </div>
-                    <div>
-                      <label for="hr-sheet-webhook-input" class="hr-template-label" data-i18n="hr.sheetEndpointLabel">Web App URL / Sheet endpoint</label>
-                      <input type="url" id="hr-sheet-webhook-input" placeholder="https://script.google.com/macros/s/.../exec" data-i18n-placeholder="hr.sheetEndpointPlaceholder">
-                    </div>
-                    <div>
-                      <label for="hr-sheet-drive-input" class="hr-template-label" data-i18n="hr.sheetDriveLabel">Folder Google Drive HR (opsional)</label>
-                      <input type="url" id="hr-sheet-drive-input" placeholder="https://drive.google.com/drive/folders/..." data-i18n-placeholder="sync.drivePlaceholder">
-                    </div>
                     <div>
                       <label for="hr-sheet-output-language" class="hr-template-label" data-i18n="hr.sheetOutputLanguageLabel">Bahasa output Google Sheet pelamar</label>
                       <select id="hr-sheet-output-language" onchange="updateHrSheetOutputLanguage(this.value)">
@@ -678,12 +686,35 @@
                       </select>
                       <small class="hr-field-hint" id="hr-sheet-output-language-hint" data-i18n="hr.sheetOutputLanguageHint">Fitur bahasa output Sheet pelamar (ID/EN/中文) tersedia di paket Pro &amp; Business. Bahasa sistem tetap tersedia untuk semua paket.</small>
                     </div>
+                    <div class="hr-sheet-link-wrap">
+                      <label class="hr-template-label" data-i18n="hr.sheetAutoLinkLabel">Google Sheet HR</label>
+                      <div id="hr-sheet-link-status" class="hr-sheet-link-status" data-i18n="hr.sheetNotCreated">Belum dibuat otomatis.</div>
+                      <a id="hr-sheet-open-link" class="hr-sheet-open-link hidden" href="#" target="_blank" rel="noopener" data-i18n="hr.sheetOpenLink">Buka Google Sheet</a>
+                    </div>
                   </div>
                   <div class="hr-sheet-actions">
+                    <button type="button" id="hr-sheet-provision-btn" class="hr-cardbox-mini" onclick="provisionGoogleSheet()" data-i18n="hr.sheetProvision">Buat / Sinkronkan Sheet Otomatis</button>
                     <button type="button" id="hr-sheet-test-btn" class="hr-cardbox-mini" onclick="testHrSheetConnection()" data-i18n="hr.sheetTest">Tes Koneksi</button>
-                    <button type="button" id="hr-sheet-save-btn" class="hr-cardbox-mini" onclick="saveHrSheetIntegration()" data-i18n="hr.sheetSave">Simpan Integrasi</button>
+                    <button type="button" id="hr-sheet-save-btn" class="hr-cardbox-mini hidden" onclick="saveHrSheetIntegration()" data-i18n="hr.sheetSave">Simpan Integrasi</button>
                   </div>
                   <div id="hr-sheet-status" class="hr-sheet-status" data-state="idle"></div>
+                  <details class="hr-sheet-advanced">
+                    <summary data-i18n="hr.sheetAdvanced">Opsi lanjutan (Apps Script/Webhook)</summary>
+                    <div class="hr-sheet-grid hr-sheet-advanced-grid">
+                      <div>
+                        <label for="hr-sheet-email-input" class="hr-template-label" data-i18n="hr.sheetEmailLabel">Email akun Google HR</label>
+                        <input type="email" id="hr-sheet-email-input" placeholder="nama@email.com" data-i18n-placeholder="sync.emailPlaceholder">
+                      </div>
+                      <div>
+                        <label for="hr-sheet-webhook-input" class="hr-template-label" data-i18n="hr.sheetEndpointLabel">Web App URL / Sheet endpoint</label>
+                        <input type="url" id="hr-sheet-webhook-input" placeholder="https://script.google.com/macros/s/.../exec" data-i18n-placeholder="hr.sheetEndpointPlaceholder">
+                      </div>
+                      <div>
+                        <label for="hr-sheet-drive-input" class="hr-template-label" data-i18n="hr.sheetDriveLabel">Folder Google Drive HR (opsional)</label>
+                        <input type="url" id="hr-sheet-drive-input" placeholder="https://drive.google.com/drive/folders/..." data-i18n-placeholder="sync.drivePlaceholder">
+                      </div>
+                    </div>
+                  </details>
                   <div class="hr-sheet-tabs">
                     <span class="hr-template-label" data-i18n="hr.sheetTabsTitle">Struktur tab Google Sheet</span>
                     <small class="hr-field-hint" data-i18n="hr.sheetTabsHint">Kolom otomatis menyesuaikan paket aktif dan cardbox yang tampil.</small>

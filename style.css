@@ -3078,3 +3078,29 @@ body[data-app-mode="public_applicant"] .form-change-btn,
 body[data-app-mode="public_applicant"] .hr-back-to-portal,
 body[data-app-mode="public_applicant"] [data-hr-preview-only] { display: none !important; }
 
+
+
+/* Google auto-provision Sheet */
+.hr-google-auth-card{display:grid;gap:12px;padding:14px;border:1px solid var(--glass-border);border-radius:16px;background:rgba(255,255,255,.03);margin-bottom:14px}
+.hr-google-auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hr-google-profile{display:flex;align-items:center;gap:10px;min-width:0}
+.hr-google-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--glass-border);background:rgba(255,255,255,.08)}
+.hr-google-meta{display:grid;gap:2px;min-width:0}
+.hr-google-name{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-google-email{font-size:.8rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-google-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hr-google-connect-btn{padding:10px 14px;font-size:.82rem}
+.hr-google-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:700;background:rgba(var(--accent-rgb,0,186,124),.14);color:var(--accent-color);border:1px solid rgba(var(--accent-rgb,0,186,124),.25)}
+.hr-google-client-id-row{display:grid;gap:6px}
+.hr-google-client-id-row .modal-input{width:100%}
+.hr-sheet-link-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px dashed var(--glass-border);border-radius:14px;margin-bottom:12px;background:rgba(255,255,255,.02)}
+.hr-sheet-link-title{font-size:.82rem;font-weight:700}
+.hr-sheet-link-status{font-size:.78rem;color:var(--text-muted);margin-top:2px}
+.hr-sheet-open-link{font-size:.8rem;font-weight:700;color:var(--accent-color);text-decoration:none;white-space:nowrap}
+.hr-sheet-open-link:hover{text-decoration:underline}
+.hr-sheet-advanced{margin-top:12px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,.02)}
+.hr-sheet-advanced summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:.85rem;color:var(--text-muted);list-style:none}
+.hr-sheet-advanced summary::-webkit-details-marker{display:none}
+.hr-sheet-advanced[open] summary{border-bottom:1px solid var(--glass-border);color:var(--text-main)}
+.hr-sheet-advanced .hr-sheet-config-grid{padding:12px 14px 14px}
+@media (max-width:720px){.hr-sheet-link-card{flex-direction:column;align-items:flex-start}}
