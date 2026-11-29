@@ -1366,7 +1366,9 @@ const I18N = {
     'hr.finishingPortalLink': 'Link portal',
     'hr.cardboxAlignment': 'Cardbox mengikuti {plan} \u00B7 {capability}',
     'hr.sheetIntegrationTitle': 'Kesiapan Google Sheet HR',
-    'hr.sheetIntegrationHint': 'Sambungkan akun Google HR untuk membuat Google Sheet otomatis. Data pelamar dikirim langsung ke Sheet akun Anda (Direct Google API). Untuk Pro/Business, pilih bahasa output Sheet pelamar (ID/EN/中文).',
+    'hr.sheetIntegrationHint': 'Sambungkan akun Google HR Anda. Google Sheet rekap pelamar akan dibuatkan secara otomatis.',
+    'hr.sheetAutoActiveTitle': 'Google Sheet Otomatis Aktif',
+    'hr.googleDisconnect': 'Putuskan / Ganti Akun',
     'hr.googleConnect': 'Sambungkan Akun Google',
     'hr.googleReconnect': 'Sambungkan Ulang',
     'hr.googleDisconnect': 'Putuskan',
@@ -2062,7 +2064,9 @@ const I18N = {
     'hr.finishingPortalLink': 'Portal link',
     'hr.cardboxAlignment': 'Cardboxes follow {plan} \u00B7 {capability}',
     'hr.sheetIntegrationTitle': 'HR Google Sheet readiness',
-    'hr.sheetIntegrationHint': 'Connect the HR Google account to auto-create a Google Sheet. Applicant data is sent directly to your Sheet (Direct Google API). For Pro/Business, choose applicant Sheet output language (ID/EN/中文).',
+    'hr.sheetIntegrationHint': 'Connect your HR Google account. An applicant recap Google Sheet will be created automatically.',
+    'hr.sheetAutoActiveTitle': 'Google Sheet Auto Active',
+    'hr.googleDisconnect': 'Disconnect / Switch Account',
     'hr.googleConnect': 'Connect Google Account',
     'hr.googleReconnect': 'Reconnect',
     'hr.googleDisconnect': 'Disconnect',
@@ -2758,7 +2762,9 @@ const I18N = {
     'hr.finishingPortalLink': '\u5019\u9009\u4EBA\u94FE\u63A5',
     'hr.cardboxAlignment': '\u5361\u7247\u5DF2\u5BF9\u9F50 {plan} \u00B7 {capability}',
     'hr.sheetIntegrationTitle': '\u51C6\u5907\u597D HR Google Sheet \u96C6\u6210',
-    'hr.sheetIntegrationHint': '\u8FDE\u63A5 HR Google \u8D26\u53F7\u4EE5\u81EA\u52A8\u521B\u5EFA Google Sheet\u3002\u5019\u9009\u4EBA\u6570\u636E\u5C06\u76F4\u63A5\u53D1\u9001\u5230\u60A8\u7684 Sheet\uFF08Direct Google API\uFF09\u3002Pro/Business \u53EF\u9009\u62E9\u5019\u9009\u4EBA Sheet \u8F93\u51FA\u8BED\u8A00 (ID/EN/\u4E2D\u6587)\u3002',
+    'hr.sheetIntegrationHint': '\u8FDE\u63A5\u60A8\u7684 HR Google \u8D26\u53F7\u3002\u7CFB\u7EDF\u5C06\u81EA\u52A8\u521B\u5EFA\u5019\u9009\u4EBA\u6C47\u603B Google Sheet\u3002',
+    'hr.sheetAutoActiveTitle': 'Google Sheet \u81EA\u52A8\u5DF2\u6FC0\u6D3B',
+    'hr.googleDisconnect': '\u65AD\u5F00 / \u66F4\u6362\u8D26\u53F7',
     'hr.googleConnect': '\u8FDE\u63A5 Google \u8D26\u53F7',
     'hr.googleReconnect': '\u91CD\u65B0\u8FDE\u63A5',
     'hr.googleDisconnect': '\u65AD\u5F00\u8FDE\u63A5',
@@ -6653,9 +6659,6 @@ function renderSyncStatus() {
   const webhookInput = document.getElementById('sync-webhook-input');
   const gformInput = document.getElementById('sync-gform-input');
   const driveInput = document.getElementById('modal-drive-input') || document.getElementById('sync-drive-input');
-  const sheetEmailInput = document.getElementById('hr-sheet-email-input');
-  const sheetWebhookInput = document.getElementById('hr-sheet-webhook-input');
-  const sheetDriveInput = document.getElementById('hr-sheet-drive-input');
   const sheetOutputLanguage = document.getElementById('hr-sheet-output-language');
   const sheetOutputHint = document.getElementById('hr-sheet-output-language-hint');
   const sheetOutputLocked = getHrTierRank(getHrCapabilityPlan()) < getHrTierRank('pro');
@@ -6665,9 +6668,6 @@ function renderSyncStatus() {
   if (webhookInput && document.activeElement !== webhookInput) webhookInput.value = state.webhookUrl;
   if (gformInput && document.activeElement !== gformInput) gformInput.value = state.gformUrl;
   if (driveInput && document.activeElement !== driveInput) driveInput.value = state.hrDriveFolderUrl;
-  if (sheetEmailInput && document.activeElement !== sheetEmailInput) sheetEmailInput.value = state.googleEmail;
-  if (sheetWebhookInput && document.activeElement !== sheetWebhookInput) sheetWebhookInput.value = state.webhookUrl;
-  if (sheetDriveInput && document.activeElement !== sheetDriveInput) sheetDriveInput.value = state.hrDriveFolderUrl;
   if (clientIdInput && document.activeElement !== clientIdInput) clientIdInput.value = state.googleClientId || '';
   if (sheetOutputLanguage) {
     sheetOutputLanguage.value = state.hrSheetOutputLanguage;
@@ -6711,34 +6711,18 @@ function saveSyncSettings() {
 }
 
 function readHrSheetIntegrationInputs() {
-  const emailInput = document.getElementById('hr-sheet-email-input');
-  const webhookInput = document.getElementById('hr-sheet-webhook-input');
-  const driveInput = document.getElementById('hr-sheet-drive-input');
   const clientIdInput = document.getElementById('hr-google-client-id-input');
-  const email = emailInput ? emailInput.value.trim() : '';
-  const webhook = webhookInput ? webhookInput.value.trim() : '';
-  const drive = driveInput ? driveInput.value.trim() : '';
   const clientId = clientIdInput ? clientIdInput.value.trim() : (state.googleClientId || '');
-  if (!isValidEmail(email) && email) {
-    showToast(t('toast.invalidEmail'));
-    return null;
-  }
-  if (!isValidWebhook(webhook)) {
-    showToast(t('toast.hrSheetInvalid'));
-    return null;
-  }
-  return { email, webhook, drive, clientId };
+  return { email: state.googleEmail || '', webhook: state.webhookUrl || '', drive: state.hrDriveFolderUrl || '', clientId };
 }
 
 function saveHrSheetIntegration() {
   const values = readHrSheetIntegrationInputs();
   if (!values) return;
-  state.googleEmail = values.email || (state.googleAuth && state.googleAuth.email ? state.googleAuth.email : state.googleEmail);
-  state.webhookUrl = values.webhook;
-  state.hrDriveFolderUrl = values.drive;
   state.googleClientId = values.clientId || state.googleClientId || '';
+  state.googleEmail = (state.googleAuth && state.googleAuth.email) ? state.googleAuth.email : state.googleEmail;
   state.hrSheetTested = Boolean(state.hrSheetId && hasGoogleAccount());
-  state.hrSheetTestNote = state.hrSheetTested ? t('hr.sheetAutoReady') : '';
+  state.hrSheetTestNote = state.hrSheetTested ? t('hr.sheetAutoReady') : state.hrSheetTestNote;
   persistSheetSettingsToStorage();
   renderSyncStatus();
   renderHrFinishingSummary();
