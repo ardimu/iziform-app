@@ -85,6 +85,45 @@
     </div>
   </div>
 
+  <section id="support-dashboard" class="support-dashboard" aria-label="Dukung iziForm">
+    <div class="container-shell">
+      <div class="support-dashboard-card">
+        <div class="support-dashboard-head">
+          <div>
+            <span class="support-dashboard-eyebrow" data-i18n="support.topEyebrow">Dukung iziForm</span>
+            <h2 class="support-dashboard-title" data-i18n="support.topTitle">Kalau iziForm membantu kerja kamu, dukungan kecilmu berarti besar buat kami.</h2>
+            <p class="support-dashboard-desc" data-i18n="support.topDesc">Kami ingin iziForm tetap ringan, rapi, dan terus berkembang. Dukunganmu membantu kami merawat produk ini dengan sepenuh hati.</p>
+          </div>
+          <div class="support-dashboard-actions">
+            <a id="support-web-link-top" href="https://checkout.example.com/iziform-support-usd" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="support.topCta">Dukung iziForm</a>
+          </div>
+        </div>
+        <div class="support-dashboard-grid">
+          <article class="support-dash-item">
+            <span class="support-dash-label" data-i18n="support.flowLabel">Alur dukungan</span>
+            <ol class="support-flow-list">
+              <li data-i18n="support.flow1">Pilih cara dukung yang paling nyaman buat kamu.</li>
+              <li data-i18n="support.flow2">Selesaikan dukungan lewat tautan aman yang tersedia.</li>
+              <li data-i18n="support.flow3">Dukunganmu kami pakai untuk merawat, memperbaiki, dan mengembangkan iziForm.</li>
+            </ol>
+          </article>
+          <article class="support-dash-item">
+            <span class="support-dash-label" data-i18n="support.historyLabel">Riwayat pembuatan</span>
+            <div class="support-history-list">
+              <div class="support-history-row"><b data-i18n="support.historyForms">Form dibuat</b><span id="support-history-forms">0</span></div>
+              <div class="support-history-row"><b data-i18n="support.historySheets">Sheet HR siap</b><span id="support-history-sheets">0</span></div>
+              <div class="support-history-row"><b data-i18n="support.historyLast">Aktivitas terakhir</b><span id="support-history-last" data-i18n="support.historyEmpty">Belum ada aktivitas</span></div>
+            </div>
+          </article>
+          <article class="support-dash-item support-dash-story">
+            <span class="support-dash-label" data-i18n="support.storyLabel">Cerita kecil dari kami</span>
+            <p data-i18n="support.storyBody">iziForm lahir dari keinginan sederhana: bikin form yang terasa lebih manusiawi, lebih rapi, dan tetap memberi kendali penuh atas data. Kalau produk ini ikut memudahkan harimu, dukungan kecil darimu jadi semangat besar buat kami terus merawat dan mengembangkannya.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <main class="app-main">
     <div id="dashboard-view" class="dashboard-view">
       <div class="container-shell">
@@ -1078,24 +1117,8 @@
   </main>
 
   <footer class="app-footer">
-    <div class="container-shell footer-inner">
-      <div class="footer-brand">
-        <div class="brand-mark-icon">iF</div>
-        <div>
-          <strong>iziForm</strong>
-          <p data-i18n="footer.desc">Form berkelas, data tetap di Google Sheet Anda.</p>
-        </div>
-      </div>
-      <div class="footer-links">
-        <a href="#kategori" onclick="openMainSection('kategori'); return false;" data-i18n="nav.categories">Kategori</a>
-        <a href="#panel-keamanan" onclick="openInfoPanel('security'); return false;" data-i18n="nav.security">Keamanan</a>
-        <a href="#panel-cara" onclick="openInfoPanel('how'); return false;" data-i18n="nav.how">Cara Pakai</a>
-        <a href="#panel-demo" onclick="openInfoPanel('demo'); return false;" data-i18n="nav.demo">Demo</a>
-        <a href="#harga" onclick="openMainSection('harga'); return false;" data-i18n="nav.pricing">Harga</a>
-        <a href="#faq" onclick="openMainSection('faq'); return false;" data-i18n="nav.faq">FAQ</a>
-        <button type="button" class="footer-support-btn" onclick="openSupportModal()" data-i18n="qris.supportButton">Dukung Kami</button>
-      </div>
-      <span class="footer-copy" data-i18n="footer.copy">&copy; 2026 iziForm. Dibuat untuk form yang lebih manusiawi.</span>
+    <div class="container-shell footer-inner footer-inner-simple">
+      <span class="footer-copy" data-i18n="footer.copy">© 2026 made by iziForm for trusted form.</span>
     </div>
   </footer>
 

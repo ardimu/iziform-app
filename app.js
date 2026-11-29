@@ -1679,7 +1679,7 @@ const I18N = {
     'form.noDocument': 'Belum ada dokumen dipilih',
     'form.linkPrefix': 'Link: {value}',
     'footer.desc': 'Form berkelas, data tetap di Google Sheet Anda.',
-    'footer.copy': '\u00A9 2026 iziForm. Dibuat untuk form yang lebih manusiawi.',
+    'footer.copy': '© 2026 made by iziForm for trusted form.',
     'modal.eyebrow': 'Pengaturan Akun & Sheet',
     'modal.title': 'Hubungkan Google Sheet Anda',
     'modal.desc': 'Isi identitas email Google, tautan form, dan webhook Apps Script. Data submission dikirim ke webhook ini.',
@@ -1698,6 +1698,22 @@ const I18N = {
     'success.simulated': 'Simulasi',
     'success.failed': 'Gagal',
     'qris.supportButton': 'Dukung Kami',
+    'support.topEyebrow': 'Dukung iziForm',
+    'support.topTitle': 'Kalau iziForm membantu kerja kamu, dukungan kecilmu berarti besar buat kami.',
+    'support.topDesc': 'Kami ingin iziForm tetap ringan, rapi, dan terus berkembang. Dukunganmu membantu kami merawat produk ini dengan sepenuh hati.',
+    'support.topCta': 'Dukung iziForm',
+    'support.flowLabel': 'Alur dukungan',
+    'support.flow1': 'Pilih cara dukung yang paling nyaman buat kamu.',
+    'support.flow2': 'Selesaikan dukungan lewat tautan aman yang tersedia.',
+    'support.flow3': 'Dukunganmu kami pakai untuk merawat, memperbaiki, dan mengembangkan iziForm.',
+    'support.historyLabel': 'Riwayat pembuatan',
+    'support.historyForms': 'Form dibuat',
+    'support.historySheets': 'Sheet HR siap',
+    'support.historyLast': 'Aktivitas terakhir',
+    'support.historyEmpty': 'Belum ada aktivitas',
+    'support.storyLabel': 'Cerita kecil dari kami',
+    'support.storyBody': 'iziForm lahir dari keinginan sederhana: bikin form yang terasa lebih manusiawi, lebih rapi, dan tetap memberi kendali penuh atas data. Kalau produk ini ikut memudahkan harimu, dukungan kecil darimu jadi semangat besar buat kami terus merawat dan mengembangkannya.',
+
     'qris.supportNote': 'Dukungan sukarela, tidak memengaruhi fitur.',
     'qris.eyebrow': 'Dukungan Sukarela',
     'qris.title': 'Dukung Kami',
@@ -2375,7 +2391,7 @@ const I18N = {
     'form.noDocument': 'No document selected yet',
     'form.linkPrefix': 'Link: {value}',
     'footer.desc': 'Elegant forms, with data kept in your Google Sheet.',
-    'footer.copy': '\u00A9 2026 iziForm. Built for more human forms.',
+    'footer.copy': '© 2026 made by iziForm for trusted form.',
     'modal.eyebrow': 'Account & Sheet settings',
     'modal.title': 'Connect your Google Sheet',
     'modal.desc': 'Fill in your Google email, form link, and Apps Script webhook. Submission data is sent to this webhook.',
@@ -2392,6 +2408,22 @@ const I18N = {
     'success.simulated': 'Simulation',
     'success.failed': 'Failed',
     'qris.supportButton': 'Support Us',
+    'support.topEyebrow': 'Support iziForm',
+    'support.topTitle': 'If iziForm helps your work, your small support means a lot to us.',
+    'support.topDesc': 'We want iziForm to stay light, clean, and always growing. Your support helps us care for this product with heart.',
+    'support.topCta': 'Support iziForm',
+    'support.flowLabel': 'How support works',
+    'support.flow1': 'Pick the support option that feels most comfortable for you.',
+    'support.flow2': 'Complete your support through the secure link available.',
+    'support.flow3': 'We use your support to maintain, improve, and grow iziForm.',
+    'support.historyLabel': 'Creation history',
+    'support.historyForms': 'Forms created',
+    'support.historySheets': 'HR sheets ready',
+    'support.historyLast': 'Latest activity',
+    'support.historyEmpty': 'No activity yet',
+    'support.storyLabel': 'A little story from us',
+    'support.storyBody': 'iziForm started from a simple wish: make forms feel more human, cleaner, and keep data fully in your control. If this product makes your day easier, your small support gives us big energy to keep caring for and growing it.',
+
     'qris.supportNote': 'Voluntary support, does not affect any feature.',
     'qris.eyebrow': 'Voluntary support',
     'qris.title': 'Support Us',
@@ -3097,7 +3129,7 @@ const I18N = {
     'form.noDocument': '\u672A\u9644\u52A0\u6587\u6863',
     'form.linkPrefix': '\u94FE\u63A5\uFF1A{value}',
     'footer.desc': '\u4F18\u96C5\u7684\u8868\u5355\u4F53\u9A8C\uFF0C\u6570\u636E\u76F4\u8FBE\u60A8\u7684 Google Sheet\u3002',
-    'footer.copy': '\u00A9 2026 iziForm\u3002\u4FDD\u7559\u6240\u6709\u6743\u5229\u3002',
+    'footer.copy': '© 2026 made by iziForm for trusted form.',
     'footer.privacy': '\u9690\u79C1\u653F\u7B56',
     'modal.title': '\u8FDE\u63A5 Google Sheet',
     'modal.desc': '\u8F93\u5165 Google \u90AE\u7BB1\u5E76\u7C98\u8D34 Apps Script Webhook\uFF0C\u4F7F\u63D0\u4EA4\u6570\u636E\u76F4\u63A5\u53D1\u9001\u5230\u60A8\u7684 Sheet\u3002\u7559\u7A7A Webhook \u5C06\u4FDD\u6301\u6A21\u62DF\u6A21\u5F0F\u3002',
@@ -3116,6 +3148,22 @@ const I18N = {
     'success.simulated': '\u6A21\u62DF',
     'success.close': '\u8FD4\u56DE\u9996\u9875',
     'qris.supportButton': '\u626B\u63CF QR \u652F\u6301',
+    'support.topEyebrow': '\u652F\u6301 iziForm',
+    'support.topTitle': '\u5982\u679C iziForm \u5BF9\u4F60\u7684\u5DE5\u4F5C\u6709\u5E2E\u52A9\uFF0C\u4F60\u7684\u4E00\u70B9\u652F\u6301\u5BF9\u6211\u4EEC\u610F\u4E49\u5F88\u5927\u3002',
+    'support.topDesc': '\u6211\u4EEC\u5E0C\u671B iziForm \u4FDD\u6301\u8F7B\u76C8\u3001\u6574\u6D01\uFF0C\u5E76\u6301\u7EED\u6210\u957F\u3002\u4F60\u7684\u652F\u6301\u80FD\u5E2E\u52A9\u6211\u4EEC\u7528\u5FC3\u6253\u78E8\u8FD9\u4E2A\u4EA7\u54C1\u3002',
+    'support.topCta': '\u652F\u6301 iziForm',
+    'support.flowLabel': '\u652F\u6301\u6D41\u7A0B',
+    'support.flow1': '\u9009\u62E9\u4F60\u6700\u8212\u670D\u7684\u652F\u6301\u65B9\u5F0F\u3002',
+    'support.flow2': '\u901A\u8FC7\u53EF\u7528\u7684\u5B89\u5168\u94FE\u63A5\u5B8C\u6210\u652F\u6301\u3002',
+    'support.flow3': '\u6211\u4EEC\u4F1A\u628A\u4F60\u7684\u652F\u6301\u7528\u4E8E\u7EF4\u62A4\u3001\u4F18\u5316\u548C\u53D1\u5C55 iziForm\u3002',
+    'support.historyLabel': '\u521B\u5EFA\u8BB0\u5F55',
+    'support.historyForms': '\u5DF2\u521B\u5EFA\u8868\u5355',
+    'support.historySheets': '\u5DF2\u5C31\u7EEA\u7684 HR Sheet',
+    'support.historyLast': '\u6700\u8FD1\u6D3B\u52A8',
+    'support.historyEmpty': '\u6682\u65E0\u6D3B\u52A8',
+    'support.storyLabel': '\u6765\u81EA\u6211\u4EEC\u7684\u5C0F\u6545\u4E8B',
+    'support.storyBody': 'iziForm \u6E90\u4E8E\u4E00\u4E2A\u7B80\u5355\u7684\u613F\u671B\uFF1A\u8BA9\u8868\u5355\u66F4\u6709\u6E29\u5EA6\u3001\u66F4\u6574\u6D01\uFF0C\u5E76\u8BA9\u6570\u636E\u59CB\u7EC8\u638C\u63E1\u5728\u4F60\u624B\u4E2D\u3002\u5982\u679C\u5B83\u8BA9\u4F60\u7684\u4E00\u5929\u66F4\u8F7B\u677E\uFF0C\u4F60\u7684\u4E00\u70B9\u652F\u6301\u5C31\u662F\u6211\u4EEC\u7EE7\u7EED\u7528\u5FC3\u6253\u78E8\u548C\u6210\u957F\u7684\u52A8\u529B\u3002',
+
     'qris.supportNote': '\u652F\u6301 iziForm \u7EE7\u7EED\u6210\u957F\u3002',
     'qris.eyebrow': '\u901A\u8FC7 QRIS \u652F\u6301',
     'qris.title': '\u652F\u6301 iziForm',
@@ -6591,6 +6639,32 @@ function setStatusDot(element, active) {
   element.classList.toggle('active', active);
 }
 
+function getSupportHistorySnapshot() {
+  try {
+    const raw = localStorage.getItem(SHEET_SETTINGS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const hasSheet = Boolean((parsed && (parsed.hrSheetId || parsed.hrSheetUrl)) || state.hrSheetId || state.hrSheetUrl);
+    const hasForm = Boolean((parsed && (parsed.googleAuth && parsed.googleAuth.connected)) || hasGoogleAccount() || state.hrSheetProvisionedAt);
+    const last = state.hrSheetProvisionedAt || (parsed && parsed.hrSheetProvisionedAt) || '';
+    return { forms: hasForm ? 1 : 0, sheets: hasSheet ? 1 : 0, last };
+  } catch (_) {
+    return { forms: hasGoogleAccount() ? 1 : 0, sheets: (state.hrSheetId ? 1 : 0), last: state.hrSheetProvisionedAt || '' };
+  }
+}
+
+function renderSupportDashboard() {
+  const snap = getSupportHistorySnapshot();
+  const forms = document.getElementById('support-history-forms');
+  const sheets = document.getElementById('support-history-sheets');
+  const last = document.getElementById('support-history-last');
+  if (forms) forms.textContent = String(snap.forms);
+  if (sheets) sheets.textContent = String(snap.sheets);
+  if (last) last.textContent = snap.last ? new Date(snap.last).toLocaleString(state.currentLanguage === 'en' ? 'en-US' : (state.currentLanguage === 'zh' ? 'zh-CN' : 'id-ID')) : t('support.historyEmpty');
+  const topLink = document.getElementById('support-web-link-top');
+  const supportLink = document.getElementById('support-web-link');
+  if (topLink && supportLink && supportLink.href) topLink.href = supportLink.href;
+}
+
 function renderSyncStatus() {
   const emailReady = isValidEmail(state.googleEmail) || Boolean(state.googleAuth && state.googleAuth.connected && state.googleAuth.email);
   const sheetReady = Boolean(state.hrSheetId || state.webhookUrl);
@@ -6631,6 +6705,7 @@ function renderSyncStatus() {
   renderHrSheetTabsPreview();
   renderGoogleAuthUi();
   renderHrSheetLinkUi();
+  renderSupportDashboard();
 
   const emailInput = document.getElementById('sync-email-input');
   const webhookInput = document.getElementById('sync-webhook-input');
