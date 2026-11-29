@@ -5204,19 +5204,21 @@ function renderHrPackageStatus() {
   const meta = getHrPackageMeta(plan);
   const copy = getHrPackageStatusCopy(active, plan);
   const status = document.getElementById('hr-package-status');
+  const activeLabel = `${meta.tier} aktif`;
   if (status) {
     status.dataset.plan = plan;
     const label = document.getElementById('hr-package-status-label');
     const detail = document.getElementById('hr-package-status-detail');
-    const badge = document.getElementById('hr-package-status-badge');
-    if (label) label.textContent = copy.label;
+    if (label) label.textContent = activeLabel;
     if (detail) detail.textContent = copy.detail;
-    if (badge) badge.textContent = active
-      ? t('hr.packageBadgeActive', { plan: meta.tier })
-      : t('hr.packageFreeLabel');
+  }
+  const badge = document.getElementById('hr-package-status-badge');
+  if (badge) {
+    badge.textContent = activeLabel;
+    badge.dataset.plan = plan;
   }
   const changeButton = document.getElementById('hr-package-change-btn');
-  if (changeButton) changeButton.classList.toggle('hidden', !active || plan === 'free');
+  if (changeButton) { changeButton.classList.add('hidden'); changeButton.style.display = 'none'; }
   document.querySelectorAll('[data-hr-package-plan]').forEach((card) => {
     card.classList.toggle('is-active', active && card.getAttribute('data-hr-package-plan') === plan);
   });
@@ -5226,12 +5228,7 @@ function renderHrPackageStatus() {
     button.setAttribute('aria-pressed', String(selected));
   });
   const freeChip = document.getElementById('hr-free-try-btn');
-  if (freeChip) {
-    const isFree = active && plan === 'free';
-    freeChip.classList.toggle('is-active', isFree);
-    freeChip.textContent = isFree ? t('hr.packageFreeChip') : t('hr.packageFreeSwitch');
-    freeChip.setAttribute('aria-pressed', String(isFree));
-  }
+  if (freeChip) { freeChip.classList.add('hidden'); freeChip.style.display = 'none'; }
   const dashboardBadge = document.getElementById('hr-package-dashboard-badge');
   if (dashboardBadge) dashboardBadge.textContent = active
     ? t('hr.packageBadgeActive', { plan: meta.tier })

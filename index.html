@@ -752,23 +752,20 @@
               <section id="hr-pricing-compact" class="hr-pricing-compact">
                 <div class="hr-pricing-head hr-pricing-head-row">
                   <div class="hr-pricing-head-left">
-                    <span class="hr-price-label" data-i18n="pricing.free">Free</span>
-                    <button type="button" onclick="activateHrFreeMode()" id="hr-free-try-btn" class="hr-free-chip" data-i18n="hr.packageFreeChip">Free aktif</button>
+                    <span class="hr-package-status-badge hr-package-status-badge-single" id="hr-package-status-badge" data-plan="free">Free aktif</span>
                   </div>
                   <div class="payment-switch payment-switch-compact hr-pricing-currency-switch" role="group" data-i18n-aria="payment.aria" aria-label="Pilih metode pembayaran dan mata uang">
                     <button type="button" id="hr-payment-idr-btn" class="payment-option active" aria-pressed="true" onclick="setPaymentMethod('idr')" data-i18n="payment.idr">QRIS · IDR</button>
                     <button type="button" id="hr-payment-usd-btn" class="payment-option" aria-pressed="false" onclick="setPaymentMethod('usd')" data-i18n="payment.usd">Global · USD</button>
                   </div>
                 </div>
-                <div class="hr-package-status" id="hr-package-status" data-plan="draft">
+                <div class="hr-package-status hr-package-status-compact" id="hr-package-status" data-plan="free">
                   <span class="hr-package-status-dot" aria-hidden="true"></span>
                   <span class="hr-package-status-copy">
-                    <b id="hr-package-status-label">Free</b>
+                    <b id="hr-package-status-label">Free aktif</b>
                     <i id="hr-package-status-detail">1 form aktif · 50 respon/bulan · Google Sheet milik HR · watermark iziForm.</i>
                     <i id="hr-package-capability-detail" class="hr-package-capability-detail"></i>
                   </span>
-                  <span class="hr-package-status-badge" id="hr-package-status-badge">—</span>
-                  <button type="button" id="hr-package-change-btn" class="hr-package-change-btn hidden" data-i18n="hr.packageChange">Ubah paket</button>
                 </div>
                 <div class="hr-pricing-mini-grid">
                   <article class="hr-pricing-mini-card" data-hr-package-plan="pro">

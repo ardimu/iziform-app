@@ -2977,9 +2977,12 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-package-status-copy b { font-size: 0.6875rem; font-weight: 900; color: var(--text-headline); }
 .hr-package-status-copy i { margin-top: 0.15rem; font-size: 0.5625rem; font-style: normal; line-height: 1.45; color: var(--text-faint); overflow-wrap: anywhere; }
 .hr-package-capability-detail { color: var(--accent-color) !important; font-weight: 800; }
-.hr-package-status-badge { padding: 0.2rem 0.5rem; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--border-subtle); color: var(--text-faint); font-size: 0.5625rem; font-weight: 900; }
-.hr-package-status[data-plan="business"] .hr-package-status-badge { background: var(--accent-color); border-color: transparent; color: var(--accent-contrast, #ffffff); }
-.hr-package-status[data-plan="pro"] .hr-package-status-badge { border-color: var(--accent-ring); color: var(--accent-color); }
+.hr-package-status-badge { padding: 0.35rem 0.7rem; border-radius: 0.6rem; background: var(--surface-raised); border: 1px solid var(--border-subtle); color: var(--text-body); font-size: 0.6875rem; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 36px; }
+.hr-package-status-badge-single { box-shadow: none; }
+.hr-package-status-badge[data-plan="pro"], .hr-package-status-badge[data-plan="business"], .hr-package-status-badge[data-plan="free"] { border-color: var(--accent-ring); color: var(--accent-color); background: rgba(var(--accent-rgb,0,186,124),0.08); }
+.hr-package-status-compact { padding: 0.7rem 0.85rem; border-radius: 0.85rem; }
+.hr-package-status-compact .hr-package-status-copy b { font-size: 0.75rem; }
+.hr-package-status-compact .hr-package-status-copy i { font-size: 0.6875rem; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .hr-recap-table tbody tr.is-updated { animation: none; }
 }
@@ -3208,3 +3211,5 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
   .display-menu { padding: 0.85rem; }
   .style-chip { font-size: 0.6875rem; }
 }
+
+.hr-package-change-btn { display: none !important; }
