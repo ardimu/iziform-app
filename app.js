@@ -2832,7 +2832,7 @@ const I18N = {
     'sync.sendSimulated': 'Webhook \u4E3A\u7A7A \u2014 \u5DF2\u5728\u672C\u5730\u8BB0\u5F55\u63D0\u4EA4\u3002',
     'sync.sendOk': 'JSON \u5DF2\u6210\u529F\u53D1\u9001\u5230\u60A8\u7684 Google Sheet Webhook\u3002',
     'sync.sendHttpError': '\u7AEF\u70B9\u62D2\u7EDD\u4E86 Webhook\uFF08HTTP {status}\uFF09\u3002',
-    'sync.sendAuthHint': '\u8BF7\u68C0\u67E5 Apps Script 部\u7F72\u6743\u9650\uFF0C\u6216\u5728\u4F1A\u8BDD\u8FC7\u671F\u65F6\u91CD\u65B0\u8FDE接 Google 账号。',
+    'sync.sendAuthHint': '\u8BF7\u68C0\u67E5 Apps Script \u90E8\u7F72\u6743\u9650\uFF0C\u6216\u5728\u4F1A\u8BDD\u8FC7\u671F\u65F6\u91CD\u65B0\u8FDE\u63A5 Google \u8D26\u53F7\u3002',
     'sync.sendUnreachable': '\u65E0\u6CD5\u8BBF\u95EE Webhook \u2014 \u8BF7\u68C0\u67E5 URL\u3001\u8BBF\u95EE\u6743\u9650\u6216 Apps Script CORS\u3002',
     'security.eyebrow': '\u6570\u636E\u5B89\u5168\u4E0E\u6240\u6709\u6743',
     'security.title': '\u60A8\u7684\u6570\u636E\u7531\u60A8\u638C\u63A7\u3002',
