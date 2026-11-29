@@ -1275,6 +1275,7 @@ const I18N = {
     'hr.packageChange': 'Ubah paket',
     'hr.packageContinue': '\u7EE7\u7EED\u6B64\u5957\u9910',
     'hr.packageContinueCheckout': '\u524D\u5F80 HR \u8BBE\u7F6E',
+    'hr.packageFreeContinue': 'Lanjutkan dengan Free',
     'hr.packageModalEyebrow': 'Setup Paket HR',
     'hr.packageModalTitle': 'Setup {tier} Tier',
     'hr.packageModalDesc': 'Periksa ringkasan paket dan tujuan penyimpanan sebelum form HR dinyatakan siap.',
@@ -1623,6 +1624,8 @@ const I18N = {
     'success.title': 'Form berhasil dikirim!',
     'success.desc': 'Payload JSON jawaban responden dikirim ke webhook Google Sheet yang Anda simpan. Jika webhook kosong, statusnya adalah simulasi lokal.',
     'success.summary': 'Data Ringkasan:',
+    'success.summaryPreparing': 'Nama: Nadia Utami \u2022 Status: Menyiapkan',
+    'success.syncWaiting': 'Status sync: menunggu pengiriman...',
     'success.respondent': 'Responden: {name} \u2022 Form: {form}',
     'success.sending': 'Status sync: menyiapkan payload...',
     'success.statusPrefix': 'Status sync: ',
@@ -1944,6 +1947,7 @@ const I18N = {
     'hr.packageChange': 'Change package',
     'hr.packageContinue': 'Continue this package',
     'hr.packageContinueCheckout': 'Continue to HR setup',
+    'hr.packageFreeContinue': 'Continue with Free',
     'hr.packageModalEyebrow': 'HR Package Setup',
     'hr.packageModalTitle': '{tier} Tier setup',
     'hr.packageModalDesc': 'Review the package summary and storage destination before marking the HR form ready.',
@@ -2613,8 +2617,9 @@ const I18N = {
     'hr.packageChange': '\u66F4\u6539\u5957\u9910',
     'hr.packageContinue': '\u4FDD\u5B58\u5E76\u9884\u89C8\u8868\u5355',
     'hr.packageContinueCheckout': '\u524D\u5F80\u652F\u4ED8\u5E76\u6253\u5F00 Portal HR',
+    'hr.packageFreeContinue': '\u7EE7\u7EED\u4F7F\u7528\u514D\u8D39\u7248',
     'hr.packageModalEyebrow': 'HR \u5957\u9910\u542F\u7528',
-    'hr.packageModalTitle': '{plan} \u5957\u9910\u5DF2\u9009',
+    'hr.packageModalTitle': '\u8BBE\u7F6E {tier} \u5957\u9910',
     'hr.packageModalDesc': '\u586B\u5199 HR \u6570\u636E\u5E76\u786E\u8BA4\u5B58\u50A8\uFF0C\u4EE5\u4FBF\u5019\u9009\u4EBA\u56DE\u590D\u8FDB\u5165\u60A8\u7684 Google Sheet\u3002',
     'hr.packageCompany': '\u516C\u53F8 / \u54C1\u724C\u540D\u79F0',
     'hr.packageCompanyPlaceholder': '\u4F7F\u7528 HR \u8BBE\u7F6E\u4E2D\u7684\u516C\u53F8\u540D\u79F0\u6216\u624B\u52A8\u586B\u5199',
@@ -3278,6 +3283,8 @@ function setLanguage(lang, options = {}) {
   renderHrRecapGuide();
   renderHrRecap();
   renderHrFinishingSummary();
+  renderCheckoutPayment();
+  if (typeof renderHrPackageModalTier === "function") renderHrPackageModalTier();
   if (!silent) showToast(t('toast.language', { name: LANGUAGE_LABELS[lang] || lang.toUpperCase() }));
 }
 

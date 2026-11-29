@@ -1106,7 +1106,7 @@
         <div>
           <label for="modal-webhook-input" class="modal-label" data-i18n="sync.webhookUrl">Google Sheet Webhook URL</label>
           <input type="url" id="modal-webhook-input" class="modal-input modal-input-plain" data-i18n-placeholder="sync.webhookPlaceholder" placeholder="https://script.google.com/macros/s/.../exec">
-          <p id="paste-sync-status" class="modal-hint">Webhook: belum diisi (mode simulasi)</p>
+          <p id="paste-sync-status" class="modal-hint" data-i18n="sync.pasteSimulated">Webhook: belum diisi (mode simulasi)</p>
         </div>
         <div>
           <label for="modal-drive-input" class="modal-label" data-i18n="sync.driveFolder">Folder Google Drive HR (opsional)</label>
@@ -1130,8 +1130,8 @@
 
       <div class="summary-card">
         <p class="summary-title" data-i18n="success.summary">Data Ringkasan:</p>
-        <p class="summary-text" id="summary-payload-text">Nama: Nadia Utami • Status: Menyiapkan</p>
-        <p class="sync-status-text" id="sync-status-text">Status sync: menunggu pengiriman...</p>
+        <p class="summary-text" id="summary-payload-text" data-i18n="success.summaryPreparing">Nama: Nadia Utami • Status: Menyiapkan</p>
+        <p class="sync-status-text" id="sync-status-text" data-i18n="success.syncWaiting">Status sync: menunggu pengiriman...</p>
         <p class="sync-status-text success-sheet-status" id="success-sheet-status"></p>
         <p class="success-applicant-link" id="success-applicant-link"></p>
       </div>
@@ -1225,7 +1225,7 @@
 
       <div class="checkout-actions">
         <button id="checkout-confirm-btn" class="modal-primary" data-i18n="qris.confirm">Saya sudah transfer</button>
-        <button type="button" id="hr-package-continue-checkout-btn" data-hr-package-trigger="checkout" class="modal-secondary">Lanjutkan ke setup HR</button>
+        <button type="button" id="hr-package-continue-checkout-btn" data-hr-package-trigger="checkout" class="modal-secondary" data-i18n="hr.packageContinueCheckout">Lanjutkan ke setup HR</button>
       </div>
     </div>
   </div>
@@ -1247,7 +1247,7 @@
     <div class="modal-card modal-card-wide hr-package-modal">
       <button type="button" data-hr-package-close class="modal-close" data-i18n-aria="common.close" aria-label="Tutup">&#10005;</button>
       <span class="modal-eyebrow" data-i18n="hr.packageModalEyebrow">Setup Paket HR</span>
-      <h3 class="modal-title">Setup Paket HR</h3>
+        <h3 class="modal-title" data-i18n="hr.packageModalTitle">Setup Paket HR</h3>
       <p class="modal-description" data-i18n="hr.packageModalDesc">Periksa ringkasan paket dan tujuan penyimpanan sebelum form HR dinyatakan siap.</p>
       <p id="hr-package-tier-prompt" class="hr-tier-note hr-package-tier-prompt hidden"></p>
 
@@ -1283,7 +1283,7 @@
         <p id="hr-package-error" class="hr-package-error hidden"></p>
         <div class="hr-package-actions">
           <button type="button" data-hr-package-close class="modal-secondary" data-i18n="common.cancel">Batal</button>
-          <button type="button" id="hr-package-confirm-btn" class="modal-primary">Free Tier, Continue</button>
+          <button type="button" id="hr-package-confirm-btn" class="modal-primary" data-i18n="hr.packageFreeContinue">Free Tier, Continue</button>
         </div>
       </div>
 
@@ -1328,7 +1328,7 @@
         <button type="button" id="hr-finishing-preview-btn" class="modal-primary" data-i18n="hr.finishingPreview">Lihat Portal Pelamar</button>
         <button type="button" id="hr-finishing-copy-btn" class="modal-secondary" data-i18n="hr.finishingCopy">Salin Link Form</button>
         <button type="button" id="hr-finishing-back-btn" class="modal-secondary" data-i18n="hr.finishingBack">Kembali ke Pengaturan HR</button>
-        <button type="button" id="hr-finishing-activate-btn" class="hr-finishing-activate">Free Tier, Continue</button>
+            <button type="button" id="hr-finishing-activate-btn" class="hr-finishing-activate" data-i18n="hr.packageFreeContinue">Free Tier, Continue</button>
       </div>
 
     </div>
