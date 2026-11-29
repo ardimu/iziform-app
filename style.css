@@ -2049,6 +2049,15 @@ body[data-preset="recruit"] .hr-career-ribbon { display: flex; }
 .cv-match-track span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-color), #fbbf24); }
 .cv-meta { margin-top: 0.2rem; font-size: 0.6875rem; line-height: 1.6; color: var(--text-faint); overflow-wrap: anywhere; }
 .cv-meta b { color: var(--text-headline); }
+.cv-score-status { font-size:1.25rem; letter-spacing:-0.02em; }
+.cv-analysis-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.6rem; margin-top:0.85rem; }
+.cv-analysis-grid-simple { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cv-analysis-card { padding:0.75rem; border-radius:0.85rem; background:color-mix(in srgb, var(--surface-raised, #fff) 72%, transparent); border:1px solid var(--border-subtle); min-width:0; }
+.cv-analysis-card b { display:block; font-size:0.625rem; font-weight:900; letter-spacing:.03em; text-transform:uppercase; color:var(--text-faint); margin-bottom:0.35rem; }
+.cv-analysis-card p, .cv-analysis-card li { font-size:0.6875rem; line-height:1.55; color:var(--text-body); overflow-wrap:anywhere; }
+.cv-analysis-card ul { margin:0; padding-left:1rem; display:grid; gap:0.2rem; }
+.cv-disclaimer { margin-top:0.85rem; padding-top:0.7rem; border-top:1px solid var(--border-subtle); font-size:0.625rem; line-height:1.55; color:var(--text-faint); }
+@media (max-width:860px){ .cv-analysis-grid,.cv-analysis-grid-simple { grid-template-columns:1fr; } }
 
 .question-nav-row {
   padding: 0.65rem 0.8rem;

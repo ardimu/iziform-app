@@ -187,11 +187,11 @@
               <span class="price-name" data-i18n="pricing.pro">Pro</span>
               <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
               <span class="price-amount-wrap">
-                <s class="price-old" id="pro-old-price">Rp50rb</s>
-                <span class="price-new" id="pro-price">Rp29rb</span>
-                <small class="price-period" id="pro-period">/form</small>
+                <s class="price-old" id="pro-old-price">Rp49.000</s>
+                <span class="price-new" id="pro-price">Rp29.000</span>
+                <small class="price-period" id="pro-period">/bulan</small>
               </span>
-              <span class="price-scope" id="pro-scope">Sekali Pakai</span>
+              <span class="price-scope" id="pro-scope">/bulan</span>
               <ul id="pro-benefits"><li>Respon Tanpa Batas</li><li>Hapus Watermark iziForm</li><li>PDF CV Auto-Fill</li><li>Semua Tipe Input</li><li>Branding Kustom</li></ul>
               <button type="button" id="pro-cta" class="btn btn-primary btn-block">Pilih Pro</button>
             </article>
@@ -200,11 +200,11 @@
               <span class="price-name" data-i18n="pricing.business">Business</span>
               <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
               <span class="price-amount-wrap">
-                <s class="price-old" id="business-old-price">Rp150rb</s>
-                <span class="price-new" id="business-price">Rp99rb</span>
-                <small class="price-period" id="business-period">/proyek</small>
+                <s class="price-old" id="business-old-price">Rp99.000</s>
+                <span class="price-new" id="business-price">Rp69.000</span>
+                <small class="price-period" id="business-period">/bulan</small>
               </span>
-              <span class="price-scope" id="business-scope">Sekali Pakai</span>
+              <span class="price-scope" id="business-scope">/bulan</span>
               <ul id="business-benefits"><li>Semua Fitur PRO + AI Candidate Match Score &amp; Ranking</li><li>Akses Multi-Admin/Tim</li><li>Multi-Form 1 Proyek</li><li>Prioritas Support</li></ul>
               <button type="button" id="business-cta" class="btn btn-primary btn-block">Pilih Business</button>
             </article>
@@ -611,9 +611,10 @@
                       <option value="high" data-i18n="cv.levelHigh">Tinggi</option>
                     </select>
                   </label>
-                  <label class="hr-form-field">
-                    <span data-i18n="hr.skills">Skill / tools utama</span>
-                    <input type="text" id="hr-skills-input" oninput="updateHrRequirement('skills', this.value)">
+                  <label class="hr-form-field hr-form-wide">
+                    <span data-i18n="hr.skills">Kata kunci / skill utama</span>
+                    <input type="text" id="hr-skills-input" data-i18n-placeholder="hr.skillsPlaceholder" placeholder="Contoh: React, Node.js, SQL, Komunikasi" oninput="updateHrRequirement('skills', this.value)">
+                    <small class="field-hint" data-i18n="hr.skillsHint">Pisahkan dengan koma untuk skor kecocokan yang lebih akurat.</small>
                   </label>
                   <label class="hr-form-field hr-form-wide">
                     <span data-i18n="hr.mustHave">Syarat mutlak / wajib</span>
@@ -650,8 +651,12 @@
                     <textarea id="hr-screening-input" rows="3" oninput="updateHrRequirement('screening', this.value)"></textarea>
                   </label>
                   <label class="hr-form-field">
-                    <span data-i18n="hr.minYears">Minimal tahun pengalaman</span>
-                    <input type="text" id="hr-min-years-input" oninput="updateHrRequirement('minYears', this.value)">
+                    <span data-i18n="hr.minYears">Minimal pengalaman (tahun)</span>
+                    <input type="number" min="0" max="50" step="1" id="hr-min-years-input" data-i18n-placeholder="hr.minYearsPlaceholder" placeholder="Contoh: 3" oninput="updateHrRequirement('minYears', this.value)">
+                  </label>
+                  <label class="hr-form-field">
+                    <span data-i18n="hr.educationField">Pendidikan / bidang yang diharapkan</span>
+                    <input type="text" id="hr-education-field-input" data-i18n-placeholder="hr.educationFieldPlaceholder" placeholder="Contoh: S1 Informatika, Teknik Industri" oninput="updateHrRequirement('educationField', this.value)">
                   </label>
                 </div>
               </div>
@@ -836,10 +841,10 @@
                     <strong class="hr-pricing-mini-name" data-i18n="hr.pricingTitle">Pro</strong>
                     <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
                     <span class="price-amount-wrap hr-pricing-amount">
-                      <del class="price-old" id="hr-price-old">Rp79.000</del>
-                      <strong class="price-new" id="hr-price-new">Rp49.000</strong>
+                      <del class="price-old" id="hr-price-old">Rp49.000</del>
+                      <strong class="price-new" id="hr-price-new">Rp29.000</strong>
                     </span>
-                    <span class="hr-pricing-scope" data-i18n="pricing.singlePass">Sekali Pakai</span>
+                    <span class="hr-pricing-scope" data-i18n="pricing.perMonth">/bulan</span>
                     <ul class="hr-pricing-benefits">
                       <li data-i18n="hr.benefitPortal">Portal lamaran Portal Kandidat aktif</li>
                       <li data-i18n="hr.benefitCv">Auto-fill PDF CV + kecocokan Tinggi/Sedang/Rendah</li>
@@ -852,10 +857,10 @@
                     <strong class="hr-pricing-mini-name" data-i18n="pricing.business">Business</strong>
                     <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
                     <span class="price-amount-wrap hr-pricing-amount">
-                      <del class="price-old" id="hr-business-price-old">Rp150.000</del>
-                      <strong class="price-new" id="hr-business-price-new">Rp99.000</strong>
+                      <del class="price-old" id="hr-business-price-old">Rp99.000</del>
+                      <strong class="price-new" id="hr-business-price-new">Rp69.000</strong>
                     </span>
-                    <span class="hr-pricing-scope" data-i18n="pricing.singlePass">Sekali Pakai</span>
+                    <span class="hr-pricing-scope" data-i18n="pricing.perMonth">/bulan</span>
                     <ul class="hr-pricing-benefits">
                       <li data-i18n="hr.benefitMultiRole">Multi-posisi &amp; tim HR</li>
                       <li data-i18n="hr.benefitBusinessTemplate">Template portal karier Business</li>
@@ -1055,7 +1060,7 @@
               <div id="candidate-step-list" class="candidate-step-list"></div>
             </div>
           </div>
-          <input type="file" id="candidate-cv-picker" accept=".pdf,application/pdf" class="hidden" onchange="handleCvPickerChange(event)">
+          <input type="file" id="candidate-cv-picker" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="handleCvPickerChange(event)">
           <div id="candidate-cv-dropzone" class="candidate-cv-card candidate-cv-dropzone" onclick="openCandidateCvPicker()" ondragover="handleCvDragOver(event)" ondragleave="handleCvDragLeave(event)" ondrop="handleCvDrop(event)">
             <div class="candidate-cv-drop-icon">PDF</div>
             <div class="candidate-cv-drop-copy">
@@ -1367,6 +1372,7 @@
   <div id="toast-box" class="toast-box"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

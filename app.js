@@ -573,16 +573,16 @@ const PRICING_PLANS = {
     benefitKeys: ['pricing.proBenefit1', 'pricing.proBenefit2', 'pricing.proBenefit3', 'pricing.proBenefit4', 'pricing.proBenefit5'],
     methods: {
       idr: {
-        oldPrice: 'Rp79.000',
-        price: 'Rp49.000',
-        periodKey: 'pricing.perForm',
+        oldPrice: 'Rp49.000',
+        price: 'Rp29.000',
+        periodKey: 'pricing.perMonth',
         ctaKey: 'pricing.choosePro',
         checkoutUrl: ''
       },
       usd: {
-        oldPrice: '$8',
-        price: '$4',
-        periodKey: 'pricing.perForm',
+        oldPrice: '$3.99',
+        price: '$1.99',
+        periodKey: 'pricing.perMonth',
         ctaKey: 'pricing.choosePro',
         checkoutUrl: 'https://checkout.example.com/iziform-pro-usd'
       }
@@ -592,16 +592,16 @@ const PRICING_PLANS = {
     benefitKeys: ['pricing.businessBenefit1', 'pricing.businessBenefit2', 'pricing.businessBenefit3', 'pricing.businessBenefit4'],
     methods: {
       idr: {
-        oldPrice: 'Rp150rb',
-        price: 'Rp99rb',
-        periodKey: 'pricing.perProject',
+        oldPrice: 'Rp99.000',
+        price: 'Rp69.000',
+        periodKey: 'pricing.perMonth',
         ctaKey: 'pricing.chooseBusiness',
         checkoutUrl: ''
       },
       usd: {
-        oldPrice: '$14',
-        price: '$7',
-        periodKey: 'pricing.perProject',
+        oldPrice: '$6.99',
+        price: '$3.90',
+        periodKey: 'pricing.perMonth',
         ctaKey: 'pricing.chooseBusiness',
         checkoutUrl: 'https://checkout.example.com/iziform-business-usd'
       }
@@ -696,8 +696,8 @@ Object.values(HR_TEMPLATES).forEach((entry) => {
 });
 
 const HR_PRICING = {
-  idr: { old: 'Rp79.000', price: 'Rp49.000', businessOld: 'Rp150.000', businessPrice: 'Rp99.000' },
-  usd: { old: '$8', price: '$4', businessOld: '$14', businessPrice: '$7' }
+  idr: { old: 'Rp49.000', price: 'Rp29.000', businessOld: 'Rp99.000', businessPrice: 'Rp69.000' },
+  usd: { old: '$3.99', price: '$1.99', businessOld: '$6.99', businessPrice: '$3.90' }
 };
 
 const HR_STATUS_KEYS = ['new', 'shortlist', 'interview', 'accepted', 'rejected'];
@@ -1588,6 +1588,7 @@ const I18N = {
     'pricing.compactNote': 'Sekali pakai tanpa langganan \u00B7 Free tetap tersedia',
     'pricing.singlePass': 'Sekali Pakai',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
+    'pricing.perMonth': '/bulan',
     'pricing.perForm': '/form',
     'pricing.perProject': '/proyek',
     'pricing.freeRibbon': 'PAKET AWAL',
@@ -2308,6 +2309,7 @@ const I18N = {
     'pricing.compactNote': 'Single pass, no subscription \u00B7 Free stays available',
     'pricing.singlePass': 'Single Pass',
     'pricing.promoBadge': 'PROMO NEW LAUNCHING',
+    'pricing.perMonth': '/mo',
     'pricing.perForm': '/form',
     'pricing.perProject': '/project',
     'pricing.freeRibbon': 'STARTER PLAN',
@@ -3580,124 +3582,186 @@ function previewQrisImage(file) {
   updateQrisPreview('payment-qris-preview');
 }
 
-async function extractPdfTextLegacy(file) {
-  const buffer = await file.arrayBuffer();
-  const raw = new TextDecoder('latin1').decode(buffer);
-  const streamRegex = /stream\r?\n([\s\S]*?)endstream/g;
-  const streams = [];
-  let streamMatch;
-  while ((streamMatch = streamRegex.exec(raw)) !== null) {
-    streams.push(streamMatch[1].replace(/^\r?\n/, '').replace(/\r?\n$/, ''));
-  }
-
-  const decoded = [];
-  for (const stream of streams) {
-    let content = stream;
-    if (typeof DecompressionStream !== 'undefined' && /[\x00-\x08\x0e-\x1f]/.test(content)) {
+const CvParser = {
+  normalizeText(text) { return String(text || '').replace(/\u0000/g, ' ').replace(/\s+/g, ' ').trim(); },
+  async extractText(file) {
+    if (!file) return { text: '', readable: false, reason: 'empty' };
+    const name = String(file.name || '').toLowerCase();
+    const type = String(file.type || '').toLowerCase();
+    const isPdf = type === 'application/pdf' || /\.pdf$/i.test(name);
+    const isDocx = type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || /\.docx$/i.test(name);
+    const isDoc = type === 'application/msword' || /\.doc$/i.test(name);
+    if (isDoc) return { text: '', readable: false, reason: 'doc_unsupported' };
+    if (isPdf) { const text = await this.extractPdfText(file); return { text, readable: text.length > 20, reason: text.length > 20 ? '' : 'unreadable' }; }
+    if (isDocx) { const text = await this.extractDocxText(file); return { text, readable: text.length > 20, reason: text.length > 20 ? '' : 'unreadable' }; }
+    return { text: '', readable: false, reason: 'unsupported' };
+  },
+  async extractPdfText(file) {
+    if (window.pdfjsLib && window.pdfjsLib.getDocument) {
       try {
-        const bytes = new Uint8Array(content.length);
-        for (let i = 0; i < content.length; i += 1) bytes[i] = content.charCodeAt(i) & 0xff;
-        const decompressor = new DecompressionStream('deflate');
-        const writer = decompressor.writable.getWriter();
-        writer.write(bytes);
-        writer.close();
-        const output = await new Response(decompressor.readable).arrayBuffer();
-        content = new TextDecoder('latin1').decode(output);
-      } catch (err) {
-        content = '';
-      }
+        const buffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+        const pages = [];
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+          const page = await pdf.getPage(pageNumber);
+          const content = await page.getTextContent();
+          pages.push(content.items.map((item) => item.str || '').join(' '));
+        }
+        const text = this.normalizeText(pages.join('\n'));
+        if (text) return text;
+      } catch (_) { return this.extractPdfTextLegacy(file); }
     }
-    decoded.push(content);
-  }
-
-  const text = decoded.join('\n');
-  const values = [];
-  const stringRegex = /\((?:\\.|[^\\()])*\)/g;
-  let stringMatch;
-  while ((stringMatch = stringRegex.exec(text)) !== null) {
-    values.push(stringMatch[0].slice(1, -1)
-      .replace(/\\([()\\])/g, '$1')
-      .replace(/\\n/g, ' ')
-      .replace(/\\r/g, ' '));
-  }
-  return values.join(' ').replace(/\s+/g, ' ').trim();
-}
-
-async function extractPdfText(file) {
-  if (window.pdfjsLib && window.pdfjsLib.getDocument) {
+    return this.extractPdfTextLegacy(file);
+  },
+  async extractPdfTextLegacy(file) {
     try {
       const buffer = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
-      const pages = [];
-      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
-        const page = await pdf.getPage(pageNumber);
-        const content = await page.getTextContent();
-        pages.push(content.items.map((item) => item.str || '').join(' '));
+      const raw = new TextDecoder('latin1').decode(buffer);
+      const streamRegex = /stream\r?\n([\s\S]*?)endstream/g;
+      const streams = []; let streamMatch;
+      while ((streamMatch = streamRegex.exec(raw)) !== null) streams.push(streamMatch[1].replace(/^\r?\n/, '').replace(/\r?\n$/, ''));
+      const decoded = [];
+      for (const stream of streams) {
+        let content = stream;
+        if (typeof DecompressionStream !== 'undefined' && /[\x00-\x08\x0e-\x1f]/.test(content)) {
+          try {
+            const bytes = new Uint8Array(content.length);
+            for (let i = 0; i < content.length; i += 1) bytes[i] = content.charCodeAt(i) & 0xff;
+            const ds = new DecompressionStream('deflate');
+            const writer = ds.writable.getWriter(); writer.write(bytes); writer.close();
+            content = new TextDecoder('latin1').decode(await new Response(ds.readable).arrayBuffer());
+          } catch (_) { content = ''; }
+        }
+        decoded.push(content);
       }
-      const text = pages.join('\n').replace(/\s+/g, ' ').trim();
-      if (text) return text;
-    } catch (err) {
-      return extractPdfTextLegacy(file);
-    }
+      const values = []; const stringRegex = /\((?:\\.|[^\\()])*\)/g; let m;
+      while ((m = stringRegex.exec(decoded.join('\n'))) !== null) values.push(m[0].slice(1, -1).replace(/\\([()\\])/g, '$1').replace(/\\n/g, ' ').replace(/\\r/g, ' '));
+      return this.normalizeText(values.join(' '));
+    } catch (_) { return ''; }
+  },
+  async extractDocxText(file) {
+    try {
+      const buffer = await file.arrayBuffer();
+      if (typeof JSZip !== 'undefined') {
+        const zip = await JSZip.loadAsync(buffer);
+        const doc = zip.file('word/document.xml');
+        if (!doc) return '';
+        const xml = await doc.async('string');
+        return this.normalizeText(xml.replace(/<w:tab[^>]*\/>/g,' ').replace(/<w:br[^>]*\/>/g,'\n').replace(/<w:p[^>]*>/g,'\n').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'"));
+      }
+      const raw = new TextDecoder('utf-8').decode(new Uint8Array(buffer));
+      const xmlMatch = raw.match(/<w:document[\s\S]*<\/w:document>/);
+      return xmlMatch ? this.normalizeText(xmlMatch[0].replace(/<w:tab[^>]*\/>/g,' ').replace(/<w:br[^>]*\/>/g,'\n').replace(/<w:p[^>]*>/g,'\n').replace(/<[^>]+>/g,' ')) : '';
+    } catch (_) { return ''; }
+  },
+  parseProfile(text) {
+    const clean = this.normalizeText(text);
+    const nameMatch = clean.match(/(?:nama lengkap|full name|nama|name)[\s:.-]*([A-Za-z\u00C0-\u024F'. ]{3,60})/i);
+    const emailMatch = clean.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    const phoneMatch = clean.match(/(?:\+?62|0)[\d\s().-]{8,18}/);
+    const cityMatch = clean.match(/(?:domisili|lokasi|location|kota|city)[\s:.-]*([A-Za-z\u00C0-\u024F'. ]{2,40})/i);
+    const educationMatch = clean.match(/(?:pendidikan|education|degree|jurusan|major|\u5b66\u5386)[\s:.-]*([A-Za-z\u00C0-\u024F0-9/,&(). -]{3,80})/i);
+    const yearMatch = clean.match(/(\d{1,2})\+?\s*(?:tahun|years?|yrs?|thn|\u5e74)/i);
+    const skillsMatch = clean.match(/(?:skill|skills|keahlian|kemampuan|tools?)[\s:.-]*([A-Za-z0-9,+#/(). -]{3,120})/i);
+    return {
+      name: nameMatch ? this.normalizeText(nameMatch[1]) : '',
+      email: emailMatch ? emailMatch[0] : '',
+      phone: phoneMatch ? this.normalizeText(phoneMatch[0]) : '',
+      domicile: cityMatch ? this.normalizeText(cityMatch[1]) : '',
+      education: educationMatch ? this.normalizeText(educationMatch[1]) : '',
+      years: yearMatch ? Number(yearMatch[1]) : 0,
+      skillsText: skillsMatch ? this.normalizeText(skillsMatch[1]) : ''
+    };
   }
-  return extractPdfTextLegacy(file);
+};
+
+const HrMatcher = {
+  splitKeywords(value) { return String(value || '').split(/[,;\n|/•]+/).map((v) => v.trim()).filter(Boolean); },
+  getStatus(score) { return score >= 70 ? 'high' : score >= 40 ? 'medium' : 'low'; },
+  evaluate(text, requirement = currentHrRequirement()) {
+    const lower = String(text || '').toLowerCase();
+    const keywords = this.splitKeywords(requirement.skills);
+    const matched = keywords.filter((k) => lower.includes(k.toLowerCase()));
+    const missing = keywords.filter((k) => !lower.includes(k.toLowerCase()));
+    const minYears = Math.max(0, Number(requirement.minYears) || 0);
+    const yearMatch = String(text || '').match(/(\d{1,2})\+?\s*(?:tahun|years?|yrs?|thn|\u5e74)/i);
+    const foundYears = yearMatch ? Number(yearMatch[1]) : 0;
+    const yearsOk = minYears === 0 ? true : foundYears >= minYears;
+    const eduExpected = String(requirement.education || requirement.educationField || '').trim();
+    const eduTokens = this.splitKeywords(eduExpected).filter((k) => k.length > 2);
+    const eduOk = eduTokens.length ? eduTokens.some((k) => lower.includes(k.toLowerCase())) : /s1|s2|d3|d4|bachelor|master|diploma|sarjana|magister|bootcamp|sertifikasi|certification|\u672c\u79d1|\u7855\u58eb|\u8bc1\u4e66/i.test(lower);
+    const hasEmail = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text);
+    const hasPhone = /(?:\+?62|0)[\d\s().-]{8,18}/.test(text);
+    let score = 20;
+    score += keywords.length ? Math.round((matched.length / keywords.length) * 45) : 15;
+    score += yearsOk ? 15 : (minYears ? Math.max(0, 15 - Math.min(15, (minYears - foundYears) * 5)) : 0);
+    score += eduOk ? 10 : 0;
+    score += hasEmail ? 5 : 0;
+    score += hasPhone ? 5 : 0;
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    const status = this.getStatus(score);
+    const statusLabel = status === 'high' ? t('cv.statusHigh') : status === 'medium' ? t('cv.statusMedium') : t('cv.statusLow');
+    return { score, status, statusLabel, matched, missing, keywords, foundYears, minYears, yearsOk, eduExpected, eduOk, hasEmail, hasPhone };
+  }
+};
+
+const HrCandidateAnalyzer = {
+  build(cvParse, requirement = currentHrRequirement()) {
+    const match = cvParse && cvParse.match ? cvParse.match : HrMatcher.evaluate(cvParse && cvParse.text || '', requirement);
+    const profile = cvParse && cvParse.profile ? cvParse.profile : {};
+    const name = getHrAnswerValue('recruit_name') || profile.name || '-';
+    const role = requirement.position || t('hr.customRole');
+    const summary = t('cv.analysisSummaryText', { name, role, score: match.score, status: match.statusLabel });
+    const strengths = [];
+    if (match.matched.length) strengths.push(t('cv.analysisStrengthSkills', { skills: match.matched.slice(0, 5).join(', ') }));
+    if (match.yearsOk) strengths.push(t('cv.analysisStrengthYears', { years: match.foundYears || requirement.minYears || 0 }));
+    if (match.eduOk) strengths.push(t('cv.analysisStrengthEdu'));
+    if (match.hasEmail && match.hasPhone) strengths.push(t('cv.analysisStrengthContact'));
+    if (!strengths.length) strengths.push(t('cv.analysisStrengthFallback'));
+    const notes = [];
+    if (match.missing.length) notes.push(t('cv.analysisNoteMissing', { skills: match.missing.slice(0, 5).join(', ') }));
+    if (!match.yearsOk) notes.push(t('cv.analysisNoteYears', { min: match.minYears, found: match.foundYears || 0 }));
+    if (match.eduExpected && !match.eduOk) notes.push(t('cv.analysisNoteEdu', { edu: match.eduExpected }));
+    if (!notes.length) notes.push(t('cv.analysisNoteReady'));
+    return { summary, strengths, notes, match };
+  }
+};
+
+function computeCandidateMatch(text, requirement = currentHrRequirement()) {
+  const result = HrMatcher.evaluate(text, requirement);
+  return { matched: result.matched, missing: result.missing, score: result.score, level: result.statusLabel, status: result.status, role: requirement.position, match: result };
 }
 
-function computeCandidateMatch(text) {
-  const requirement = currentHrRequirement();
-  const lower = text.toLowerCase();
-  const skills = requirement.skills.split(/[,，、；;|]/).map((item) => item.trim().toLowerCase()).filter(Boolean);
-  const matched = skills.filter((keyword) => lower.includes(keyword));
-  const hasEmail = /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(text);
-  const hasPhone = /(?:\+?62|0)[\d\s-]{8,16}/.test(text);
-  const yearMatch = text.match(/(\d{1,2})\+?\s*(?:tahun|years|å¹´)/i);
-  const foundYears = yearMatch ? Number(yearMatch[1]) : 0;
-  const minYears = Number(requirement.minYears) || 0;
-  const meetsYears = foundYears >= minYears;
-  const hasEducation = /s1|bachelor|bootcamp|sertifikasi|certification|\u672c\u79d1|\u8bad\u7ec3\u8425|\u8bc1\u4e66/i.test(text);
-  const score = Math.min(100, 20 + Math.min(matched.length * 12, 48) + (hasEmail ? 10 : 0) + (hasPhone ? 10 : 0) + (meetsYears ? 12 : 0) + (hasEducation ? 8 : 0));
-  const threshold = requirement.matchThreshold === 'high' ? 80 : requirement.matchThreshold === 'low' ? 50 : 70;
-  const levelKey = score >= threshold ? 'cv.levelHigh' : score >= threshold - 25 ? 'cv.levelMedium' : 'cv.levelLow';
-  return { matched, score, level: t(levelKey), role: requirement.position };
-}
-
-function applyCvAutofill(text) {
-  if (!hasHrCapability('pro')) {
-    showToast(t('toast.cvAutofillLocked'));
-    return;
-  }
-  const nameMatch = text.match(/(?:nama|name)[\s:]*([A-Za-z\\u00C0-\\u024F' .]{3,60})/i);
-  const emailMatch = text.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
-  const phoneMatch = text.match(/(?:\+?62|0)[\d\s-]{8,16}/);
-  const cityMatch = text.match(/(?:domisili|location|kota|city)[\s:]*([A-Za-z\\u00C0-\\u024F' .]{3,40})/i);
-  const educationMatch = text.match(/(?:pendidikan|education|degree|\u5b66\u5386)[\s:]*([A-Za-z?-?' .0-9]{3,60})/i);
-  const yearMatch = text.match(/(\d{1,2})\+?\s*(?:tahun|years|å¹´)/i);
-  const match = computeCandidateMatch(text);
+function applyCvAutofill(text, options = {}) {
+  if (!hasHrCapability('pro')) { showToast(t('toast.cvAutofillLocked')); return { applied: false, filled: [] }; }
+  const profile = CvParser.parseProfile(text);
+  const match = HrMatcher.evaluate(text, currentHrRequirement());
   const filled = [];
   const setValue = (id, value) => {
-    if (!value) return;
-    state.userResponses[id] = String(value).trim().replace(/\s+/g, ' ');
+    const clean = CvParser.normalizeText(value);
+    if (!clean) return;
+    const existing = CvParser.normalizeText(state.userResponses[id]);
+    if (existing && existing === clean) return;
+    state.userResponses[id] = clean;
     filled.push(id);
   };
-
-  setValue('recruit_name', nameMatch && nameMatch[1]);
-  setValue('recruit_email', emailMatch && emailMatch[0]);
-  setValue('recruit_wa', phoneMatch && phoneMatch[0]);
-  setValue('recruit_domisili', cityMatch && cityMatch[1]);
-  setValue('recruit_education', educationMatch && educationMatch[1]);
-  setValue('recruit_experience', yearMatch ? `${yearMatch[1]}+ tahun` : '');
-  setValue('recruit_skills', match.matched.join(', '));
-
+  setValue('recruit_name', profile.name);
+  setValue('recruit_email', profile.email);
+  setValue('recruit_wa', profile.phone);
+  setValue('recruit_domisili', profile.domicile);
+  setValue('recruit_education', profile.education);
+  if (profile.years) setValue('recruit_experience', `${profile.years}+ ${t('cv.yearsUnit')}`);
+  if (match.matched.length) setValue('recruit_skills', match.matched.join(', '));
+  else if (profile.skillsText) setValue('recruit_skills', profile.skillsText);
+  const previous = state.cvParse && typeof state.cvParse === 'object' ? state.cvParse : {};
   state.cvParse = {
-    text,
-    filled,
-    matched: match.matched,
-    score: match.score,
-    level: match.level,
-    role: match.role,
-    requirement: currentHrRequirement()
+    ...previous, text: CvParser.normalizeText(text), filled, matched: match.matched, missing: match.missing,
+    score: match.score, level: match.statusLabel, status: match.status, role: currentHrRequirement().position || '',
+    requirement: currentHrRequirement(), profile, match, fileName: options.fileName || previous.fileName || '', readable: true
   };
+  state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, currentHrRequirement());
   renderCurrentQuestion();
+  return { applied: true, filled, match };
 }
 
 function renderCvMatchPanel() {
@@ -3705,29 +3769,33 @@ function renderCvMatchPanel() {
   if (!panel) return;
   const hasUpload = Boolean(state.userResponses['recruit_cv']);
   if (state.activePresetKey !== 'recruit' || !hasHrCapability('pro') || !hasUpload || !state.cvParse) {
-    panel.classList.add('hidden');
-    panel.innerHTML = '';
-    return;
+    panel.classList.add('hidden'); panel.innerHTML = ''; return;
   }
-
-  const matched = state.cvParse.matched && state.cvParse.matched.length
-    ? state.cvParse.matched.join(' \u00B7 ')
-    : t('cv.noMatch');
-  const filled = state.cvParse.filled && state.cvParse.filled.length
-    ? state.cvParse.filled.join(', ')
-    : '-';
+  const cv = state.cvParse;
+  const match = cv.match || HrMatcher.evaluate(cv.text || '', currentHrRequirement());
+  const analysis = cv.analysis || HrCandidateAnalyzer.build({ ...cv, match }, currentHrRequirement());
+  cv.match = match; cv.analysis = analysis; cv.level = match.statusLabel; cv.score = match.score; cv.status = match.status;
+  const isBusiness = hasHrCapability('business');
+  const strengths = (analysis.strengths || []).slice(0, isBusiness ? 5 : 2);
+  const notes = (analysis.notes || []).slice(0, isBusiness ? 5 : 2);
+  const missing = match.missing.length ? match.missing.slice(0, isBusiness ? 8 : 4).join(', ') : t('cv.noneMissing');
   panel.innerHTML = `
     <span class="cv-badge">${escapeHtml(t('cv.badge'))}</span>
     <strong class="cv-title">${escapeHtml(t('cv.title'))}</strong>
     <span class="cv-subtitle">${escapeHtml(t('cv.subtitle'))}</span>
     <div class="cv-score-row">
-      <span class="cv-score">${state.cvParse.score}</span>
-      <span class="cv-score-label">${escapeHtml(t('cv.scoreLabel'))} \u00B7 ${escapeHtml(state.cvParse.level)}</span>
+      ${isBusiness ? `<span class="cv-score">${escapeHtml(String(match.score))}%</span>` : `<span class="cv-score cv-score-status">${escapeHtml(match.statusLabel)}</span>`}
+      <span class="cv-score-label">${isBusiness ? `${escapeHtml(t('cv.scoreLabel'))} \u00B7 ${escapeHtml(match.statusLabel)}` : escapeHtml(t('cv.scoreLabel'))}</span>
     </div>
-    <div class="cv-match-track"><span style="width: ${state.cvParse.score}%"></span></div>
-    <p class="cv-meta"><b>${escapeHtml(t('cv.matchedLabel'))}:</b> ${escapeHtml(matched)}</p>
-    <p class="cv-meta"><b>${escapeHtml(t('cv.fieldsFilled'))}:</b> ${escapeHtml(filled)}</p>
-  `;
+    <div class="cv-match-track"><span style="width:${Math.max(0, Math.min(100, match.score))}%"></span></div>
+    ${isBusiness ? `<p class="cv-meta"><b>${escapeHtml(t('cv.matchedLabel'))}:</b> ${escapeHtml(match.matched.length ? match.matched.join(' \u00B7 ') : t('cv.noMatch'))}</p>
+    <p class="cv-meta"><b>${escapeHtml(t('cv.missingLabel'))}:</b> ${escapeHtml(missing)}</p>` : `<p class="cv-meta"><b>${escapeHtml(t('cv.missingLabel'))}:</b> ${escapeHtml(missing)}</p>`}
+    <div class="cv-analysis-grid ${isBusiness ? '' : 'cv-analysis-grid-simple'}">
+      <div class="cv-analysis-card"><b>${escapeHtml(t('cv.analysisStrengths'))}</b><ul>${strengths.map((i) => `<li>${escapeHtml(i)}</li>`).join('') || `<li>-</li>`}</ul></div>
+      <div class="cv-analysis-card"><b>${escapeHtml(t('cv.analysisNotes'))}</b><ul>${notes.map((i) => `<li>${escapeHtml(i)}</li>`).join('') || `<li>-</li>`}</ul></div>
+      ${isBusiness ? `<div class="cv-analysis-card"><b>${escapeHtml(t('cv.analysisSummary'))}</b><p>${escapeHtml(analysis.summary || '-')}</p></div>` : ''}
+    </div>
+    <p class="cv-disclaimer">${escapeHtml(t('cv.disclaimer'))}</p>`;
   panel.classList.remove('hidden');
 }
 
@@ -3973,6 +4041,9 @@ function cloneHrRequirement(source = currentHrRequirement()) {
   const base = source || {};
   return {
     ...base,
+    educationField: String(base.educationField ?? base.education ?? ''),
+    minYears: String(base.minYears ?? '0'),
+    skills: String(base.skills ?? ''),
     customFields: (Array.isArray(base.customFields) ? base.customFields : []).map((field) => ({ ...field }))
   };
 }
@@ -4870,10 +4941,31 @@ function applyHrTemplate(templateKey, silent = false) {
   }
 }
 
+function refreshCvParseAnalysis() {
+  if (!state.cvParse) return;
+  const req = currentHrRequirement();
+  const text = state.cvParse.text || '';
+  const match = HrMatcher.evaluate(text, req);
+  state.cvParse.match = match;
+  state.cvParse.matched = match.matched;
+  state.cvParse.missing = match.missing;
+  state.cvParse.score = match.score;
+  state.cvParse.status = match.status;
+  state.cvParse.level = match.statusLabel;
+  state.cvParse.role = req.position || '';
+  state.cvParse.requirement = req;
+  state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, req);
+}
+
 function updateHrRequirement(field, value) {
-  if (!state.hrRequirement) return;
-  state.hrRequirement[field] = value;
+  if (!state.hrRequirement) state.hrRequirement = cloneHrRequirement(HR_TEMPLATES.tech[state.currentLanguage] || HR_TEMPLATES.tech.id);
+  if (!(field in state.hrRequirement) && !['educationField'].includes(field)) return;
+  let nextValue = value;
+  if (field === 'minYears') nextValue = String(value || '').replace(/[^0-9]/g, '').slice(0, 2);
+  if (field === 'educationField') { state.hrRequirement.educationField = String(value || ''); state.hrRequirement.education = String(value || ''); }
+  else { state.hrRequirement[field] = typeof nextValue === 'boolean' ? nextValue : String(nextValue ?? ''); }
   state.hrTemplateKey = 'custom';
+  refreshCvParseAnalysis();
   renderHrTemplateButtons();
   renderHrPreview();
   renderBenefitDisplays();
@@ -4882,6 +4974,7 @@ function updateHrRequirement(field, value) {
   renderHrPricing();
   renderHrRecap();
   renderCompanyIdentity();
+  renderCandidatePortal();
   if (state.view === 'form' && state.activePresetKey === 'recruit') {
     renderActivePresetHeader();
     renderCurrentQuestion();
@@ -5186,13 +5279,13 @@ function getHrPackageMeta(planKey) {
     pro: {
       name: t('hr.starterName'),
       price: data.price,
-      periodKey: 'pricing.perForm',
+      periodKey: 'pricing.perMonth',
       benefitKeys: ['hr.benefitPortal', 'hr.benefitCv', 'hr.benefitSheet']
     },
     business: {
       name: t('pricing.business'),
       price: data.businessPrice,
-      periodKey: 'pricing.perProject',
+      periodKey: 'pricing.perMonth',
       benefitKeys: ['hr.benefitMultiRole', 'hr.benefitBusinessTemplate', 'hr.benefitFilter']
     }
   };
@@ -5963,9 +6056,13 @@ function renderCandidatePortal() {
   }
   if (cvMatch) cvMatch.classList.toggle('hidden', !autofillEnabled);
   if (state.cvParse && autofillEnabled) {
-    if (cvState) cvState.textContent = `${t('portal.cvReady')} \u00B7 ${state.cvParse.level} \u00B7 ${state.cvParse.score}`;
+    const match = state.cvParse.match || HrMatcher.evaluate(state.cvParse.text || '', currentHrRequirement());
+    const statusLabel = match.statusLabel || state.cvParse.level || t('cv.statusLow');
+    const score = Number(match.score || state.cvParse.score || 0);
+    const isBusiness = hasHrCapability('business');
+    if (cvState) cvState.textContent = isBusiness ? `${t('portal.cvReady')} · ${statusLabel} · ${score}%` : `${t('portal.cvReady')} · ${statusLabel}`;
     if (cvMatch) {
-      cvMatch.textContent = `${t('portal.matchLabel')}: ${state.cvParse.level}`;
+      cvMatch.textContent = `${t('portal.matchLabel')}: ${statusLabel}`;
       cvMatch.classList.add('matched');
     }
   } else {
@@ -6025,7 +6122,7 @@ function renderPricing() {
     setText(`${planKey}-old-price`, data.oldPrice);
     setText(`${planKey}-price`, data.price);
     setText(`${planKey}-period`, t(data.periodKey));
-    setText(`${planKey}-scope`, t('pricing.singlePass'));
+    setText(`${planKey}-scope`, t(data.periodKey));
     setText(`${planKey}-cta`, t(data.ctaKey));
     setBenefits(`${planKey}-benefits`, plan.benefitKeys.map((key) => t(key)));
 
@@ -7197,11 +7294,10 @@ async function handleFileInput(qId, file) {
   if (!file) return;
   clearAdvanceTimer();
   state.userResponses[qId] = { kind: 'upload', name: file.name, size: file.size, type: file.type, url: '' };
-  state.cvParse = null;
+  if (qId === 'recruit_cv') state.cvParse = null;
   renderCurrentQuestion();
 
-  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-  if (qId !== 'recruit_cv' || !isPdf) return;
+  if (qId !== 'recruit_cv') return;
   if (!hasHrCapability('pro')) {
     showToast(t('toast.cvAutofillLocked'));
     return;
@@ -7209,18 +7305,32 @@ async function handleFileInput(qId, file) {
 
   showToast(t('toast.pdfReading'));
   try {
-    const text = await extractPdfText(file);
-    if (text.length > 20) {
-      applyCvAutofill(text);
+    const result = await CvParser.extractText(file);
+    if (result.readable && result.text) {
+      applyCvAutofill(result.text, { fileName: file.name });
       showToast(t('toast.pdfAutofilled'));
     } else {
-      state.cvParse = { text: '', filled: [], matched: [], score: 0, level: t('cv.levelLow'), role: '' };
+      state.cvParse = {
+        text: '', filled: [], matched: [], missing: [], score: 0,
+        level: t('cv.statusLow'), status: 'low', role: currentHrRequirement().position || '',
+        requirement: currentHrRequirement(), profile: {}, fileName: file.name, readable: false,
+        match: HrMatcher.evaluate('', currentHrRequirement())
+      };
+      state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, currentHrRequirement());
       renderCvMatchPanel();
-      showToast(t('toast.pdfUnreadable'));
+      renderCandidatePortal();
+      showToast(result.reason === 'doc_unsupported' ? t('toast.cvDocUnsupported') : t('toast.pdfUnreadable'));
     }
-  } catch (err) {
-    state.cvParse = { text: '', filled: [], matched: [], score: 0, level: t('cv.levelLow'), role: '' };
+  } catch (_) {
+    state.cvParse = {
+      text: '', filled: [], matched: [], missing: [], score: 0,
+      level: t('cv.statusLow'), status: 'low', role: currentHrRequirement().position || '',
+      requirement: currentHrRequirement(), profile: {}, fileName: file.name, readable: false,
+      match: HrMatcher.evaluate('', currentHrRequirement())
+    };
+    state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, currentHrRequirement());
     renderCvMatchPanel();
+    renderCandidatePortal();
     showToast(t('toast.pdfError'));
   }
 }
@@ -7350,9 +7460,14 @@ function buildHrSheetTabsPayload(customAnswers = [], options = {}) {
   const docValue = (doc) => (doc ? (doc.url || doc.name || '') : '');
   const cv = getHrDocument('recruit_cv');
   const coverLetter = getHrDocument('recruit_cover_letter');
-  const cvLevel = state.cvParse ? state.cvParse.level : '';
-  const cvScore = state.cvParse ? state.cvParse.score : 0;
-  const cvMatched = state.cvParse && Array.isArray(state.cvParse.matched) ? state.cvParse.matched.join(' | ') : '';
+  const cvMatch = state.cvParse && state.cvParse.match ? state.cvParse.match : (state.cvParse ? HrMatcher.evaluate(state.cvParse.text || '', currentHrRequirement()) : null);
+  const cvAnalysis = state.cvParse && state.cvParse.analysis ? state.cvParse.analysis : (state.cvParse ? HrCandidateAnalyzer.build({ ...state.cvParse, match: cvMatch }, currentHrRequirement()) : null);
+  const cvLevel = cvMatch ? cvMatch.statusLabel : (state.cvParse ? state.cvParse.level : '');
+  const cvScore = cvMatch ? cvMatch.score : (state.cvParse ? state.cvParse.score : 0);
+  const cvMatched = cvMatch && Array.isArray(cvMatch.matched) ? cvMatch.matched.join(' | ') : (state.cvParse && Array.isArray(state.cvParse.matched) ? state.cvParse.matched.join(' | ') : '');
+  const cvAnalysisSummary = cvAnalysis ? String(cvAnalysis.summary || '') : '';
+  const cvStrengths = cvAnalysis && Array.isArray(cvAnalysis.strengths) ? cvAnalysis.strengths.join(' | ') : '';
+  const cvNotes = cvAnalysis && Array.isArray(cvAnalysis.notes) ? cvAnalysis.notes.join(' | ') : '';
   const customColumns = customAnswers.map((item) => item.label);
   const customRow = customAnswers.map((item) => item.display);
   const name = answer('recruit_name');
@@ -7380,12 +7495,12 @@ function buildHrSheetTabsPayload(customAnswers = [], options = {}) {
       columns: [
         L.ts, L.name, L.email, L.screeningAnswer,
         ...(businessEnabled ? [L.advScreening, L.selectionNote] : []),
-        L.matchLevel, L.matchNote, L.selection, ...customColumns
+        L.matchLevel, L.matchNote, L.selection, L.cvAnalysisSummary, L.cvStrengths, L.cvNotes, ...customColumns
       ],
       rows: [[
         timestamp, name, email, answer('recruit_screening'),
         ...(businessEnabled ? [answer('recruit_screening_detail'), answer('recruit_selection_note')] : []),
-        cvLevel, cvMatched, selectionStatus, ...customRow
+        cvLevel, cvMatched, selectionStatus, cvAnalysisSummary, cvStrengths, cvNotes, ...customRow
       ]]
     },
     {
