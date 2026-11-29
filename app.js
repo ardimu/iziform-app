@@ -1345,6 +1345,8 @@ const I18N = {
     'hr.finishingEyebrow': 'Tahap Akhir HR',
     'hr.finishingTitle': 'Ringkasan & tindak lanjut setup HR',
     'hr.finishingDesc': 'Periksa hasil konfigurasi sebelum membuka portal kandidat atau menyalin ringkasan.',
+    'hr.finishingGoogleTitle': 'Akun Google HR',
+    'hr.finishingGoogleNotConnected': 'Belum terhubung. Kaitkan akun Google agar Sheet HR bisa dibuat & disinkronkan otomatis.',
     'hr.finishingReady': 'Siap Pakai',
     'hr.finishingDraft': 'Belum Selesai',
     'hr.finishingPackage': 'Paket & pembayaran',
@@ -2066,6 +2068,8 @@ const I18N = {
     'hr.finishingEyebrow': 'HR Finishing',
     'hr.finishingTitle': 'HR setup recap & next steps',
     'hr.finishingDesc': 'Review the configuration before opening the candidate portal or copying the recap.',
+    'hr.finishingGoogleTitle': 'HR Google account',
+    'hr.finishingGoogleNotConnected': 'Not connected. Connect your Google account so HR Sheets can be created and synced automatically.',
     'hr.finishingReady': 'Ready to Use',
     'hr.finishingDraft': 'Not Finished',
     'hr.finishingPackage': 'Package & payment',
@@ -5371,6 +5375,7 @@ function renderHrFinishingReadiness() {
 }
 
 function renderHrFinishingSummary() {
+  renderHrFinishingGoogleUi();
   const box = document.getElementById('hr-finishing-summary');
   if (!box) return;
   const data = getHrFinishingData();
@@ -6171,8 +6176,27 @@ function renderGoogleAuthUi() {
     if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !connected);
     if (badge) badge.textContent = hasGoogleSession() ? t('hr.googleConnected') : (connected ? t('hr.googleSessionExpired') : t('hr.googleDisconnected'));
   });
+  renderHrFinishingGoogleUi();
 }
 
+
+function renderHrFinishingGoogleUi() {
+  const box = document.getElementById('hr-finishing-google');
+  if (!box) return;
+  const connected = hasGoogleAccount();
+  const status = document.getElementById('hr-finishing-google-status');
+  const email = document.getElementById('hr-finishing-google-email');
+  const connectBtn = document.getElementById('hr-finishing-google-connect-btn');
+  const disconnectBtn = document.getElementById('hr-finishing-google-disconnect-btn');
+  box.dataset.state = connected ? (hasGoogleSession() ? 'connected' : 'session') : 'disconnected';
+  if (status) status.textContent = connected ? (hasGoogleSession() ? t('hr.googleConnected') : t('hr.googleSessionExpired')) : t('hr.finishingGoogleNotConnected');
+  if (email) {
+    email.textContent = connected ? (state.googleAuth.email || '') : '';
+    email.classList.toggle('hidden', !connected || !state.googleAuth.email);
+  }
+  if (connectBtn) connectBtn.textContent = connected ? t('hr.googleReconnect') : t('hr.googleConnect');
+  if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !connected);
+}
 function renderHrSheetLinkUi() {
   const ready = Boolean(state.hrSheetId && state.hrSheetUrl);
   [['hr-sheet-open-link','hr-sheet-link-status'],['modal-sheet-open-link','modal-sheet-status']].forEach(([linkId,statusId]) => {
@@ -6739,6 +6763,7 @@ function renderSyncStatus() {
   renderHrSheetTabsPreview();
   renderGoogleAuthUi();
   renderHrSheetLinkUi();
+  renderHrFinishingGoogleUi();
   renderSupportDashboard();
 
   const emailInput = document.getElementById('sync-email-input');

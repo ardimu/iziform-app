@@ -1339,6 +1339,20 @@
       <p class="modal-description" data-i18n="hr.finishingDesc">Periksa hasil konfigurasi sebelum membuka portal kandidat atau menyalin ringkasan.</p>
 
       <div id="hr-finishing-status" class="hr-finishing-status"></div>
+      <div id="hr-finishing-google" class="hr-finishing-google" data-state="disconnected">
+        <div class="hr-finishing-google-head">
+          <span class="hr-finishing-storage-icon" aria-hidden="true">G</span>
+          <div class="hr-finishing-google-copy">
+            <b data-i18n="hr.finishingGoogleTitle">Akun Google HR</b>
+            <small id="hr-finishing-google-status" data-i18n="hr.googleDisconnected">Belum terhubung</small>
+            <small id="hr-finishing-google-email" class="hidden"></small>
+          </div>
+        </div>
+        <div class="hr-finishing-google-actions">
+          <button type="button" id="hr-finishing-google-connect-btn" class="modal-primary hr-finishing-google-btn" onclick="connectGoogleAccount()" data-i18n="hr.googleConnect">Sambungkan Akun Google</button>
+          <button type="button" id="hr-finishing-google-disconnect-btn" class="modal-secondary hr-finishing-google-btn hidden" onclick="disconnectGoogleAccount()" data-i18n="hr.googleDisconnect">Putuskan / Ganti Akun</button>
+        </div>
+      </div>
       <div id="hr-finishing-summary" class="hr-finishing-summary"></div>
       <div id="hr-finishing-storage" class="hr-finishing-storage"></div>
       <p id="hr-finishing-note" class="hr-finishing-note hidden"></p>

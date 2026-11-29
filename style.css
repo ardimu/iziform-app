@@ -3040,6 +3040,15 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-finishing-status-copy { display: flex; flex-direction: column; flex: 1 1 12rem; min-width: 0; line-height: 1.4; }
 .hr-finishing-status-copy b { font-size: 0.6875rem; font-weight: 900; color: var(--text-headline); }
 .hr-finishing-status-copy small { margin-top: 0.15rem; font-size: 0.5625rem; color: var(--text-faint); overflow-wrap: anywhere; }
+.hr-finishing-google { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 1rem; margin-top: 0.9rem; padding: 0.85rem 0.95rem; border-radius: 1rem; background: var(--surface-soft); border: 1px solid var(--border-subtle); }
+.hr-finishing-google-head { display: flex; align-items: flex-start; gap: 0.65rem; min-width: 0; flex: 1 1 14rem; }
+.hr-finishing-google-copy { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.hr-finishing-google-copy b { font-size: 0.6875rem; font-weight: 900; line-height: 1.45; color: var(--text-headline); }
+.hr-finishing-google-copy small { font-size: 0.5625rem; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
+.hr-finishing-google[data-state="connected"] .hr-finishing-storage-icon { background: rgba(63,122,87,0.12); border-color: rgba(63,122,87,0.2); color: #3f7a57; }
+.hr-finishing-google[data-state="session"] .hr-finishing-storage-icon { background: rgba(196,137,46,0.12); border-color: rgba(196,137,46,0.22); color: #9a6700; }
+.hr-finishing-google-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+.hr-finishing-google-btn { margin-top: 0 !important; padding: 0.55rem 0.85rem !important; font-size: 0.625rem !important; width: auto !important; min-height: 2.25rem; }
 .hr-finishing-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.9rem; }
 .hr-finishing-row { min-width: 0; padding: 0.85rem; border-radius: 1rem; background: var(--surface-soft); border: 1px solid var(--border-subtle); }
 .hr-finishing-row > span { display: block; font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-color); }
