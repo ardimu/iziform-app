@@ -671,7 +671,7 @@
                         <button type="button" id="hr-google-disconnect-btn" class="hr-cardbox-mini hidden" onclick="disconnectGoogleAccount()" data-i18n="hr.googleDisconnect">Putuskan / Ganti Akun</button>
                       </div>
                     </div>
-                    <div class="hr-google-client-id-row">
+                    <div class="hr-google-client-id-row hidden" aria-hidden="true">
                       <label for="hr-google-client-id-input" class="hr-template-label" data-i18n="hr.googleClientIdLabel">OAuth Client ID (Google Cloud)</label>
                       <input type="text" id="hr-google-client-id-input" class="modal-input modal-input-plain" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
                       <div class="hr-hint" data-i18n="hr.googleClientIdHint">Diperlukan sekali untuk Google OAuth. Simpan Client ID dari Google Cloud Console (Web application, origin aplikasi ini diizinkan).</div>
@@ -689,17 +689,15 @@
                   <div class="hr-sheet-output-language hr-sheet-output-clean" id="hr-sheet-output-clean">
                     <label for="hr-sheet-output-language" class="hr-template-label" data-i18n="hr.sheetOutputLanguageLabel">Bahasa Output Sheet Pelamar (Pro/Business)</label>
                     <select id="hr-sheet-output-language" class="modal-input modal-input-plain hr-sheet-output-language-select" onchange="setHrSheetOutputLanguage(this.value)">
-                      <option value="id" data-i18n="hr.sheetOutputLanguageId">Indonesia (Default)</option>
-                      <option value="en" data-i18n="hr.sheetOutputLanguageEn">English</option>
-                      <option value="zh" data-i18n="hr.sheetOutputLanguageZh">中文 (Simplified)</option>
+                      <option value="id" data-i18n="hr.sheetOutputLanguageId">Indonesia (ID)</option>
+                      <option value="en" data-i18n="hr.sheetOutputLanguageEn">English (EN)</option>
+                      <option value="zh" data-i18n="hr.sheetOutputLanguageZh">中文 (ZH)</option>
                     </select>
                     <div class="hr-hint" id="hr-sheet-output-language-hint" data-i18n="hr.sheetOutputLanguageHint">Default: Indonesia. Tersedia di paket Pro &amp; Business. Pelamar tetap melihat bahasa yang mereka pilih di link; rekap admin mengikuti bahasa ini.</div>
                   </div>
 
                   <div class="hr-sheet-toolbar hr-sheet-toolbar-clean">
                     <button type="button" id="hr-sheet-provision-btn" class="hr-cardbox-mini" onclick="provisionGoogleSheet()" data-i18n="hr.sheetProvision">Buat / Sinkronkan Sheet Otomatis</button>
-                    <button type="button" id="hr-sheet-test-btn" class="hr-cardbox-mini" onclick="testHrSheetConnection()" data-i18n="hr.sheetTest">Test Kirim Sheet</button>
-                    <button type="button" id="hr-sheet-save-btn" class="hr-cardbox-mini" onclick="saveHrSheetIntegration()" data-i18n="hr.sheetSave">Simpan Pengaturan Sheet</button>
                   </div>
                   <div class="hr-sheet-status" id="hr-sheet-status" data-state="idle">Belum ada tes kirim Sheet.</div>
                   <div id="hr-sheet-tabs-preview" class="hr-sheet-tabs-preview hidden"></div>
