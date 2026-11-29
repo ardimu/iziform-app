@@ -410,35 +410,9 @@
             <button type="button" class="panel-back-btn" onclick="openMainSection('kategori')" data-i18n="common.backToMain">Kembali ke utama</button>
           </div>
           <div class="support-modal-grid panel-support-grid">
-            <article class="support-modal-section">
-              <span class="support-dash-label" data-i18n="support.flowLabel">Alur dukungan</span>
-              <ol class="support-flow-list">
-                <li data-i18n="support.flow1">Pilih cara dukung yang paling nyaman buat kamu.</li>
-                <li data-i18n="support.flow2">Selesaikan dukungan lewat tautan aman yang tersedia.</li>
-                <li data-i18n="support.flow3">Dukunganmu kami pakai untuk merawat, memperbaiki, dan mengembangkan iziForm.</li>
-              </ol>
-            </article>
-            <article class="support-modal-section support-modal-payment panel-support-payment">
-              <span class="support-dash-label" data-i18n="support.paymentLabel">Pilih cara dukung</span>
-              <div class="support-tabs" role="tablist" data-i18n-aria="support.aria" aria-label="Pilih metode dukungan">
-                <button type="button" id="support-tab-qris" class="support-tab active" aria-selected="true" onclick="setSupportMethod('qris')" data-i18n="support.qris">QRIS (IDR)</button>
-                <button type="button" id="support-tab-web" class="support-tab" aria-selected="false" onclick="setSupportMethod('web')" data-i18n="support.web">Web / Global ($)</button>
-              </div>
-              <div id="support-panel-qris" class="support-panel">
-                <div class="qris-panel">
-                  <div id="qris-preview" class="qris-preview" data-i18n="qris.empty">QRIS belum dipasang. Unggah gambar kode QRIS Anda.</div>
-                  <label for="qris-merchant-input" class="modal-label" data-i18n="qris.merchant">Nama merchant / QMID</label>
-                  <input type="text" id="qris-merchant-input" class="modal-input modal-input-plain" onchange="saveQrisMerchant(this.value)" data-i18n-placeholder="qris.merchantPlaceholder" placeholder="Contoh: IZIFORM-QRIS">
-                  <label for="qris-image-input" class="modal-label" data-i18n="qris.image">Pasang gambar QRIS</label>
-                  <input type="file" id="qris-image-input" class="modal-input modal-input-plain" accept="image/*" onchange="previewQrisImage(this.files[0])">
-                  <p class="modal-hint" data-i18n="qris.hint">Gambar hanya ditampilkan di browser Anda untuk pratinjau; tidak diunggah ke server.</p>
-                </div>
-              </div>
-              <div id="support-panel-web" class="support-panel hidden">
-                <p class="modal-description" data-i18n="support.webDesc">Dukung kami lewat halaman Web / Global dengan kartu atau metode pembayaran internasional.</p>
-                <a id="support-web-link" href="https://checkout.example.com/iziform-support-usd" target="_blank" rel="noopener" class="modal-primary support-web-link" data-i18n="support.webCta">Dukung via Web ($)</a>
-                <p class="modal-hint" data-i18n="support.webHint">Tautan ini adalah placeholder checkout sampai tautan pembayaran final tersedia.</p>
-              </div>
+            <article class="support-modal-section support-modal-story">
+              <span class="support-dash-label" data-i18n="support.storyLabel">Cerita kecil dari kami</span>
+              <p data-i18n="support.storyBody">iziForm lahir dari keinginan sederhana: bikin form yang terasa lebih manusiawi, lebih rapi, dan tetap memberi kendali penuh atas data. Kalau produk ini ikut memudahkan harimu, dukungan kecil darimu jadi semangat besar buat kami terus merawat dan mengembangkannya.</p>
             </article>
             <article class="support-modal-section">
               <span class="support-dash-label" data-i18n="support.historyLabel">Riwayat pembuatan</span>
@@ -448,10 +422,38 @@
                 <div class="support-history-row"><b data-i18n="support.historyLast">Aktivitas terakhir</b><span id="support-history-last" data-i18n="support.historyEmpty">Belum ada aktivitas</span></div>
               </div>
             </article>
-            <article class="support-modal-section support-modal-story">
-              <span class="support-dash-label" data-i18n="support.storyLabel">Cerita kecil dari kami</span>
-              <p data-i18n="support.storyBody">iziForm lahir dari keinginan sederhana: bikin form yang terasa lebih manusiawi, lebih rapi, dan tetap memberi kendali penuh atas data. Kalau produk ini ikut memudahkan harimu, dukungan kecil darimu jadi semangat besar buat kami terus merawat dan mengembangkannya.</p>
-            </article>
+            <div class="support-bottom-row">
+              <article class="support-modal-section">
+                <span class="support-dash-label" data-i18n="support.flowLabel">Alur dukungan</span>
+                <ol class="support-flow-list">
+                  <li data-i18n="support.flow1">Pilih cara dukung yang paling nyaman buat kamu.</li>
+                  <li data-i18n="support.flow2">Selesaikan dukungan lewat tautan aman yang tersedia.</li>
+                  <li data-i18n="support.flow3">Dukunganmu kami pakai untuk merawat, memperbaiki, dan mengembangkan iziForm.</li>
+                </ol>
+              </article>
+              <article class="support-modal-section support-modal-payment panel-support-payment">
+                <span class="support-dash-label" data-i18n="support.paymentLabel">Pilih cara dukung</span>
+                <div class="support-tabs" role="tablist" data-i18n-aria="support.aria" aria-label="Pilih metode dukungan">
+                  <button type="button" id="support-tab-qris" class="support-tab active" aria-selected="true" onclick="setSupportMethod('qris')" data-i18n="support.qris">QRIS (IDR)</button>
+                  <button type="button" id="support-tab-web" class="support-tab" aria-selected="false" onclick="setSupportMethod('web')" data-i18n="support.web">Web / Global ($)</button>
+                </div>
+                <div id="support-panel-qris" class="support-panel">
+                  <div class="qris-panel">
+                    <div id="qris-preview" class="qris-preview" data-i18n="qris.empty">QRIS belum dipasang. Unggah gambar kode QRIS Anda.</div>
+                    <label for="qris-merchant-input" class="modal-label" data-i18n="qris.merchant">Nama merchant / QMID</label>
+                    <input type="text" id="qris-merchant-input" class="modal-input modal-input-plain" onchange="saveQrisMerchant(this.value)" data-i18n-placeholder="qris.merchantPlaceholder" placeholder="Contoh: IZIFORM-QRIS">
+                    <label for="qris-image-input" class="modal-label" data-i18n="qris.image">Pasang gambar QRIS</label>
+                    <input type="file" id="qris-image-input" class="modal-input modal-input-plain" accept="image/*" onchange="previewQrisImage(this.files[0])">
+                    <p class="modal-hint" data-i18n="qris.hint">Gambar hanya ditampilkan di browser Anda untuk pratinjau; tidak diunggah ke server.</p>
+                  </div>
+                </div>
+                <div id="support-panel-web" class="support-panel hidden">
+                  <p class="modal-description" data-i18n="support.webDesc">Dukung kami lewat halaman Web / Global dengan kartu atau metode pembayaran internasional.</p>
+                  <a id="support-web-link" href="https://checkout.example.com/iziform-support-usd" target="_blank" rel="noopener" class="modal-primary support-web-link" data-i18n="support.webCta">Dukung via Web ($)</a>
+                  <p class="modal-hint" data-i18n="support.webHint">Tautan ini adalah placeholder checkout sampai tautan pembayaran final tersedia.</p>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 
