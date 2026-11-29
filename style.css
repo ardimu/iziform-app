@@ -3308,8 +3308,16 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
 #panel-support .support-modal-section{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:1rem;padding:1.15rem;box-shadow:none;}
 #panel-support .support-dash-label{font-family:inherit;font-size:0.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-color);margin-bottom:0.65rem;}
 #panel-support .support-flow-list,#panel-support .support-history-row,#panel-support .support-modal-story p,#panel-support .modal-description,#panel-support .modal-hint{font-family:inherit;font-size:0.875rem;line-height:1.65;color:var(--text-body);}
-#panel-support .support-history-row b{font-size:0.875rem;font-weight:600;color:var(--text-muted);}
-#panel-support .support-history-row span{font-size:0.875rem;font-weight:700;color:var(--text-main);}
+#panel-support .support-history-card{padding:0.9rem 1.15rem;}
+#panel-support .support-history-card .support-dash-label{margin-bottom:0.45rem;}
+#panel-support .support-history-card .support-history-list{gap:0.35rem;}
+#panel-support .support-history-card .support-history-row{font-size:0.84rem;line-height:1.4;padding:0.1rem 0;}
+#panel-support .support-history-row b{font-size:0.84rem;font-weight:600;color:var(--text-muted);}
+#panel-support .support-history-row span{font-size:0.84rem;font-weight:700;color:var(--text-main);}
+#panel-support .support-flow-card{padding:0.9rem 1.15rem;}
+#panel-support .support-flow-card .support-dash-label{margin-bottom:0.45rem;}
+#panel-support .support-flow-card .support-flow-list{gap:0.35rem;line-height:1.5;font-size:0.84rem;padding-left:1.05rem;margin:0;}
+#panel-support .support-flow-card .support-flow-list li{margin:0;}
 #panel-support .panel-support-payment{margin-top:0;background:var(--surface-soft);}
 #panel-support .support-tabs{max-width:100%;background:var(--surface-raised);border:1px solid var(--border-subtle);}
 #panel-support .support-tab{font-family:inherit;font-size:0.78rem;font-weight:700;color:var(--text-muted);}
