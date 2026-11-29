@@ -1050,7 +1050,8 @@ const INFO_PANEL_IDS = {
   how: 'panel-cara',
   demo: 'panel-demo',
   custom: 'panel-custom',
-  hrBuilder: 'panel-hr-builder'
+  hrBuilder: 'panel-hr-builder',
+  support: 'panel-support'
 };
 
 const ROLE_KEYWORDS = {
@@ -3528,9 +3529,9 @@ function setSupportMethod(method, silent = false) {
 function openSupportModal() {
   clearAdvanceTimer();
   setSupportMethod(state.paymentMethod === 'usd' ? 'web' : 'qris', true);
-  const modal = document.getElementById('qris-modal');
-  if (modal) modal.classList.remove('hidden');
+  openInfoPanel('support');
   updateQrisPreview();
+  renderSupportDashboard();
 }
 
 function openQrisModal() {
@@ -3539,8 +3540,7 @@ function openQrisModal() {
 }
 
 function closeQrisModal() {
-  const modal = document.getElementById('qris-modal');
-  if (modal) modal.classList.add('hidden');
+  openMainSection('kategori');
 }
 
 function updateQrisPreview(previewId = 'qris-preview') {
@@ -7561,7 +7561,7 @@ function changeFontFamily(fontName) {
 // Setup Keyboard Hotkeys (A, B, C, D, 1-5 & Enter \u21B5)
 function setupKeyboardNavigation() {
   window.addEventListener('keydown', (e) => {
-    const activeModal = document.querySelector('#paste-link-modal:not(.hidden), #success-submit-modal:not(.hidden), #qris-modal:not(.hidden), #payment-qris-modal:not(.hidden)');
+    const activeModal = document.querySelector('#paste-link-modal:not(.hidden), #success-submit-modal:not(.hidden), #payment-qris-modal:not(.hidden)');
     if (activeModal) return;
     if (state.view !== 'form') return;
 

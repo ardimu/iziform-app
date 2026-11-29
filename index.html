@@ -29,7 +29,7 @@
         <a href="#panel-demo" onclick="openInfoPanel('demo'); return false;" data-i18n="nav.demo">Demo</a>
         <a href="#harga" onclick="openMainSection('harga'); return false;" data-i18n="nav.pricing">Harga</a>
         <a href="#faq" onclick="openMainSection('faq'); return false;" data-i18n="nav.faq">FAQ</a>
-        <button type="button" class="nav-support-btn" onclick="openSupportModal()" data-i18n="qris.supportButton">Dukung Kami</button>
+        <a href="#panel-support" onclick="openInfoPanel('support'); return false;" data-i18n="qris.supportButton">Dukung Kami</a>
       </nav>
 
       <div class="header-actions">
@@ -85,47 +85,7 @@
       </div>
     </div>
   </div>
-
-  <section id="support-dashboard" class="support-dashboard" aria-label="Dukung iziForm">
-    <div class="container-shell">
-      <div class="support-dashboard-card">
-        <div class="support-dashboard-head">
-          <div>
-            <span class="support-dashboard-eyebrow" data-i18n="support.topEyebrow">Dukung iziForm</span>
-            <h2 class="support-dashboard-title" data-i18n="support.topTitle">Kalau iziForm membantu kerja kamu, dukungan kecilmu berarti besar buat kami.</h2>
-            <p class="support-dashboard-desc" data-i18n="support.topDesc">Kami ingin iziForm tetap ringan, rapi, dan terus berkembang. Dukunganmu membantu kami merawat produk ini dengan sepenuh hati.</p>
-          </div>
-          <div class="support-dashboard-actions">
-            <a id="support-web-link-top" href="https://checkout.example.com/iziform-support-usd" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="support.topCta">Dukung iziForm</a>
-          </div>
-        </div>
-        <div class="support-dashboard-grid">
-          <article class="support-dash-item">
-            <span class="support-dash-label" data-i18n="support.flowLabel">Alur dukungan</span>
-            <ol class="support-flow-list">
-              <li data-i18n="support.flow1">Pilih cara dukung yang paling nyaman buat kamu.</li>
-              <li data-i18n="support.flow2">Selesaikan dukungan lewat tautan aman yang tersedia.</li>
-              <li data-i18n="support.flow3">Dukunganmu kami pakai untuk merawat, memperbaiki, dan mengembangkan iziForm.</li>
-            </ol>
-          </article>
-          <article class="support-dash-item">
-            <span class="support-dash-label" data-i18n="support.historyLabel">Riwayat pembuatan</span>
-            <div class="support-history-list">
-              <div class="support-history-row"><b data-i18n="support.historyForms">Form dibuat</b><span id="support-history-forms">0</span></div>
-              <div class="support-history-row"><b data-i18n="support.historySheets">Sheet HR siap</b><span id="support-history-sheets">0</span></div>
-              <div class="support-history-row"><b data-i18n="support.historyLast">Aktivitas terakhir</b><span id="support-history-last" data-i18n="support.historyEmpty">Belum ada aktivitas</span></div>
-            </div>
-          </article>
-          <article class="support-dash-item support-dash-story">
-            <span class="support-dash-label" data-i18n="support.storyLabel">Cerita kecil dari kami</span>
-            <p data-i18n="support.storyBody">iziForm lahir dari keinginan sederhana: bikin form yang terasa lebih manusiawi, lebih rapi, dan tetap memberi kendali penuh atas data. Kalau produk ini ikut memudahkan harimu, dukungan kecil darimu jadi semangat besar buat kami terus merawat dan mengembangkannya.</p>
-          </article>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <main class="app-main">
+<main class="app-main">
     <div id="dashboard-view" class="dashboard-view">
       <div class="container-shell">
 
@@ -439,6 +399,61 @@
             <button type="button" onclick="previewCategory('custom')" class="btn btn-secondary" data-i18n="custom.preview">Pratinjau Form</button>
           </div>
           <button type="button" onclick="closeInfoPanel()" class="btn btn-secondary panel-inline-cta" data-i18n="panel.back">Kembali ke Kategori</button>
+        </section>
+
+        <section id="panel-support" class="info-panel hidden">
+          <div class="panel-header">
+            <div>
+              <span class="section-eyebrow" data-i18n="support.topEyebrow">Dukung iziForm</span>
+              <h2 data-i18n="qris.title">Dukung Kami</h2>
+              <p data-i18n="qris.desc">Jika iziForm membantu pekerjaan Anda, Anda bisa memberi dukungan lewat QRIS atau tautan Web / Global. Sepenuhnya opsional dan tidak memengaruhi fitur apa pun.</p>
+            </div>
+            <button type="button" class="panel-back-btn" onclick="openMainSection('kategori')" data-i18n="common.backToMain">Kembali ke utama</button>
+          </div>
+          <div class="support-modal-grid panel-support-grid">
+            <article class="support-modal-section">
+              <span class="support-dash-label" data-i18n="support.flowLabel">Alur dukungan</span>
+              <ol class="support-flow-list">
+                <li data-i18n="support.flow1">Pilih cara dukung yang paling nyaman buat kamu.</li>
+                <li data-i18n="support.flow2">Selesaikan dukungan lewat tautan aman yang tersedia.</li>
+                <li data-i18n="support.flow3">Dukunganmu kami pakai untuk merawat, memperbaiki, dan mengembangkan iziForm.</li>
+              </ol>
+            </article>
+            <article class="support-modal-section">
+              <span class="support-dash-label" data-i18n="support.historyLabel">Riwayat pembuatan</span>
+              <div class="support-history-list">
+                <div class="support-history-row"><b data-i18n="support.historyForms">Form dibuat</b><span id="support-history-forms">0</span></div>
+                <div class="support-history-row"><b data-i18n="support.historySheets">Sheet HR siap</b><span id="support-history-sheets">0</span></div>
+                <div class="support-history-row"><b data-i18n="support.historyLast">Aktivitas terakhir</b><span id="support-history-last" data-i18n="support.historyEmpty">Belum ada aktivitas</span></div>
+              </div>
+            </article>
+            <article class="support-modal-section support-modal-story">
+              <span class="support-dash-label" data-i18n="support.storyLabel">Cerita kecil dari kami</span>
+              <p data-i18n="support.storyBody">iziForm lahir dari keinginan sederhana: bikin form yang terasa lebih manusiawi, lebih rapi, dan tetap memberi kendali penuh atas data. Kalau produk ini ikut memudahkan harimu, dukungan kecil darimu jadi semangat besar buat kami terus merawat dan mengembangkannya.</p>
+            </article>
+          </div>
+          <div class="support-modal-payment panel-support-payment">
+            <span class="support-dash-label" data-i18n="support.paymentLabel">Pilih cara dukung</span>
+            <div class="support-tabs" role="tablist" data-i18n-aria="support.aria" aria-label="Pilih metode dukungan">
+              <button type="button" id="support-tab-qris" class="support-tab active" aria-selected="true" onclick="setSupportMethod('qris')" data-i18n="support.qris">QRIS (IDR)</button>
+              <button type="button" id="support-tab-web" class="support-tab" aria-selected="false" onclick="setSupportMethod('web')" data-i18n="support.web">Web / Global ($)</button>
+            </div>
+            <div id="support-panel-qris" class="support-panel">
+              <div class="qris-panel">
+                <div id="qris-preview" class="qris-preview" data-i18n="qris.empty">QRIS belum dipasang. Unggah gambar kode QRIS Anda.</div>
+                <label for="qris-merchant-input" class="modal-label" data-i18n="qris.merchant">Nama merchant / QMID</label>
+                <input type="text" id="qris-merchant-input" class="modal-input modal-input-plain" onchange="saveQrisMerchant(this.value)" data-i18n-placeholder="qris.merchantPlaceholder" placeholder="Contoh: IZIFORM-QRIS">
+                <label for="qris-image-input" class="modal-label" data-i18n="qris.image">Pasang gambar QRIS</label>
+                <input type="file" id="qris-image-input" class="modal-input modal-input-plain" accept="image/*" onchange="previewQrisImage(this.files[0])">
+                <p class="modal-hint" data-i18n="qris.hint">Gambar hanya ditampilkan di browser Anda untuk pratinjau; tidak diunggah ke server.</p>
+              </div>
+            </div>
+            <div id="support-panel-web" class="support-panel hidden">
+              <p class="modal-description" data-i18n="support.webDesc">Dukung kami lewat halaman Web / Global dengan kartu atau metode pembayaran internasional.</p>
+              <a id="support-web-link" href="https://checkout.example.com/iziform-support-usd" target="_blank" rel="noopener" class="modal-primary support-web-link" data-i18n="support.webCta">Dukung via Web ($)</a>
+              <p class="modal-hint" data-i18n="support.webHint">Tautan ini adalah placeholder checkout sampai tautan pembayaran final tersedia.</p>
+            </div>
+          </div>
         </section>
 
         <section id="panel-hr-builder" class="info-panel hidden">
@@ -1179,66 +1194,7 @@
     </div>
   </div>
 
-  <div id="qris-modal" class="modal-overlay hidden">
-    <div class="modal-card modal-card-support">
-      <button onclick="closeQrisModal()" class="modal-close" data-i18n-aria="common.close" aria-label="Tutup">&#10005;</button>
-      <span class="modal-eyebrow" data-i18n="qris.eyebrow">Dukungan Sukarela</span>
-      <h3 class="modal-title" data-i18n="qris.title">Dukung Kami</h3>
-      <p class="modal-description support-modal-lead" data-i18n="qris.desc">Jika iziForm membantu pekerjaan Anda, Anda bisa memberi dukungan lewat QRIS atau tautan Web / Global. Sepenuhnya opsional dan tidak memengaruhi fitur apa pun.</p>
-
-      <div class="support-modal-grid">
-        <article class="support-modal-section">
-          <span class="support-dash-label" data-i18n="support.flowLabel">Alur dukungan</span>
-          <ol class="support-flow-list">
-            <li data-i18n="support.flow1">Pilih cara dukung yang paling nyaman buat kamu.</li>
-            <li data-i18n="support.flow2">Selesaikan dukungan lewat tautan aman yang tersedia.</li>
-            <li data-i18n="support.flow3">Dukunganmu kami pakai untuk merawat, memperbaiki, dan mengembangkan iziForm.</li>
-          </ol>
-        </article>
-        <article class="support-modal-section">
-          <span class="support-dash-label" data-i18n="support.historyLabel">Riwayat pembuatan</span>
-          <div class="support-history-list">
-            <div class="support-history-row"><b data-i18n="support.historyForms">Form dibuat</b><span id="support-history-forms-modal">0</span></div>
-            <div class="support-history-row"><b data-i18n="support.historySheets">Sheet HR siap</b><span id="support-history-sheets-modal">0</span></div>
-            <div class="support-history-row"><b data-i18n="support.historyLast">Aktivitas terakhir</b><span id="support-history-last-modal" data-i18n="support.historyEmpty">Belum ada aktivitas</span></div>
-          </div>
-        </article>
-        <article class="support-modal-section support-modal-story">
-          <span class="support-dash-label" data-i18n="support.storyLabel">Cerita kecil dari kami</span>
-          <p data-i18n="support.storyBody">iziForm lahir dari keinginan sederhana: bikin form yang terasa lebih manusiawi, lebih rapi, dan tetap memberi kendali penuh atas data. Kalau produk ini ikut memudahkan harimu, dukungan kecil darimu jadi semangat besar buat kami terus merawat dan mengembangkannya.</p>
-        </article>
-      </div>
-
-      <div class="support-modal-payment">
-        <span class="support-dash-label" data-i18n="support.paymentLabel">Pilih cara dukung</span>
-        <div class="support-tabs" role="tablist" data-i18n-aria="support.aria" aria-label="Pilih metode dukungan">
-          <button type="button" id="support-tab-qris" class="support-tab active" aria-selected="true" onclick="setSupportMethod('qris')" data-i18n="support.qris">QRIS (IDR)</button>
-          <button type="button" id="support-tab-web" class="support-tab" aria-selected="false" onclick="setSupportMethod('web')" data-i18n="support.web">Web / Global ($)</button>
-        </div>
-
-        <div id="support-panel-qris" class="support-panel">
-          <div class="qris-panel">
-            <div id="qris-preview" class="qris-preview" data-i18n="qris.empty">QRIS belum dipasang. Unggah gambar kode QRIS Anda.</div>
-            <label for="qris-merchant-input" class="modal-label" data-i18n="qris.merchant">Nama merchant / QMID</label>
-            <input type="text" id="qris-merchant-input" class="modal-input modal-input-plain" onchange="saveQrisMerchant(this.value)" data-i18n-placeholder="qris.merchantPlaceholder" placeholder="Contoh: IZIFORM-QRIS">
-            <label for="qris-image-input" class="modal-label" data-i18n="qris.image">Pasang gambar QRIS</label>
-            <input type="file" id="qris-image-input" class="modal-input modal-input-plain" accept="image/*" onchange="previewQrisImage(this.files[0])">
-            <p class="modal-hint" data-i18n="qris.hint">Gambar hanya ditampilkan di browser Anda untuk pratinjau; tidak diunggah ke server.</p>
-          </div>
-        </div>
-
-        <div id="support-panel-web" class="support-panel hidden">
-          <p class="modal-description" data-i18n="support.webDesc">Dukung kami lewat halaman Web / Global dengan kartu atau metode pembayaran internasional.</p>
-          <a id="support-web-link" href="https://checkout.example.com/iziform-support-usd" target="_blank" rel="noopener" class="modal-primary support-web-link" data-i18n="support.webCta">Dukung via Web ($)</a>
-          <p class="modal-hint" data-i18n="support.webHint">Tautan ini adalah placeholder checkout sampai tautan pembayaran final tersedia.</p>
-        </div>
-      </div>
-
-      <button onclick="closeQrisModal()" class="modal-primary support-modal-close-btn" data-i18n="common.close">Tutup</button>
-    </div>
-  </div>
-
-  <div id="payment-qris-modal" class="modal-overlay hidden">
+<div id="payment-qris-modal" class="modal-overlay hidden">
     <div class="modal-card">
       <button onclick="closeQrisPaymentModal()" class="modal-close" data-i18n-aria="common.close" aria-label="Tutup">&#10005;</button>
       <span class="modal-eyebrow" data-i18n="checkout.eyebrow">Checkout Paket</span>
