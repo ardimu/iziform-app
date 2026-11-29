@@ -1347,6 +1347,7 @@ const I18N = {
     'hr.finishingDesc': 'Periksa hasil konfigurasi sebelum membuka portal kandidat atau menyalin ringkasan.',
     'hr.finishingGoogleTitle': 'Akun Google HR',
     'hr.finishingGoogleNotConnected': 'Belum terhubung. Kaitkan akun Google agar Sheet HR bisa dibuat & disinkronkan otomatis.',
+    'hr.finishingGoogleRequired': 'Sambungkan akun Google HR terlebih dahulu untuk melanjutkan dengan Free.' ,
     'hr.finishingReady': 'Siap Pakai',
     'hr.finishingDraft': 'Belum Selesai',
     'hr.finishingPackage': 'Paket & pembayaran',
@@ -2070,6 +2071,7 @@ const I18N = {
     'hr.finishingDesc': 'Review the configuration before opening the candidate portal or copying the recap.',
     'hr.finishingGoogleTitle': 'HR Google account',
     'hr.finishingGoogleNotConnected': 'Not connected. Connect your Google account so HR Sheets can be created and synced automatically.',
+    'hr.finishingGoogleRequired': 'Connect your HR Google account first to continue with Free.',
     'hr.finishingReady': 'Ready to Use',
     'hr.finishingDraft': 'Not Finished',
     'hr.finishingPackage': 'Package & payment',
@@ -5438,8 +5440,12 @@ function renderHrFinishingSummary() {
   }
   const activate = document.getElementById('hr-finishing-activate-btn');
   if (activate) {
+    const needsGoogle = selectedPlan === 'free' && !hasGoogleAccount();
     activate.textContent = needsPayment ? getHrTierPaymentCtaLabel(selectedPlan) : getHrTierCtaLabel(selectedPlan);
     activate.classList.toggle('hidden', selectedPlan !== 'free' && !needsPayment);
+    activate.disabled = needsGoogle;
+    activate.setAttribute('aria-disabled', String(needsGoogle));
+    activate.title = needsGoogle ? t('hr.finishingGoogleRequired') : '';
   }
   renderHrFinishingReadiness();
 }
@@ -5501,6 +5507,12 @@ function copyHrFinishingSummary() {
 
 function activateHrPackageFromFinishing() {
   const data = getHrFinishingData();
+  if (data.plan === 'free' && !hasGoogleAccount()) {
+    showToast(t('hr.finishingGoogleRequired'));
+    const target = document.getElementById('hr-finishing-google-connect-btn') || document.getElementById('hr-google-connect-btn');
+    if (target) { target.focus({ preventScroll: false }); target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    return;
+  }
   closeHrFinishingModal();
   if (data.plan === 'free') {
     confirmHrFreeFinishing();
