@@ -1179,21 +1179,22 @@ body.theme-midnight .hr-form-field select, body.theme-cyber .hr-form-field selec
 .hr-pricing-head .hr-price-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.5625rem; letter-spacing: 0.08em; }
 @media (max-width: 720px) { .hr-pricing-currency-switch { margin-left: 0; width: 100%; } .hr-pricing-currency-switch .payment-option { flex: 1; } }
 .hr-free-chip { flex-shrink: 0; padding: 0.25rem 0.5rem; border-radius: 999px; border: 1px solid var(--accent-ring); background: var(--accent-soft); color: var(--accent-color); font-family: inherit; font-size: 0.5rem; font-weight: 900; cursor: pointer; }
-.hr-pricing-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.hr-pricing-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; align-items: stretch; }
 .hr-pricing-mini-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hr-pricing-amount-free { align-items: baseline; gap: 0.35rem; }
 .hr-pricing-forever { font-size: 0.6875rem; font-weight: 800; color: var(--text-faint); }
-.hr-pricing-mini-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 0.75rem; border-radius: 0.9rem; border: 1px solid var(--border-subtle); background: var(--surface-soft); }
+.hr-pricing-mini-card { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; height: 100%; padding: 0.875rem; border-radius: 1rem; border: 1px solid var(--border-subtle); background: var(--surface-soft); }
 .hr-pricing-mini-business { border-color: var(--accent-ring); background: var(--accent-soft); }
-.hr-pricing-ribbon.promo-badge { position: static; display: inline-block; max-width: 100%; margin-bottom: 0.45rem; padding: 0.2rem 0.4rem; border-radius: 999px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.4rem; letter-spacing: 0.04em; }
+.hr-pricing-ribbon.promo-badge, .hr-pricing-ribbon.price-ribbon-free { position: static; display: inline-flex; align-self: flex-start; max-width: 100%; margin-bottom: 0.5rem; padding: 0.22rem 0.55rem; border-radius: 999px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.5rem; font-weight: 900; letter-spacing: 0.05em; line-height: 1.2; }
+.hr-pricing-ribbon.price-ribbon-free { background: var(--surface-raised, #fff); border: 1px solid var(--border-subtle); color: var(--text-faint); box-shadow: none; }
 .hr-pricing-mini-name { font-size: 0.6875rem; font-weight: 900; color: var(--text-headline); }
 .hr-pricing-mini-card .start-from { margin-top: 0.4rem; font-size: 0.5rem; }
 .hr-pricing-mini-card .start-from i { width: 0.25rem; height: 0.25rem; }
 .hr-pricing-amount { margin-top: 0.15rem; gap: 0.25rem; }
 .hr-pricing-amount .price-old { font-size: 0.5625rem; }
 .hr-pricing-amount .price-new { font-size: 1.1rem; }
-.hr-pricing-scope { margin-top: 0.35rem; padding: 0.2rem 0.4rem; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--border-subtle); color: var(--text-faint); font-size: 0.45rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
-.hr-pricing-benefits { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0 0; padding-left: 0.85rem; }
+.hr-pricing-scope { margin-top: 0.35rem; padding: 0.2rem 0.4rem; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--border-subtle); color: var(--text-faint); font-size: 0.45rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; align-self: flex-start; }
+.hr-pricing-benefits { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0 0; padding-left: 0.85rem; flex: 1 1 auto; }
 .hr-pricing-benefits li { font-size: 0.5625rem; line-height: 1.45; color: var(--text-body); }
 .hr-pricing-benefits li::marker { color: var(--accent-color); }
 .hr-recap-desc { margin-top: 0.5rem; font-size: 0.6875rem; line-height: 1.6; color: var(--text-faint); }
@@ -3017,9 +3018,13 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-free-chip.is-active { background: var(--accent-color); border-color: transparent; color: var(--accent-contrast, #ffffff); }
 .hr-tier-note { margin: 0.75rem 0 0; color: var(--text-faint); font-size: 0.5625rem; line-height: 1.55; }
 .hr-package-tier-prompt { margin-top: 0.65rem; color: var(--text-body); }
-.hr-package-next-btn { width: 100%; margin-top: 0.9rem; padding: 0.65rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--accent-color); background: var(--accent-color); color: var(--accent-contrast, #ffffff); box-shadow: 0 12px 22px -12px var(--accent-ring); font-family: inherit; font-size: 0.625rem; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; transition: all 0.2s ease; }
+.hr-package-next-btn { width: 100%; margin-top: auto; min-height: 2.75rem; padding: 0.7rem 0.9rem; border-radius: 0.85rem; border: 1px solid var(--accent-color); background: var(--accent-color); color: var(--accent-contrast, #ffffff); box-shadow: 0 12px 22px -12px var(--accent-ring); font-family: inherit; font-size: 0.6875rem; font-weight: 900; letter-spacing: 0.02em; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; }
+.hr-pricing-mini-card .hr-package-next-btn { margin-top: auto; }
+.hr-pricing-benefits + .hr-package-next-btn { margin-top: 1rem; }
 .hr-package-next-btn:hover { transform: translateY(-1px); box-shadow: 0 16px 28px -12px var(--accent-ring); filter: brightness(1.05); }
 .hr-package-next-btn.is-selected { background: var(--surface-raised); color: var(--accent-color); box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.hr-pricing-mini-free .hr-package-next-btn { background: var(--surface-raised, #fff); color: var(--text-headline); border-color: var(--border-subtle); box-shadow: none; }
+.hr-pricing-mini-free .hr-package-next-btn:hover { background: var(--surface-soft); box-shadow: none; filter: none; }
 .category-package-badge{display:none !important;}
 .hr-setup-readiness { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.65rem; margin-bottom: 1rem; padding: 0.6rem 0.75rem; border-radius: 0.95rem; background: var(--surface-soft); border: 1px solid var(--border-subtle); }
 .hr-setup-readiness-dot { width: 0.5rem; height: 0.5rem; flex-shrink: 0; border-radius: 999px; background: var(--text-faint); }
