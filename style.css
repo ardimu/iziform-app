@@ -3042,10 +3042,6 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-finishing-storage-row > div { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .hr-finishing-storage-row b { font-size: 0.6875rem; font-weight: 900; line-height: 1.45; color: var(--text-headline); overflow-wrap: anywhere; }
 .hr-finishing-storage-row small { font-size: 0.5625rem; line-height: 1.5; color: var(--text-faint); }
-.hr-finishing-link { margin-top: 0.9rem; padding: 0.85rem; border-radius: 1rem; background: var(--surface-soft); border: 1px solid var(--accent-ring); }
-.hr-finishing-link-head { display: flex; flex-direction: column; gap: 0.2rem; }
-.hr-finishing-link-head b { font-size: 0.6875rem; font-weight: 900; color: var(--text-headline); }
-.hr-finishing-link-head small { font-size: 0.5625rem; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
 .hr-finishing-link-input { width: 100%; margin-top: 0.6rem; font-size: 0.5625rem; color: var(--text-body); }
 .hr-finishing-link-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
 .hr-finishing-link-status { display: block; margin-top: 0.45rem; font-size: 0.5625rem; font-weight: 800; line-height: 1.5; color: var(--success-text); overflow-wrap: anywhere; }

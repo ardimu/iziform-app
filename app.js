@@ -5350,10 +5350,6 @@ function renderHrFinishingSummary() {
         </div>
         </div>`;
   }
-  const linkInput = document.getElementById('hr-finishing-link-input');
-  if (linkInput) linkInput.value = data.portalUrl;
-  const linkStatus = document.getElementById('hr-finishing-link-status');
-  if (linkStatus) linkStatus.textContent = t('hr.finishingLinkReady');
   const selectedPlan = data.plan;
   const needsPayment = data.paymentPending && selectedPlan !== 'free';
   const note = document.getElementById('hr-finishing-note');
@@ -5424,32 +5420,6 @@ function copyHrFinishingSummary() {
   });
 }
 
-function copyHrApplicantLink() {
-  const url = getHrApplicantLink();
-  const status = document.getElementById('hr-finishing-link-status');
-  if (!navigator.clipboard || !navigator.clipboard.writeText) {
-    if (status) status.textContent = t('hr.finishingLinkCopyFailed');
-    const input = document.getElementById('hr-finishing-link-input');
-    if (input) {
-      input.value = url;
-      input.focus();
-      input.select();
-    }
-    return;
-  }
-  navigator.clipboard.writeText(url).then(() => {
-    if (status) status.textContent = t('hr.finishingLinkCopied');
-    showToast(t('hr.finishingLinkCopied'));
-  }).catch(() => {
-    if (status) status.textContent = t('hr.finishingLinkCopyFailed');
-    showToast(t('hr.finishingLinkCopyFailed'));
-  });
-}
-
-function openHrApplicantLink() {
-  window.open(getHrApplicantLink(), '_blank', 'noopener');
-}
-
 function activateHrPackageFromFinishing() {
   const data = getHrFinishingData();
   closeHrFinishingModal();
@@ -5503,8 +5473,6 @@ function setupHrFinishingTriggers() {
   [
     ['hr-finishing-preview-btn', () => runHrPaidTemplateGuard(previewHrFinishingPortal)],
     ['hr-finishing-copy-btn', copyHrFinishingSummary],
-    ['hr-finishing-link-copy-btn', copyHrApplicantLink],
-    ['hr-finishing-link-open-btn', openHrApplicantLink],
     ['hr-finishing-back-btn', backHrFinishingToSettings],
     ['hr-finishing-activate-btn', activateHrPackageFromFinishing]
   ].forEach(([id, handler]) => {
