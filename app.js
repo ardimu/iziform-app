@@ -573,8 +573,8 @@ const PRICING_PLANS = {
     benefitKeys: ['pricing.proBenefit1', 'pricing.proBenefit2', 'pricing.proBenefit3', 'pricing.proBenefit4', 'pricing.proBenefit5'],
     methods: {
       idr: {
-        oldPrice: 'Rp50rb',
-        price: 'Rp29rb',
+        oldPrice: 'Rp79.000',
+        price: 'Rp49.000',
         periodKey: 'pricing.perForm',
         ctaKey: 'pricing.choosePro',
         checkoutUrl: ''
@@ -697,7 +697,7 @@ Object.values(HR_TEMPLATES).forEach((entry) => {
 
 const HR_PRICING = {
   idr: { old: 'Rp79.000', price: 'Rp49.000', businessOld: 'Rp150.000', businessPrice: 'Rp99.000' },
-  usd: { old: '$6', price: '$4', businessOld: '$10', businessPrice: '$7' }
+  usd: { old: '$8', price: '$4', businessOld: '$14', businessPrice: '$7' }
 };
 
 const HR_STATUS_KEYS = ['new', 'shortlist', 'interview', 'accepted', 'rejected'];
@@ -3837,11 +3837,11 @@ function scrollToSection(sectionId) {
 
 function renderPaymentMethod() {
   [
-    ['payment-idr-btn', 'checkout-idr-btn', 'custom-idr-btn', 'idr'],
-    ['payment-usd-btn', 'checkout-usd-btn', 'custom-usd-btn', 'usd']
-  ].forEach(([headerId, checkoutId, customId, method]) => {
+    ['payment-idr-btn', 'checkout-idr-btn', 'custom-idr-btn', 'hr-payment-idr-btn', 'idr'],
+    ['payment-usd-btn', 'checkout-usd-btn', 'custom-usd-btn', 'hr-payment-usd-btn', 'usd']
+  ].forEach(([headerId, checkoutId, customId, hrId, method]) => {
     const active = method === state.paymentMethod;
-    [headerId, checkoutId, customId].forEach((id) => {
+    [headerId, checkoutId, customId, hrId].forEach((id) => {
       const button = document.getElementById(id);
       if (!button) return;
       button.classList.toggle('active', active);

@@ -1169,7 +1169,12 @@ body.theme-midnight .hr-form-field select, body.theme-cyber .hr-form-field selec
 .hr-price-desc { margin-top: 0.75rem; font-size: 0.6875rem; line-height: 1.6; color: var(--text-faint); }
 .hr-pricing-compact { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.85rem; border-radius: 1.1rem; background: var(--surface-raised); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-soft); }
 .hr-pricing-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.hr-pricing-head-row { flex-wrap: wrap; align-items: flex-start; gap: 0.75rem; }
+.hr-pricing-head-left { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.hr-pricing-currency-switch { margin-left: auto; flex-shrink: 0; }
+.hr-pricing-currency-switch .payment-option { padding: 0.45rem 0.7rem; font-size: 0.72rem; }
 .hr-pricing-head .hr-price-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.5625rem; letter-spacing: 0.08em; }
+@media (max-width: 720px) { .hr-pricing-currency-switch { margin-left: 0; width: 100%; } .hr-pricing-currency-switch .payment-option { flex: 1; } }
 .hr-free-chip { flex-shrink: 0; padding: 0.25rem 0.5rem; border-radius: 999px; border: 1px solid var(--accent-ring); background: var(--accent-soft); color: var(--accent-color); font-family: inherit; font-size: 0.5rem; font-weight: 900; cursor: pointer; }
 .hr-pricing-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .hr-pricing-mini-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 0.75rem; border-radius: 0.9rem; border: 1px solid var(--border-subtle); background: var(--surface-soft); }
