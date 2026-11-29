@@ -899,6 +899,8 @@ body.theme-terracotta {
 body[data-hr-builder="open"] .app-main { min-height: 0; }
 .dashboard-view { animation: questionSwap 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+.hero-desc-next { display: block; }
+.theme-accent-text { color: var(--accent-color); font-weight: 800; }
 .landing-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: 3rem; padding: 4rem 0 5rem; }
 .hero-copy { max-width: 640px; }
 .hero-eyebrow {
