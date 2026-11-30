@@ -4557,7 +4557,12 @@ function createHrSharePayload() {
     gform: state.gformUrl || '',
     drive: state.hrDriveFolderUrl || '',
     tested: state.hrSheetTested === true,
-    outputLanguage: getHrSheetOutputLanguage()
+    outputLanguage: getHrSheetOutputLanguage(),
+    // Non-sensitive diagnostics for public applicant delivery troubleshooting.
+    sheetId: state.hrSheetId ? String(state.hrSheetId).slice(0, 16) + '…' : '',
+    sheetReady: Boolean(state.hrSheetId && state.hrSheetUrl),
+    provisionedAt: state.hrSheetProvisionedAt || '',
+    directAuthRequired: true
   };
   return {
     v: 1,
@@ -4679,7 +4684,11 @@ function validateHrSharePayload(raw) {
       gform: isValidWebhook(rawSheet.gform) ? safeHrShareString(rawSheet.gform, 2000) : '',
       drive: isValidWebhook(rawSheet.drive) ? safeHrShareString(rawSheet.drive, 2000) : '',
       tested: rawSheet.tested === true,
-      outputLanguage: normalizeHrSheetOutputLanguage(rawSheet.outputLanguage, plan)
+      outputLanguage: normalizeHrSheetOutputLanguage(rawSheet.outputLanguage, plan),
+      sheetId: safeHrShareString(rawSheet.sheetId, 40),
+      sheetReady: rawSheet.sheetReady === true,
+      provisionedAt: safeHrShareString(rawSheet.provisionedAt, 40),
+      directAuthRequired: rawSheet.directAuthRequired !== false
     }
   };
 }
@@ -5565,6 +5574,33 @@ function buildSubmissionPayload() {
 async function sendToGoogleSheet(payload, webhookUrl) {
   const hasDirect = Boolean(state.hrSheetId && hasGoogleAccount());
   const hasWebhook = Boolean(webhookUrl && String(webhookUrl).trim());
+  const isPublicRecruit = Boolean(payload && payload.action === 'submit' && payload.preset === 'recruit' && isPublicApplicantMode());
+
+  if (isPublicRecruit) {
+    if (hasWebhook) return sendToGoogleSheetWebhook(payload, webhookUrl);
+    if (hasDirect) {
+      try {
+        try { await ensureGoogleAccessToken(false); } catch (_) { await ensureGoogleAccessToken(true); }
+        return await appendRecruitmentRowsToGoogleSheet(payload);
+      } catch (err) {
+        const authMsg = (err && (err.status === 401 || err.status === 403)) ? ` ${t('sync.sendAuthHint')}` : '';
+        const detail = err && err.detail ? ` ${err.detail}` : '';
+        return { ok: false, simulated: false, status: err && err.status, message: t('sync.publicNoWebhook') + ' ' + ((err && err.status ? t('sync.sendHttpError', { status: err.status }) : t('sync.sendUnreachable')) + authMsg + detail) };
+      }
+    }
+    if (hasGoogleAccount()) {
+      try {
+        try { await ensureGoogleAccessToken(false); } catch (_) { await ensureGoogleAccessToken(true); }
+        return await appendRecruitmentRowsToGoogleSheet(payload);
+      } catch (err) {
+        const authMsg = (err && (err.status === 401 || err.status === 403)) ? ` ${t('sync.sendAuthHint')}` : '';
+        const detail = err && err.detail ? ` ${err.detail}` : '';
+        return { ok: false, simulated: false, status: err && err.status, message: t('sync.publicNoWebhook') + ' ' + ((err && err.status ? t('sync.sendHttpError', { status: err.status }) : t('sync.sendUnreachable')) + authMsg + detail) };
+      }
+    }
+    return { ok: false, simulated: false, message: t('sync.publicNoWebhook') };
+  }
+
   if (hasDirect && payload && payload.action === 'submit' && payload.preset === 'recruit') {
     try {
       try { await ensureGoogleAccessToken(false); } catch (_) { await ensureGoogleAccessToken(true); }
