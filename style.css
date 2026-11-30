@@ -2227,6 +2227,7 @@ body[data-preset="recruit"] .hr-career-ribbon { display: flex; }
 .summary-val { font-size: 0.6875rem; font-weight: 700; color: var(--text-headline); text-align: right; overflow-wrap: anywhere; min-width: 0; }
 .summary-val-link { font-size: 0.625rem; color: var(--text-muted); max-width: 13rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
 .sync-status-text { margin-top: 0.6rem; font-size: 0.625rem; font-weight: 700; line-height: 1.5; color: var(--success-text); overflow-wrap: anywhere; }
+.sync-status-text.sync-status-error { color: #b91c1c; }
 .success-sheet-status { margin-top: 0.25rem; }
 .success-applicant-link { margin-top: 0.55rem; font-size: 0.5625rem; line-height: 1.5; color: var(--text-faint); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
 .success-applicant-link .summary-row { flex: 1 1 10rem; min-width: 0; }

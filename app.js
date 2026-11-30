@@ -5735,7 +5735,7 @@ async function triggerFormSubmissionSuccess() {
   };
 
   renderSummary(t('success.sendingShort'));
-  if (statusText) statusText.textContent = t('success.sending');
+  if (statusText) { statusText.textContent = t('success.sending'); statusText.classList.remove('sync-status-error'); }
   if (sheetStatusText) { sheetStatusText.textContent = ''; sheetStatusText.classList.add('hidden'); }
   if (applicantLinkText) {
     if (portalReady) {
@@ -5772,7 +5772,11 @@ async function triggerFormSubmissionSuccess() {
   }
   const statusLabel = result.ok ? t('success.sent') : result.simulated ? t('success.simulated') : t('success.failed');
   renderSummary(statusLabel);
-  if (statusText) statusText.textContent = `${t('success.statusPrefix')}${statusLabel}`;
+  const statusDetail = result.ok ? `${t('success.statusPrefix')}${statusLabel}` : (result.message || `${t('success.statusPrefix')}${statusLabel}`);
+  if (statusText) {
+    statusText.textContent = statusDetail;
+    statusText.classList.toggle('sync-status-error', !result.ok);
+  }
   if (sheetStatusText) { sheetStatusText.textContent = ''; sheetStatusText.classList.add('hidden'); }
   showToast(result.ok ? t('success.title') : (result.message || statusLabel));
 }
