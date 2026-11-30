@@ -593,7 +593,7 @@ const PRICING_PLANS = {
     benefitKeys: ['pricing.businessBenefit1', 'pricing.businessBenefit2', 'pricing.businessBenefit3', 'pricing.businessBenefit4'],
     methods: {
       idr: {
-        oldPrice: 'Rp99.000',
+        oldPrice: 'Rp100.000',
         price: 'Rp69.000',
         periodKey: 'pricing.singleUse',
         ctaKey: 'pricing.chooseBusiness',
@@ -697,7 +697,7 @@ Object.values(HR_TEMPLATES).forEach((entry) => {
 });
 
 const HR_PRICING = {
-  idr: { old: 'Rp69.000', price: 'Rp49.000', businessOld: 'Rp150.000', businessPrice: 'Rp99.000' },
+  idr: { old: 'Rp100.000', price: 'Rp49.000', businessOld: 'Rp150.000', businessPrice: 'Rp99.000' },
   usd: { old: '$6', price: '$3.99', businessOld: '$15', businessPrice: '$6.99' }
 };
 
