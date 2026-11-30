@@ -5657,27 +5657,40 @@ async function triggerFormSubmissionSuccess() {
   const nameVal = rawName && typeof rawName === 'object'
     ? (rawName.url || rawName.name || '')
     : (rawName !== undefined ? rawName : (firstQuestion.defaultValue || ''));
+  const portalUrl = state.activePresetKey === 'recruit' ? getHrApplicantLink() : '';
 
-  if (summaryText) {
-    summaryText.textContent = t('success.respondent', { name: nameVal, form: p.companyName });
+  const renderSummary = (syncLabel) => {
+    if (!summaryText) return;
+    const rows = [
+      [t('success.labelRespondent'), nameVal || '-'],
+      [t('success.labelForm'), p.companyName || '-']
+    ];
     if (state.activePresetKey === 'recruit') {
-      if (hasHrCapability('pro')) {
-        summaryText.textContent += ` \u2022 ${t('portal.matchLabel')}: ${state.cvParse ? state.cvParse.level : t('cv.levelLow')}`;
-      }
-      summaryText.textContent += ` \u2022 ${t('hr.statusLabel')}: ${hrStatusLabel(state.hrSelectionStatus)}`;
+      if (hasHrCapability('pro')) rows.push([t('portal.matchLabel'), state.cvParse ? state.cvParse.level : t('cv.levelLow')]);
+      rows.push([t('hr.statusLabel'), hrStatusLabel(state.hrSelectionStatus)]);
     }
-  }
+    rows.push([t('success.labelSync'), syncLabel]);
+    summaryText.innerHTML = rows.map(([k,v]) => `<span class="summary-row"><span class="summary-key">${escapeHtml(k)}</span><span class="summary-val">${escapeHtml(String(v || '-'))}</span></span>`).join('');
+  };
+
+  renderSummary(t('success.sendingShort'));
   if (statusText) statusText.textContent = t('success.sending');
-  if (applicantLinkText && state.activePresetKey === 'recruit') applicantLinkText.textContent = t('success.applicantLink', { url: getHrApplicantLink() });
+  if (sheetStatusText) { sheetStatusText.textContent = ''; sheetStatusText.classList.add('hidden'); }
+  if (applicantLinkText) {
+    if (portalUrl) {
+      applicantLinkText.innerHTML = `<span class="summary-row"><span class="summary-key">${escapeHtml(t('success.labelLink'))}</span><span class="summary-val summary-val-link" title="${escapeHtml(portalUrl)}">${escapeHtml(compactUrl(portalUrl))}</span></span><button type="button" class="hr-cardbox-mini summary-copy-btn" onclick="copyTextToClipboard('${escapeHtml(portalUrl).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url:compactUrl(portalUrl)})).replace(/'/g, "\\'")}')">${escapeHtml(t('hr.finishingCopyLink'))}</button>`;
+      applicantLinkText.classList.remove('hidden');
+    } else { applicantLinkText.innerHTML = ''; applicantLinkText.classList.add('hidden'); }
+  }
   if (modal) modal.classList.remove('hidden');
   showToast(t('success.title'));
 
   const result = await sendToGoogleSheet(buildSubmissionPayload(), state.webhookUrl);
   const statusLabel = result.ok ? t('success.sent') : result.simulated ? t('success.simulated') : t('success.failed');
-  if (statusText) statusText.textContent = `${t('success.statusPrefix')}${result.message}`;
-  if (sheetStatusText) sheetStatusText.textContent = `${t('hr.packageStorageStatus')}: ${statusLabel} \u00B7 ${result.message}`;
-  if (summaryText) summaryText.textContent += ` \u2022 ${statusLabel}`;
-  showToast(result.message);
+  renderSummary(statusLabel);
+  if (statusText) statusText.textContent = `${t('success.statusPrefix')}${statusLabel}`;
+  if (sheetStatusText) { sheetStatusText.textContent = ''; sheetStatusText.classList.add('hidden'); }
+  showToast(result.ok ? t('success.title') : statusLabel);
 }
 
 function closeSuccessModal() {
