@@ -2390,11 +2390,15 @@ function scrollCandidateCardIntoView() {
   scrollElementToSafeTop(document.getElementById('active-question-card'));
 }
 
+function isHrFontPairUnlocked() {
+  return hasHrCapability('pro');
+}
+
 function renderHrFontPairControl() {
   const select = document.getElementById('hr-font-pair-select');
   if (!select) return;
   const template = getHrUiTemplate();
-  const locked = template.tier === 'free';
+  const locked = !isHrFontPairUnlocked();
   const value = locked ? 'template' : (state.hrFontPairOverrides[template.key] || 'template');
   select.disabled = locked;
   select.value = value;
@@ -2407,7 +2411,10 @@ function renderHrFontPairControl() {
 
 function setHrFontPair(value) {
   const template = getHrUiTemplate();
-  if (template.tier === 'free') return;
+  if (!isHrFontPairUnlocked()) {
+    renderHrFontPairControl();
+    return;
+  }
   if (value !== 'template' && !HR_FONT_PAIR_KEYS.includes(value)) return;
   if (value === 'template') delete state.hrFontPairOverrides[template.key];
   else state.hrFontPairOverrides[template.key] = value;
