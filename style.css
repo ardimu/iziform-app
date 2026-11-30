@@ -3066,19 +3066,40 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-setup-readiness b { font-size: 0.6875rem; font-weight: 900; color: var(--text-headline); }
 .hr-setup-readiness small { flex: 1 1 14rem; font-size: 0.5625rem; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
 .hr-sheet-accordion { margin-top: 0.85rem; }
-.hr-sheet-integration-body { padding: 0.85rem; }
-.hr-sheet-integration-body.hr-accordion-body { gap: 0; }
+.hr-sheet-integration-body { padding: 0.9rem; }
+.hr-sheet-integration-body.hr-accordion-body { gap: 0.75rem; display: grid; }
 .hr-sheet-head { display: flex; flex-direction: column; gap: 0.25rem; }
 .hr-sheet-head p { margin: 0; font-size: 0.5625rem; line-height: 1.55; color: var(--text-faint); }
+.hr-sheet-integration-body .hr-accordion-hint { margin: 0; font-size: 0.6875rem; line-height: 1.55; }
+.hr-sheet-integration-body .hr-google-auth-card,
+.hr-sheet-integration-body .hr-sheet-link-card,
+.hr-sheet-integration-body .hr-sheet-output-clean { margin: 0; padding: 0.85rem 0.9rem; border-radius: 0.9rem; border: 1px solid var(--border-subtle); background: var(--surface-soft); min-height: 0; }
+.hr-sheet-integration-body .hr-google-auth-row { align-items: center; gap: 0.75rem; }
+.hr-sheet-integration-body .hr-google-profile { flex: 1 1 12rem; min-width: 0; }
+.hr-sheet-integration-body .hr-google-actions { gap: 0.5rem; justify-content: flex-end; align-items: center; }
+.hr-sheet-integration-body .hr-google-badge { font-size: 0.625rem; padding: 0.35rem 0.65rem; line-height: 1.2; }
+.hr-sheet-integration-body .hr-google-connect-btn { width: auto; min-height: 2.5rem; padding: 0.55rem 0.9rem; font-size: 0.6875rem; }
+.hr-sheet-integration-body #hr-google-disconnect-btn { width: auto; }
+.hr-sheet-integration-body .hr-sheet-link-card { gap: 0.75rem; align-items: center; }
+.hr-sheet-integration-body .hr-sheet-link-card > div { flex: 1 1 12rem; min-width: 0; }
+.hr-sheet-integration-body .hr-sheet-link-title { font-size: 0.8125rem; line-height: 1.35; margin: 0; }
+.hr-sheet-integration-body .hr-sheet-link-status { font-size: 0.6875rem; line-height: 1.5; margin-top: 0.2rem; }
+.hr-sheet-integration-body .hr-sheet-open-link { margin-left: auto; font-size: 0.6875rem; padding: 0.55rem 0.85rem; border-radius: 0.75rem; }
+.hr-sheet-integration-body .hr-sheet-output-clean { display: grid; gap: 0.5rem; }
+.hr-sheet-integration-body .hr-sheet-output-clean .hr-template-label { margin: 0; font-size: 0.6875rem; line-height: 1.4; }
+.hr-sheet-integration-body .hr-sheet-output-language-select { width: 100%; max-width: 100%; min-height: 2.75rem; font-size: 0.8125rem; }
+.hr-sheet-integration-body .hr-sheet-output-clean .hr-hint { margin: 0; font-size: 0.625rem; line-height: 1.55; }
+.hr-sheet-integration-body .hr-sheet-toolbar-clean { margin-top: 0; display: flex; gap: 0.5rem; }
+.hr-sheet-integration-body .hr-sheet-toolbar-clean .hr-cardbox-mini { width: auto; min-height: 2.5rem; padding: 0.55rem 0.9rem; font-size: 0.6875rem; }
 .hr-sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin-top: 0.75rem; }
 .hr-sheet-grid label { display: block; margin-bottom: 0.3rem; }
 .hr-sheet-grid input, .hr-sheet-grid select { width: 100%; padding: 0.55rem 0.7rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--surface-raised); color: var(--text-body); font: inherit; font-size: 0.75rem; }
 .hr-sheet-grid select:disabled { opacity: 0.65; cursor: not-allowed; }
 .hr-sheet-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-.hr-sheet-status { margin-top: 0.7rem; padding: 0.55rem 0.7rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); font-size: 0.5625rem; font-weight: 800; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
+.hr-sheet-status { margin-top: 0; padding: 0.65rem 0.8rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--surface-soft); font-size: 0.625rem; font-weight: 700; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
 .hr-sheet-status[data-state="ready"] { border-color: rgba(52, 211, 153, 0.4); color: #047857; }
 .hr-sheet-status[data-state="failed"] { border-color: rgba(220, 38, 38, 0.3); color: #b91c1c; }
-.hr-sheet-tabs { margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-subtle); }
+.hr-sheet-tabs { margin-top: 0; padding-top: 0.75rem; border-top: 1px dashed var(--border-subtle); }
 .hr-sheet-tabs .hr-template-label { display: block; }
 .hr-sheet-tabs-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 .hr-sheet-tab-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.55rem; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--border-subtle); }
@@ -3172,25 +3193,25 @@ body[data-app-mode="public_applicant"] [data-hr-preview-only] { display: none !i
 
 
 /* Google auto-provision Sheet */
-.hr-google-auth-card{display:grid;gap:12px;padding:14px;border:1px solid var(--glass-border);border-radius:16px;background:rgba(255,255,255,.03);margin-bottom:14px}
-.hr-google-auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hr-google-auth-card{display:grid;gap:0.75rem;padding:0.85rem 0.9rem;border:1px solid var(--border-subtle);border-radius:0.9rem;background:var(--surface-soft);margin:0}
+.hr-google-auth-row{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap}
 .hr-google-profile{display:flex;align-items:center;gap:10px;min-width:0}
 .hr-google-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--glass-border);background:rgba(255,255,255,.08)}
 .hr-google-meta{display:grid;gap:2px;min-width:0}
 .hr-google-name{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hr-google-email{font-size:.8rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hr-google-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.hr-google-connect-btn{padding:10px 14px;font-size:.82rem}
+.hr-google-connect-btn{padding:0.55rem 0.9rem;font-size:0.6875rem;min-height:2.5rem}
 .hr-google-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:700;background:rgba(var(--accent-rgb,0,186,124),.14);color:var(--accent-color);border:1px solid rgba(var(--accent-rgb,0,186,124),.25)}
 .hr-google-client-id-row{display:grid;gap:6px}
 .hr-google-client-id-row .modal-input{width:100%}
-.hr-sheet-link-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--glass-border);border-radius:14px;margin-bottom:12px;background:rgba(255,255,255,.03)}
-.hr-sheet-link-title{font-size:.88rem;font-weight:700}
-.hr-sheet-link-status{font-size:.8rem;color:var(--text-muted);margin-top:2px}
-.hr-sheet-open-link{font-size:.8rem;font-weight:700;color:var(--accent-color);text-decoration:none;white-space:nowrap;padding:8px 12px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(255,255,255,.03)}
+.hr-sheet-link-card{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 0.9rem;border:1px solid var(--border-subtle);border-radius:0.9rem;margin:0;background:var(--surface-soft)}
+.hr-sheet-link-title{font-size:0.8125rem;font-weight:700;line-height:1.35}
+.hr-sheet-link-status{font-size:0.6875rem;color:var(--text-faint);margin-top:0.2rem;line-height:1.5}
+.hr-sheet-open-link{font-size:0.6875rem;font-weight:700;color:var(--accent-color);text-decoration:none;white-space:nowrap;padding:0.55rem 0.85rem;border-radius:0.75rem;border:1px solid var(--border-subtle);background:var(--surface-raised);min-height:2.5rem;display:inline-flex;align-items:center;justify-content:center}
 .hr-sheet-open-link:hover{border-color:var(--accent-color);background:rgba(var(--accent-rgb,0,186,124),.08)}
-.hr-sheet-output-clean{margin:12px 0;padding:14px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,.02)}
-.hr-sheet-toolbar-clean{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hr-sheet-output-clean{margin:0;padding:0.85rem 0.9rem;border:1px solid var(--border-subtle);border-radius:0.9rem;background:var(--surface-soft);display:grid;gap:0.5rem}
+.hr-sheet-toolbar-clean{display:flex;gap:0.5rem;flex-wrap:wrap;margin:0}
 .hr-google-auth-card-clean .hr-google-auth-row{align-items:flex-start}
 @media (max-width:720px){.hr-sheet-link-card{flex-direction:column;align-items:flex-start}}
 
@@ -3268,12 +3289,13 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
   .hr-pricing-currency-switch { width: 100%; margin-left: 0; }
   .hr-pricing-currency-switch .payment-option { flex: 1; }
 
-  .hr-sheet-link-card { flex-direction: column; align-items: stretch; }
-  .hr-sheet-link-card .hr-sheet-open-link { width: 100%; }
-  .hr-google-auth-row { flex-direction: column; align-items: stretch; }
-  .hr-google-actions { width: 100%; justify-content: stretch; }
-  .hr-google-actions .btn, .hr-google-actions .hr-cardbox-mini, .hr-google-actions .hr-google-badge { width: 100%; justify-content: center; }
-  .hr-google-profile { width: 100%; }
+  .hr-sheet-integration-body .hr-sheet-link-card, .hr-sheet-link-card { flex-direction: column; align-items: stretch; }
+  .hr-sheet-integration-body .hr-sheet-link-card .hr-sheet-open-link, .hr-sheet-link-card .hr-sheet-open-link { width: 100%; margin-left: 0; }
+  .hr-sheet-integration-body .hr-google-auth-row, .hr-google-auth-row { flex-direction: column; align-items: stretch; }
+  .hr-sheet-integration-body .hr-google-actions, .hr-google-actions { width: 100%; justify-content: stretch; }
+  .hr-sheet-integration-body .hr-google-actions .btn, .hr-sheet-integration-body .hr-google-actions .hr-cardbox-mini, .hr-sheet-integration-body .hr-google-actions .hr-google-badge, .hr-google-actions .btn, .hr-google-actions .hr-cardbox-mini, .hr-google-actions .hr-google-badge { width: 100%; justify-content: center; }
+  .hr-sheet-integration-body .hr-google-profile, .hr-google-profile { width: 100%; }
+  .hr-sheet-integration-body .hr-sheet-toolbar-clean .hr-cardbox-mini { width: 100%; }
   .hr-sheet-toolbar-clean { flex-direction: column; }
   .hr-sheet-toolbar-clean .hr-cardbox-mini { width: 100%; }
 
