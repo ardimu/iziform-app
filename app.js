@@ -5741,10 +5741,10 @@ async function triggerFormSubmissionSuccess() {
     if (portalReady) {
       applicantLinkText.innerHTML = `<span class="summary-row"><span class="summary-key">${escapeHtml(t('success.labelLink'))}</span><span class="summary-val summary-val-link" title="${escapeHtml(portalUrl)}">${escapeHtml(compactUrl(portalUrl))}</span></span><span class="summary-link-actions"><button type="button" class="hr-cardbox-mini summary-copy-btn" onclick="copyTextToClipboard('${escapeHtml(portalUrl).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url:compactUrl(portalUrl)})).replace(/'/g, "\\'")}')">${escapeHtml(t('hr.finishingCopyLink'))}</button><a href="${escapeHtml(portalUrl)}" target="_blank" rel="noopener" class="hr-cardbox-mini summary-copy-btn">${escapeHtml(t('hr.openApplicantLink'))}</a></span>`;
       applicantLinkText.classList.remove('hidden');
-    } else if (portalUrl) {
-      applicantLinkText.innerHTML = `<span class="summary-row"><span class="summary-key">${escapeHtml(t('success.labelLink'))}</span><span class="summary-val">${escapeHtml(t('hr.portalLinkLocked'))}</span></span>`;
-      applicantLinkText.classList.remove('hidden');
-    } else { applicantLinkText.innerHTML = ''; applicantLinkText.classList.add('hidden'); }
+    } else {
+      applicantLinkText.innerHTML = '';
+      applicantLinkText.classList.add('hidden');
+    }
   }
   if (modal) modal.classList.remove('hidden');
   showToast(t('success.title'));
