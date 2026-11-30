@@ -3278,13 +3278,24 @@ function openHrPackageModal(planKey) {
   renderHrPackageSummary();
   renderHrPackageStorageStatus();
   renderHrFinishingSummary();
+  state.hrPackageModalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   modal.classList.remove('hidden');
+  const card = modal.querySelector('.modal-card');
+  if (card) card.scrollTop = 0;
+  requestAnimationFrame(() => {
+    const closeBtn = modal.querySelector('[data-hr-package-close]');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  });
 }
 
 function closeHrPackageModal() {
   const modal = document.getElementById('hr-package-modal');
-  if (modal) modal.classList.add('hidden');
+  if (!modal || modal.classList.contains('hidden')) { state.hrTemplatePaymentGate = false; return; }
+  modal.classList.add('hidden');
   state.hrTemplatePaymentGate = false;
+  const focusTarget = state.hrPackageModalReturnFocus;
+  state.hrPackageModalReturnFocus = null;
+  if (focusTarget && document.contains(focusTarget)) focusTarget.focus({ preventScroll: true });
 }
 
 function renderHrFinishingReadiness() {
@@ -3399,12 +3410,24 @@ function openHrFinishingModal() {
   closeHrPackageModal();
   renderHrFinishingSummary();
   const modal = document.getElementById('hr-finishing-modal');
-  if (modal) modal.classList.remove('hidden');
+  if (!modal) return;
+  state.hrFinishingModalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  modal.classList.remove('hidden');
+  const card = modal.querySelector('.modal-card');
+  if (card) card.scrollTop = 0;
+  requestAnimationFrame(() => {
+    const closeBtn = modal.querySelector('[data-hr-finishing-close]');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  });
 }
 
 function closeHrFinishingModal() {
   const modal = document.getElementById('hr-finishing-modal');
-  if (modal) modal.classList.add('hidden');
+  if (!modal || modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
+  const focusTarget = state.hrFinishingModalReturnFocus;
+  state.hrFinishingModalReturnFocus = null;
+  if (focusTarget && document.contains(focusTarget)) focusTarget.focus({ preventScroll: true });
 }
 
 function previewHrFinishingPortal() {
@@ -5635,7 +5658,18 @@ function changeFontFamily(fontName) {
 // Setup Keyboard Hotkeys (A, B, C, D, 1-5 & Enter \u21B5)
 function setupKeyboardNavigation() {
   window.addEventListener('keydown', (e) => {
-    const activeModal = document.querySelector('#paste-link-modal:not(.hidden), #success-submit-modal:not(.hidden), #payment-qris-modal:not(.hidden)');
+    const activeModal = document.querySelector('.modal-overlay:not(.hidden)');
+    if (e.key === 'Escape' && activeModal) {
+      e.preventDefault();
+      if (activeModal.id === 'hr-package-modal') { closeHrPackageModal(); return; }
+      if (activeModal.id === 'hr-finishing-modal') { closeHrFinishingModal(); return; }
+      if (activeModal.id === 'paste-link-modal') { closePasteModal(); return; }
+      if (activeModal.id === 'hr-template-preview-modal') { closeHrTemplatePreviewModal(); return; }
+      if (activeModal.id === 'payment-qris-modal') { closeQrisModal(); return; }
+      const closeBtn = activeModal.querySelector('.modal-close, [data-hr-package-close], [data-hr-finishing-close]');
+      if (closeBtn) closeBtn.click();
+      return;
+    }
     if (activeModal) return;
     if (state.view !== 'form') return;
 
@@ -5661,14 +5695,22 @@ function setupKeyboardNavigation() {
 function openPasteModal() {
   clearAdvanceTimer();
   const m = document.getElementById('paste-link-modal');
-  if (m) m.classList.remove('hidden');
+  if (!m) return;
+  state.pasteModalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  m.classList.remove('hidden');
   renderSyncStatus();
   renderGoogleAuthUi();
+  const card = m.querySelector('.modal-card');
+  if (card) card.scrollTop = 0;
+  requestAnimationFrame(() => { const b = m.querySelector('.modal-close'); if (b) b.focus({ preventScroll: true }); });
 }
 
 function closePasteModal() {
   const m = document.getElementById('paste-link-modal');
-  if (m) m.classList.add('hidden');
+  if (!m || m.classList.contains('hidden')) return;
+  m.classList.add('hidden');
+  const f = state.pasteModalReturnFocus; state.pasteModalReturnFocus = null;
+  if (f && document.contains(f)) f.focus({ preventScroll: true });
 }
 
 function resetSheetSettings() {
