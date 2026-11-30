@@ -574,7 +574,7 @@ const PRICING_PLANS = {
     benefitKeys: ['pricing.proBenefit1', 'pricing.proBenefit2', 'pricing.proBenefit3', 'pricing.proBenefit4', 'pricing.proBenefit5'],
     methods: {
       idr: {
-        oldPrice: 'Rp49.000',
+        oldPrice: 'Rp50.000',
         price: 'Rp29.000',
         periodKey: 'pricing.singleUse',
         ctaKey: 'pricing.choosePro',
