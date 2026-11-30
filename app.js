@@ -3199,7 +3199,7 @@ function renderHrPackageReceipt() {
   receipt.innerHTML = rows.map(([label, value]) => `
     <div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`).join('')
     + lockedNotice
-    + linkRow(t('hr.finishingPortalLink'), portalUrl, 'hr.finishingCopyLink', 'hr.sheetOpen', googleReady ? t('hr.packageSheetPendingLink') : t('hr.portalLinkLocked'))
+    + linkRow(t('hr.finishingPortalLink'), portalUrl, 'hr.finishingCopyLink', 'hr.openApplicantLink', googleReady ? t('hr.packageSheetPendingLink') : t('hr.portalLinkLocked'))
     + linkRow(t('hr.packageSheetLink'), sheetUrl, 'hr.packageCopySheetLink', 'hr.sheetOpen', googleReady ? t('hr.packageSheetPendingLink') : t('hr.portalLinkLocked'));
 }
 
@@ -3387,7 +3387,7 @@ function renderHrFinishingSummary() {
         <div class="hr-finishing-storage-copy">
           <b>${escapeHtml(t('hr.finishingPortalLink'))}</b>
           <small class="hr-finishing-link-value ${portalUrl ? '' : 'hr-finishing-link-pending'}" title="${escapeHtml(portalUrl || '')}">${escapeHtml(portalUrl ? compactUrl(portalUrl) : t('hr.portalLinkLocked'))}</small>
-          ${linkActions(portalUrl, 'hr.finishingCopyLink', 'hr.sheetOpen')}
+          ${linkActions(portalUrl, 'hr.finishingCopyLink', 'hr.openApplicantLink')}
         </div>
       </div>
       <div class="hr-finishing-storage-row">
@@ -5658,6 +5658,7 @@ async function triggerFormSubmissionSuccess() {
     ? (rawName.url || rawName.name || '')
     : (rawName !== undefined ? rawName : (firstQuestion.defaultValue || ''));
   const portalUrl = state.activePresetKey === 'recruit' ? getHrApplicantLink() : '';
+  const portalReady = portalUrl && hasGoogleAccount();
 
   const renderSummary = (syncLabel) => {
     if (!summaryText) return;
@@ -5677,15 +5678,28 @@ async function triggerFormSubmissionSuccess() {
   if (statusText) statusText.textContent = t('success.sending');
   if (sheetStatusText) { sheetStatusText.textContent = ''; sheetStatusText.classList.add('hidden'); }
   if (applicantLinkText) {
-    if (portalUrl) {
-      applicantLinkText.innerHTML = `<span class="summary-row"><span class="summary-key">${escapeHtml(t('success.labelLink'))}</span><span class="summary-val summary-val-link" title="${escapeHtml(portalUrl)}">${escapeHtml(compactUrl(portalUrl))}</span></span><button type="button" class="hr-cardbox-mini summary-copy-btn" onclick="copyTextToClipboard('${escapeHtml(portalUrl).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url:compactUrl(portalUrl)})).replace(/'/g, "\\'")}')">${escapeHtml(t('hr.finishingCopyLink'))}</button>`;
+    if (portalReady) {
+      applicantLinkText.innerHTML = `<span class="summary-row"><span class="summary-key">${escapeHtml(t('success.labelLink'))}</span><span class="summary-val summary-val-link" title="${escapeHtml(portalUrl)}">${escapeHtml(compactUrl(portalUrl))}</span></span><span class="summary-link-actions"><button type="button" class="hr-cardbox-mini summary-copy-btn" onclick="copyTextToClipboard('${escapeHtml(portalUrl).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url:compactUrl(portalUrl)})).replace(/'/g, "\\'")}')">${escapeHtml(t('hr.finishingCopyLink'))}</button><a href="${escapeHtml(portalUrl)}" target="_blank" rel="noopener" class="hr-cardbox-mini summary-copy-btn">${escapeHtml(t('hr.openApplicantLink'))}</a></span>`;
+      applicantLinkText.classList.remove('hidden');
+    } else if (portalUrl) {
+      applicantLinkText.innerHTML = `<span class="summary-row"><span class="summary-key">${escapeHtml(t('success.labelLink'))}</span><span class="summary-val">${escapeHtml(t('hr.portalLinkLocked'))}</span></span>`;
       applicantLinkText.classList.remove('hidden');
     } else { applicantLinkText.innerHTML = ''; applicantLinkText.classList.add('hidden'); }
   }
   if (modal) modal.classList.remove('hidden');
   showToast(t('success.title'));
 
-  const result = await sendToGoogleSheet(buildSubmissionPayload(), state.webhookUrl);
+  let result = await sendToGoogleSheet(buildSubmissionPayload(), state.webhookUrl);
+  if ((!result.ok || result.simulated) && state.activePresetKey === 'recruit' && state.hrSheetId && hasGoogleAccount()) {
+    try {
+      await ensureGoogleAccessToken(true);
+      result = await appendRecruitmentRowsToGoogleSheet(buildSubmissionPayload());
+    } catch (err) {
+      const authMsg = (err && (err.status === 401 || err.status === 403)) ? ` ${t('sync.sendAuthHint')}` : '';
+      const detail = err && err.detail ? ` ${err.detail}` : '';
+      result = { ok: false, simulated: false, status: err && err.status, message: (err && err.status ? t('sync.sendHttpError', { status: err.status }) : t('sync.sendUnreachable')) + authMsg + detail };
+    }
+  }
   const statusLabel = result.ok ? t('success.sent') : result.simulated ? t('success.simulated') : t('success.failed');
   renderSummary(statusLabel);
   if (statusText) statusText.textContent = `${t('success.statusPrefix')}${statusLabel}`;
