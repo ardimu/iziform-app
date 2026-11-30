@@ -3020,6 +3020,10 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-package-receipt div { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.6875rem; line-height: 1.5; }
 .hr-package-receipt span { flex: 0 0 auto; color: var(--text-faint); font-weight: 700; }
 .hr-package-receipt b { color: var(--text-headline); font-weight: 900; text-align: right; overflow-wrap: anywhere; }
+.hr-receipt-row-links b { display:flex; flex-direction:column; align-items:flex-end; gap:0.35rem; }
+.hr-receipt-link { color:var(--accent-color); text-decoration:underline; word-break:break-all; font-size:0.625rem; }
+.hr-receipt-pending { color:var(--text-faint); font-size:0.625rem; font-weight:700; }
+.hr-receipt-actions { display:flex; gap:0.35rem; flex-wrap:wrap; justify-content:flex-end; }
 .hr-package-status { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem 0.6rem; margin-bottom: 0.85rem; padding: 0.65rem 0.75rem; border-radius: 0.95rem; background: var(--surface-soft); border: 1px solid var(--border-subtle); }
 .hr-package-status-dot { width: 0.5rem; height: 0.5rem; flex: 0 0 auto; border-radius: 999px; background: var(--text-faint); }
 .hr-package-status[data-plan="free"] .hr-package-status-dot,
@@ -3112,8 +3116,10 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template] .recruit-question-do
 .hr-finishing-storage-row b { font-size: 0.6875rem; font-weight: 900; line-height: 1.45; color: var(--text-headline); overflow-wrap: anywhere; }
 .hr-finishing-storage-row small { font-size: 0.5625rem; line-height: 1.5; color: var(--text-faint); }
 .hr-finishing-link-input { width: 100%; margin-top: 0.6rem; font-size: 0.5625rem; color: var(--text-body); }
-.hr-finishing-link-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.hr-finishing-link-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.45rem; }
 .hr-finishing-link-status { display: block; margin-top: 0.45rem; font-size: 0.5625rem; font-weight: 800; line-height: 1.5; color: var(--success-text); overflow-wrap: anywhere; }
+.hr-finishing-link-value { word-break: break-all; }
+.hr-finishing-copy-inline { width:auto !important; margin-top:0 !important; padding:0.35rem 0.6rem !important; font-size:0.5625rem !important; min-height:auto; text-decoration:none; }
 .hr-finishing-note { margin-top: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 0.8rem; background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.25); color: #b91c1c; font-size: 0.6875rem; font-weight: 800; line-height: 1.5; }
 .hr-finishing-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; }
 .hr-finishing-actions .modal-primary, .hr-finishing-actions .modal-secondary, .hr-finishing-actions .hr-finishing-activate { margin-top: 0; }
@@ -3141,6 +3147,12 @@ body.public-applicant-mode #form-nav-row,
 body.public-applicant-mode #workspace-guide,
 body.public-applicant-mode #header-dashboard-btn,
 body.public-applicant-mode #landing-nav,
+body.public-applicant-mode #hr-package-modal,
+body.public-applicant-mode #hr-finishing-modal,
+body.public-applicant-mode #hr-finish-btn,
+body.public-applicant-mode #hr-finish-compact-chip,
+body.public-applicant-mode [data-hr-open-finishing],
+body.public-applicant-mode [onclick*="setHrActiveSide('a')"],
 body[data-app-mode="public_applicant"] #recruit-side-switcher-form,
 body[data-app-mode="public_applicant"] #form-nav-row,
 body[data-app-mode="public_applicant"] #workspace-guide,

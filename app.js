@@ -3174,6 +3174,9 @@ function renderHrPackageReceipt() {
     return;
   }
   const meta = getHrPackageMeta(state.hrPackage.plan);
+  const portalUrl = getHrApplicantLink();
+  const sheetReady = Boolean(state.hrSheetId && state.hrSheetUrl);
+  const sheetUrl = sheetReady ? state.hrSheetUrl : '';
   const rows = [
     [t('hr.packageReceiptPlan'), `${meta.name} \u00B7 ${state.hrPackage.price || meta.price}`],
     [t('hr.packageReceiptName'), state.hrPackage.companyName || state.hrCompanyName],
@@ -3181,8 +3184,18 @@ function renderHrPackageReceipt() {
     [t('hr.packageReceiptStorage'), t('hr.packageReceiptStorageValue')]
   ];
   if (state.hrPackage.notes) rows.push([t('hr.packageReceiptNotes'), state.hrPackage.notes]);
+  const linkRow = (label, url, copyKey, openKey, pending) => {
+    const safeUrl = url || '';
+    const val = safeUrl
+      ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" class="hr-receipt-link">${escapeHtml(safeUrl)}</a>`
+      : `<span class="hr-receipt-pending">${escapeHtml(pending)}</span>`;
+    const actions = safeUrl ? `<span class="hr-receipt-actions"><button type="button" class="hr-cardbox-mini" onclick="copyTextToClipboard('${escapeHtml(safeUrl).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url:safeUrl})).replace(/'/g, "\\'")}')">${escapeHtml(t(copyKey))}</button><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" class="hr-cardbox-mini">${escapeHtml(t(openKey))}</a></span>` : '';
+    return `<div class="hr-receipt-row-links"><span>${escapeHtml(label)}</span><b>${val}${actions}</b></div>`;
+  };
   receipt.innerHTML = rows.map(([label, value]) => `
-    <div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`).join('');
+    <div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`).join('')
+    + linkRow(t('hr.finishingPortalLink'), portalUrl, 'hr.finishingCopyLink', 'hr.sheetOpen', '')
+    + linkRow(t('hr.packageSheetLink'), sheetUrl, 'hr.packageCopySheetLink', 'hr.sheetOpen', t('hr.packageSheetPendingLink'));
 }
 
 function renderHrPackageStatus() {
@@ -3350,16 +3363,28 @@ function renderHrFinishingSummary() {
 
   const storage = document.getElementById('hr-finishing-storage');
   if (storage) {
+    const portalUrl = data.portalUrl;
+    const sheetUrl = (state.hrSheetId && state.hrSheetUrl) ? state.hrSheetUrl : '';
+    const linkActions = (url, copyKey) => url ? `<div class="hr-finishing-link-actions"><button type="button" class="modal-secondary hr-finishing-copy-inline" onclick="copyTextToClipboard('${escapeHtml(url).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url})).replace(/'/g, "\\'")}')">${escapeHtml(t(copyKey))}</button><a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="modal-secondary hr-finishing-copy-inline">${escapeHtml(t('hr.sheetOpen'))}</a></div>` : '';
     storage.innerHTML = `
       <div class="hr-finishing-storage-head">
         <b>${escapeHtml(t('hr.finishingStorage'))}</b>
         <small>${escapeHtml(data.email)}</small>
       </div>
       <div class="hr-finishing-storage-row">
+        <span class="hr-finishing-storage-icon">P</span>
+        <div>
+          <b>${escapeHtml(t('hr.finishingPortalLink'))}</b>
+          <small class="hr-finishing-link-value">${escapeHtml(portalUrl)}</small>
+          ${linkActions(portalUrl, 'hr.finishingCopyLink')}
+        </div>
+      </div>
+      <div class="hr-finishing-storage-row">
         <span class="hr-finishing-storage-icon">S</span>
         <div>
-          <b>${escapeHtml(t('hr.finishingSheetDetail'))}</b>
-          <small>${escapeHtml(data.sheetReady ? t('hr.packageSheetReady') : t('hr.packageSheetPending'))}</small>
+          <b>${escapeHtml(t('hr.packageSheetLink'))}</b>
+          <small class="hr-finishing-link-value">${escapeHtml(sheetUrl || t('hr.packageSheetPendingLink'))}</small>
+          ${linkActions(sheetUrl, 'hr.packageCopySheetLink')}
         </div>
       </div>
       <div class="hr-finishing-storage-row">
@@ -3368,7 +3393,7 @@ function renderHrFinishingSummary() {
           <b>${escapeHtml(t('hr.finishingDriveDetail'))}</b>
           <small>${escapeHtml(data.driveReady ? t('hr.packageDriveReady') : t('hr.packageDrivePending'))}</small>
         </div>
-        </div>`;
+      </div>`;
   }
   const selectedPlan = data.plan;
   const needsPayment = data.paymentPending && selectedPlan !== 'free';
@@ -3402,7 +3427,8 @@ function buildHrFinishingText() {
     `${t('hr.sheetOutputLanguageLabel')}: ${getHrSheetLanguageLabel()}`,
     `${t('hr.finishingStorage')}: ${data.email}`,
     `${t('hr.finishingPaymentStatus')}: ${data.paymentStatus}`,
-    `${t('hr.finishingPortalLink')}: ${data.portalUrl}`
+    `${t('hr.finishingPortalLink')}: ${data.portalUrl}`,
+    `${t('hr.packageSheetLink')}: ${(state.hrSheetId && state.hrSheetUrl) ? state.hrSheetUrl : t('hr.packageSheetPendingLink')}`
   ].join('\n');
 }
 
@@ -3442,6 +3468,17 @@ function backHrFinishingToSettings() {
   if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+
+function copyTextToClipboard(text, successMessage) {
+  const value = String(text || '').trim();
+  if (!value) return;
+  const done = () => showToast(successMessage || t('toast.copied', { url: value }));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(value).then(done).catch(() => showToast(t('toast.copyFailed')));
+    return;
+  }
+  showToast(t('toast.copyFailed'));
+}
 function copyHrFinishingSummary() {
   const data = getHrFinishingData();
   const text = buildHrFinishingText();
@@ -3660,6 +3697,7 @@ function confirmHrPackage() {
   if (success) success.classList.remove('hidden');
   triggerConfetti();
   showToast(t('toast.hrPackageConfirmed', { plan: meta.tier }));
+  ensureHrSheetProvisioned({ silent: true }).then(() => { renderHrPackageReceipt(); renderHrFinishingSummary(); renderSyncStatus(); }).catch(() => {});
 }
 
 function renderHrPricing() {
@@ -4299,11 +4337,19 @@ async function ensureGoogleAccessToken(interactive = false) {
   return requestGoogleAccessToken(interactive);
 }
 
+async function ensureHrSheetProvisioned(options = {}) {
+  if (!hasGoogleAccount()) return null;
+  if (state.hrSheetId) return state.hrSheetId;
+  return provisionGoogleSheet({ silent: options.silent !== false });
+}
+
 async function connectGoogleAccount() {
   try {
     await requestGoogleAccessToken(true);
     showToast(t('hr.googleConnectOk', { email: state.googleAuth.email || '' }));
-    if (!state.hrSheetId) await provisionGoogleSheet({ silent: true });
+    await ensureHrSheetProvisioned({ silent: true });
+    renderHrPackageReceipt();
+    renderHrFinishingSummary();
   } catch (e) {
     showToast(t('hr.googleConnectFailed'));
   }
@@ -5794,3 +5840,5 @@ function triggerConfetti() {
 window.connectGoogleAccount = connectGoogleAccount;
 window.disconnectGoogleAccount = disconnectGoogleAccount;
 window.provisionGoogleSheet = provisionGoogleSheet;
+
+window.copyTextToClipboard = copyTextToClipboard;
