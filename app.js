@@ -5545,7 +5545,11 @@ function buildSubmissionPayload() {
       score: state.cvParse.score,
       level: state.cvParse.level,
       matched: state.cvParse.matched,
-      autofilled: state.cvParse.filled
+      autofilled: state.cvParse.filled,
+      fileName: state.cvParse.fileName || '',
+      fileType: state.cvParse.fileType || '',
+      parsedChars: String(state.cvParse.text || '').length,
+      summary: (state.cvParse.analysis && state.cvParse.analysis.summary) ? state.cvParse.analysis.summary : ''
     } : null,
     answers: p.questions.map(q => {
       const raw = state.userResponses[q.id] !== undefined ? state.userResponses[q.id] : null;
@@ -5689,22 +5693,32 @@ async function triggerFormSubmissionSuccess() {
   if (modal) modal.classList.remove('hidden');
   showToast(t('success.title'));
 
-  let result = await sendToGoogleSheet(buildSubmissionPayload(), state.webhookUrl);
-  if ((!result.ok || result.simulated) && state.activePresetKey === 'recruit' && state.hrSheetId && hasGoogleAccount()) {
-    try {
-      await ensureGoogleAccessToken(true);
-      result = await appendRecruitmentRowsToGoogleSheet(buildSubmissionPayload());
-    } catch (err) {
-      const authMsg = (err && (err.status === 401 || err.status === 403)) ? ` ${t('sync.sendAuthHint')}` : '';
-      const detail = err && err.detail ? ` ${err.detail}` : '';
-      result = { ok: false, simulated: false, status: err && err.status, message: (err && err.status ? t('sync.sendHttpError', { status: err.status }) : t('sync.sendUnreachable')) + authMsg + detail };
+  let result = { ok: false, simulated: true, message: t('sync.sendSimulated') };
+  try {
+    if (state.activePresetKey === 'recruit' && hasGoogleAccount()) {
+      try { await ensureHrSheetProvisioned({ silent: true }); } catch (_) {}
     }
+    const payload = buildSubmissionPayload();
+    result = await sendToGoogleSheet(payload, state.webhookUrl);
+    if ((!result.ok || result.simulated) && state.activePresetKey === 'recruit' && hasGoogleAccount()) {
+      try {
+        await ensureGoogleAccessToken(true);
+        result = await appendRecruitmentRowsToGoogleSheet(buildSubmissionPayload());
+      } catch (err) {
+        const authMsg = (err && (err.status === 401 || err.status === 403)) ? ` ${t('sync.sendAuthHint')}` : '';
+        const detail = err && err.detail ? ` ${err.detail}` : '';
+        result = { ok: false, simulated: false, status: err && err.status, message: (err && err.status ? t('sync.sendHttpError', { status: err.status }) : t('sync.sendUnreachable')) + authMsg + detail };
+      }
+    }
+  } catch (err) {
+    const detail = err && err.message ? ` ${err.message}` : '';
+    result = { ok: false, simulated: false, message: t('sync.sendUnreachable') + detail };
   }
   const statusLabel = result.ok ? t('success.sent') : result.simulated ? t('success.simulated') : t('success.failed');
   renderSummary(statusLabel);
   if (statusText) statusText.textContent = `${t('success.statusPrefix')}${statusLabel}`;
   if (sheetStatusText) { sheetStatusText.textContent = ''; sheetStatusText.classList.add('hidden'); }
-  showToast(result.ok ? t('success.title') : statusLabel);
+  showToast(result.ok ? t('success.title') : (result.message || statusLabel));
 }
 
 function closeSuccessModal() {
