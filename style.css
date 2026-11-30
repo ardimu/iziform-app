@@ -1814,7 +1814,7 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .candidate-p
 .start-from { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.75rem; font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
 .start-from i { width: 0.35rem; height: 0.35rem; border-radius: 999px; background: var(--accent-color); box-shadow: 0 0 0 0.2rem var(--accent-ring); }
 .price-amount-wrap { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.35rem; }
-.price-old { font-size: 0.9375rem; font-weight: 800; color: var(--text-faint); text-decoration-line: line-through; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); opacity: 0.78; }
+.price-old { font-size: 0.9375rem; font-weight: 800; color: var(--text-faint); text-decoration-line: line-through; text-decoration-thickness: 1.6px; text-decoration-color: rgba(220, 53, 69, 0.88); opacity: 0.92; }
 .price-new { font-size: 2rem; font-weight: 900; letter-spacing: -0.045em; color: var(--text-headline); }
 .price-amount { margin-top: 0.75rem; font-size: 2rem; font-weight: 900; letter-spacing: -0.045em; color: var(--text-headline); }
 .price-period { margin-left: 0.25rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0; color: var(--text-faint); }

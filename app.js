@@ -697,7 +697,7 @@ Object.values(HR_TEMPLATES).forEach((entry) => {
 });
 
 const HR_PRICING = {
-  idr: { old: 'Rp100.000', price: 'Rp49.000', businessOld: 'Rp150.000', businessPrice: 'Rp99.000' },
+  idr: { old: 'Rp70.000', price: 'Rp49.000', businessOld: 'Rp150.000', businessPrice: 'Rp99.000' },
   usd: { old: '$6', price: '$3.99', businessOld: '$15', businessPrice: '$6.99' }
 };
 
