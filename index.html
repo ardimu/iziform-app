@@ -177,13 +177,13 @@
               <span class="price-ribbon price-ribbon-free" data-i18n="pricing.freeRibbon">GRATIS</span>
               <span class="price-name" data-i18n="pricing.free">Free</span>
               <span class="price-amount"><span id="free-amount">Rp0</span></span>
-              <span class="price-scope price-scope-free" id="free-scope" data-i18n="pricing.freeScope">PAKET AWAL</span>
+              <span class="price-scope price-scope-free" id="free-scope" data-i18n="pricing.freeScope">Gratis / Selamanya</span>
               <span class="price-note" data-i18n="pricing.freeNote">Untuk mencoba dan kebutuhan personal.</span>
-              <ul id="free-benefits"><li>1 Form Aktif</li><li>50 respon/bulan</li><li>Tersambung ke Google Sheet</li><li>Watermark iziForm</li></ul>
-              <button type="button" onclick="scrollToSection('kategori')" class="btn btn-secondary btn-block" data-i18n="pricing.freeCta">Mulai Gratis</button>
+              <ul id="free-benefits"><li>1 Form Aktif</li><li data-i18n="pricing.freeBenefit2">200 respon/bulan</li><li>Tersambung ke Google Sheet</li><li>Watermark iziForm</li></ul>
+              <button type="button" onclick="scrollToSection('kategori')" class="btn btn-secondary btn-block" data-i18n="pricing.freeCta">Free</button>
             </article>
             <article class="price-card price-popular">
-              <span class="price-ribbon promo-badge" data-i18n="pricing.promoBadge">PROMO NEW LAUNCHING</span>
+              <span class="price-ribbon promo-badge" data-i18n="pricing.promoBadge">NEW LAUNCH PROMO</span>
               <span class="price-name" data-i18n="pricing.pro">Pro</span>
               <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
               <span class="price-amount-wrap">
@@ -196,7 +196,7 @@
               <button type="button" id="pro-cta" class="btn btn-primary btn-block">Pilih Pro</button>
             </article>
             <article class="price-card price-business">
-              <span class="price-ribbon promo-badge" data-i18n="pricing.promoBadge">PROMO NEW LAUNCHING</span>
+              <span class="price-ribbon promo-badge" data-i18n="pricing.promoBadge">NEW LAUNCH PROMO</span>
               <span class="price-name" data-i18n="pricing.business">Business</span>
               <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
               <span class="price-amount-wrap">
@@ -205,7 +205,7 @@
                 <small class="price-period" id="business-period">/bulan</small>
               </span>
               <span class="price-scope" id="business-scope">/bulan</span>
-              <ul id="business-benefits"><li>Semua Fitur PRO + AI Candidate Match Score &amp; Ranking</li><li>Akses Multi-Admin/Tim</li><li>Multi-Form 1 Proyek</li><li>Prioritas Support</li></ul>
+              <ul id="business-benefits"><li data-i18n="pricing.businessBenefit1">Semua Fitur Terbuka</li><li>Akses Multi-Admin/Tim</li><li>Multi-Form 1 Proyek</li><li>Prioritas Support</li></ul>
               <button type="button" id="business-cta" class="btn btn-primary btn-block">Pilih Business</button>
             </article>
           </div>
@@ -239,7 +239,7 @@
             </details>
             <details class="faq-item">
               <summary data-i18n="faq.q6">Apakah Free benar-benar tetap tersedia?</summary>
-              <p data-i18n="faq.a6">Ya. Free adalah paket awal tanpa biaya dan tidak berubah saat Anda memilih mode Bulanan atau Sekali Pakai untuk Pro dan Business.</p>
+              <p data-i18n="faq.a6">Ya. Free tetap gratis tanpa biaya dan tidak berubah saat Anda memilih mode Bulanan atau Sekali Pakai untuk Pro dan Business.</p>
             </details>
             <details class="faq-item">
               <summary data-i18n="faq.q7">Apakah CV PDF dibaca di perangkat saya?</summary>
@@ -358,7 +358,7 @@
                   <span class="custom-tier-name" data-i18n="custom.free">Free (dasar)</span>
                   <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
                   <strong class="custom-tier-price" id="custom-self-free-price">Rp0</strong>
-                  <p data-i18n="custom.selfFreeDesc">Struktur field standar, 1 form aktif, dan 50 respon/bulan.</p>
+                  <p data-i18n="custom.selfFreeDesc">Struktur field standar, 1 form aktif, dan 200 respon/bulan.</p>
                 </article>
                 <article class="custom-tier custom-tier-paid">
                   <span class="custom-tier-name" data-i18n="custom.paid">Berbayar</span>
@@ -831,7 +831,7 @@
                   <span class="hr-package-status-dot" aria-hidden="true"></span>
                   <span class="hr-package-status-copy">
                     <b id="hr-package-status-label">Free aktif</b>
-                    <i id="hr-package-status-detail">1 form aktif · 50 respon/bulan · Google Sheet milik HR · watermark iziForm.</i>
+                    <i id="hr-package-status-detail">1 form aktif &middot; 200 respon/bulan &middot; Google Sheet milik HR &middot; watermark iziForm.</i>
                     <i id="hr-package-capability-detail" class="hr-package-capability-detail"></i>
                   </span>
                 </div>
@@ -846,14 +846,14 @@
                     <span class="hr-pricing-scope" data-i18n="pricing.freeScope">Free / Forever</span>
                     <ul class="hr-pricing-benefits">
                       <li data-i18n="hr.freeBenefit1">1 Form Aktif</li>
-                      <li data-i18n="hr.freeBenefit2">50 Respon / Bulan</li>
+                      <li data-i18n="hr.freeBenefit2">200 Respon / Bulan</li>
                       <li data-i18n="hr.freeBenefit3">Tersambung ke Google Sheet</li>
                       <li data-i18n="hr.freeBenefit4">Watermark iziForm</li>
                     </ul>
-                    <button type="button" data-hr-select-plan="free" class="hr-package-next-btn" data-i18n="pricing.freeCta">Mulai Gratis</button>
+                    <button type="button" data-hr-select-plan="free" class="hr-package-next-btn" data-i18n="pricing.freeCta">Free</button>
                   </article>
                   <article class="hr-pricing-mini-card" data-hr-package-plan="pro">
-                    <span class="hr-pricing-ribbon promo-badge" data-i18n="pricing.promoBadge">PROMO NEW LAUNCHING</span>
+                    <span class="hr-pricing-ribbon promo-badge" data-i18n="pricing.promoBadge">NEW LAUNCH PROMO</span>
                     <strong class="hr-pricing-mini-name" data-i18n="pricing.pro">Pro</strong>
                     <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
                     <span class="price-amount-wrap hr-pricing-amount">
@@ -870,7 +870,7 @@
                     <button type="button" data-hr-select-plan="pro" class="hr-package-next-btn" data-i18n="hr.packageSelect">Pilih</button>
                   </article>
                   <article class="hr-pricing-mini-card hr-pricing-mini-business" data-hr-package-plan="business">
-                    <span class="hr-pricing-ribbon promo-badge" data-i18n="pricing.promoBadge">PROMO NEW LAUNCHING</span>
+                    <span class="hr-pricing-ribbon promo-badge" data-i18n="pricing.promoBadge">NEW LAUNCH PROMO</span>
                     <strong class="hr-pricing-mini-name" data-i18n="pricing.business">Business</strong>
                     <span class="start-from"><i aria-hidden="true"></i><span data-i18n="pricing.startFrom">Mulai dari</span></span>
                     <span class="price-amount-wrap hr-pricing-amount">
@@ -879,7 +879,7 @@
                     </span>
                     <span class="hr-pricing-scope" data-i18n="pricing.singleUse">sekali pakai</span>
                     <ul class="hr-pricing-benefits">
-                      <li data-i18n="hr.businessBenefit1">Semua Fitur PRO</li>
+                      <li data-i18n="hr.businessBenefit1">Semua Fitur Terbuka</li>
                       <li data-i18n="hr.businessBenefit2">Skor Persentase Kecocokan (%) &amp; Analisis Kandidat Lengkap</li>
                       <li data-i18n="hr.businessBenefit3">Multi-Form / Multi-Proyek</li>
                       <li data-i18n="hr.businessBenefit4">Akses Multi-Admin / Tim</li>
@@ -909,6 +909,11 @@
                   <div id="hr-status-list" class="hr-status-list"></div>
                   <p class="hr-status-hint" data-i18n="hr.statusHint">Klik status untuk menyaring kandidat dan menandai kandidat terakhir; status ini ikut tersimpan ke Sheet HR.</p>
                 </div>
+                <div class="hr-match-filter-block">
+                  <span class="hr-status-label" data-i18n="hr.matchFilterLabel">Filter kecocokan</span>
+                  <div id="hr-match-filter-list" class="hr-match-filter-list"></div>
+                </div>
+                <div id="hr-business-upsell" class="hr-business-upsell hidden"></div>
                 <details class="hr-recap-guide">
                   <summary data-i18n="hr.recapGuideTitle">Panduan kolom rekap</summary>
                   <p class="hr-recap-guide-hint" data-i18n="hr.recapGuideHint">Kolom mengikuti field yang aktif di cardbox. Sel kosong ditampilkan sebagai "-"</p>
@@ -987,7 +992,7 @@
         <button type="button" onclick="setHrActiveSide('a')" id="form-side-a-btn" class="recruit-side-btn recruit-back-hr-btn"><span aria-hidden="true">&larr;</span> <span data-i18n="hr.backToPortalHr">Kembali ke Portal HR</span></button>
       </div>
         <section class="career-hero">
-          <div id="career-company-banner" class="career-company-banner"></div>
+          <div id="career-company-banner" class="career-company-banner"><span class="iziform-banner-watermark hidden">made by iziForm</span></div>
           <div class="career-hero-body">
             <div id="career-company-logo" class="career-company-logo"></div>
             <div class="career-hero-copy">
@@ -1107,6 +1112,7 @@
         <div class="cover-badge-wrap">
           <span id="banner-category-badge" class="cover-badge">OFFICIAL PORTAL</span>
         </div>
+        <span class="iziform-banner-watermark hidden">made by iziForm</span>
       </div>
 
       <section class="brand-identity-card">
@@ -1165,7 +1171,7 @@
 
   <footer class="app-footer">
     <div class="container-shell footer-inner footer-inner-simple">
-      <span class="footer-copy" data-i18n="footer.copy">© 2026 made by iziForm for trusted form.</span>
+      <span class="footer-copy" data-i18n="footer.copy">Â© 2026 made by iziForm for trusted form.</span>
     </div>
   </footer>
 
@@ -1393,6 +1399,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
