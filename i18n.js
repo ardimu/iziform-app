@@ -54,7 +54,7 @@ const I18N = {
     'hero.chipInteractive': 'Interaktif',
     'hero.chipSheet': 'Google Sheet',
     'categories.eyebrow': 'Pilih Kategori',
-    'categories.statusReady': 'Ready',
+    'categories.statusReady': 'Siap',
     'categories.statusInProgress': 'In Progress',
     'categories.title': 'Satu kategori, satu alur form yang utuh.',
     'categories.desc': 'Klik kartu untuk membuka form dan langsung masuk ke alur yang dipilih. Termasuk kategori Pilihan Sendiri.',
