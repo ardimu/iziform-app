@@ -2306,7 +2306,7 @@ function getHrUiTemplate() {
 
 function getHrFontPair() {
   const template = getHrUiTemplate();
-  if (template.tier === 'free') return template.fontPair;
+  if (!isHrFontPairUnlocked()) return template.fontPair;
   const override = state.hrFontPairOverrides[template.key];
   return HR_FONT_PAIRS[override] ? override : template.fontPair;
 }
