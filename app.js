@@ -3195,7 +3195,7 @@ function renderHrPackageReceipt() {
       : '';
     return `<div class="hr-receipt-row-links"><span>${escapeHtml(label)}</span><b>${val}${actions}</b></div>`;
   };
-  const lockedNotice = !googleReady ? `<div class="hr-receipt-locked"><span>${escapeHtml(t('hr.portalLinkLocked'))}</span><button type="button" class="modal-primary hr-receipt-connect-btn" onclick="connectGoogleAccount()">${escapeHtml(t('hr.googleConnect'))}</button></div>` : '';
+  const lockedNotice = !googleReady ? `<div class="hr-receipt-locked"><span>${escapeHtml(t('hr.portalLinkLocked'))}</span></div>` : '';
   receipt.innerHTML = rows.map(([label, value]) => `
     <div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`).join('')
     + lockedNotice
@@ -3376,7 +3376,7 @@ function renderHrFinishingSummary() {
       return s.length > 64 ? s.slice(0, 42) + '...' + s.slice(-16) : s;
     };
     const linkActions = (url, copyKey, openLabelKey) => url ? `<div class="hr-finishing-link-actions"><button type="button" class="modal-secondary hr-finishing-copy-inline" onclick="copyTextToClipboard('${escapeHtml(url).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url})).replace(/'/g, "\\'")}')">${escapeHtml(t(copyKey))}</button><a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="modal-secondary hr-finishing-copy-inline">${escapeHtml(t(openLabelKey || 'hr.sheetOpen'))}</a></div>` : '';
-    const lockedNotice = !googleReady ? `<div class="hr-finishing-storage-locked"><small>${escapeHtml(t('hr.portalLinkLocked'))}</small><button type="button" class="modal-primary hr-finishing-copy-inline hr-finishing-connect-btn" onclick="connectGoogleAccount()">${escapeHtml(t('hr.googleConnect'))}</button></div>` : '';
+    const lockedNotice = !googleReady ? `<div class="hr-finishing-storage-locked"><small>${escapeHtml(t('hr.portalLinkLocked'))}</small></div>` : '';
     storage.innerHTML = `
       <div class="hr-finishing-storage-head">
         <b>${escapeHtml(t('hr.finishingStorage'))}</b>
