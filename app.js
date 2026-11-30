@@ -3365,33 +3365,34 @@ function renderHrFinishingSummary() {
   if (storage) {
     const portalUrl = data.portalUrl;
     const sheetUrl = (state.hrSheetId && state.hrSheetUrl) ? state.hrSheetUrl : '';
-    const linkActions = (url, copyKey) => url ? `<div class="hr-finishing-link-actions"><button type="button" class="modal-secondary hr-finishing-copy-inline" onclick="copyTextToClipboard('${escapeHtml(url).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url})).replace(/'/g, "\\'")}')">${escapeHtml(t(copyKey))}</button><a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="modal-secondary hr-finishing-copy-inline">${escapeHtml(t('hr.sheetOpen'))}</a></div>` : '';
+    const compactUrl = (url) => {
+      const s = String(url || '');
+      return s.length > 64 ? s.slice(0, 42) + '...' + s.slice(-16) : s;
+    };
+    const linkActions = (url, copyKey, openLabelKey) => url ? `<div class="hr-finishing-link-actions"><button type="button" class="modal-secondary hr-finishing-copy-inline" onclick="copyTextToClipboard('${escapeHtml(url).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url})).replace(/'/g, "\\'")}')">${escapeHtml(t(copyKey))}</button><a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="modal-secondary hr-finishing-copy-inline">${escapeHtml(t(openLabelKey || 'hr.sheetOpen'))}</a></div>` : '';
     storage.innerHTML = `
       <div class="hr-finishing-storage-head">
         <b>${escapeHtml(t('hr.finishingStorage'))}</b>
-        <small>${escapeHtml(data.email)}</small>
+        <small>${escapeHtml(data.email || '-')}</small>
       </div>
       <div class="hr-finishing-storage-row">
-        <span class="hr-finishing-storage-icon">P</span>
-        <div>
+        <div class="hr-finishing-storage-copy">
           <b>${escapeHtml(t('hr.finishingPortalLink'))}</b>
-          <small class="hr-finishing-link-value">${escapeHtml(portalUrl)}</small>
-          ${linkActions(portalUrl, 'hr.finishingCopyLink')}
+          <small class="hr-finishing-link-value" title="${escapeHtml(portalUrl)}">${escapeHtml(compactUrl(portalUrl))}</small>
+          ${linkActions(portalUrl, 'hr.finishingCopyLink', 'hr.sheetOpen')}
         </div>
       </div>
       <div class="hr-finishing-storage-row">
-        <span class="hr-finishing-storage-icon">S</span>
-        <div>
+        <div class="hr-finishing-storage-copy">
           <b>${escapeHtml(t('hr.packageSheetLink'))}</b>
-          <small class="hr-finishing-link-value">${escapeHtml(sheetUrl || t('hr.packageSheetPendingLink'))}</small>
-          ${linkActions(sheetUrl, 'hr.packageCopySheetLink')}
+          <small class="hr-finishing-link-value" title="${escapeHtml(sheetUrl || '')}">${escapeHtml(sheetUrl ? compactUrl(sheetUrl) : t('hr.packageSheetPendingLink'))}</small>
+          ${linkActions(sheetUrl, 'hr.packageCopySheetLink', 'hr.sheetOpen')}
         </div>
       </div>
       <div class="hr-finishing-storage-row">
-        <span class="hr-finishing-storage-icon">D</span>
-        <div>
+        <div class="hr-finishing-storage-copy">
           <b>${escapeHtml(t('hr.finishingDriveDetail'))}</b>
-          <small>${escapeHtml(data.driveReady ? t('hr.packageDriveReady') : t('hr.packageDrivePending'))}</small>
+          <small>${escapeHtml(data.driveReady ? t('hr.driveStatusConnected') : t('hr.driveStatusPending'))}</small>
         </div>
       </div>`;
   }
@@ -4550,7 +4551,7 @@ function createHrSharePayload() {
     v: 1,
     slug: getPreset('recruit').slug,
     lang: (window.IZI_I18N || I18N)[state.currentLanguage] ? state.currentLanguage : 'id',
-    plan: normalizeHrPackagePlan(getHrCapabilityPlan()),
+    plan: normalizeHrPackagePlan(state.hrPackage && state.hrPackage.active ? state.hrPackage.plan : (state.hrPackageModalPlan || state.hrPackage.plan || 'free')),
     templateKey: state.hrUiTemplate,
     hrTemplateKey: state.hrTemplateKey,
     templateTier: template.tier,
