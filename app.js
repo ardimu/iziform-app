@@ -1473,41 +1473,113 @@ const CvParser = {
     const raw = String(text || '').replace(/\r/g, '');
     const lines = raw.split(/\n+/).map((l) => this.normalizeText(l)).filter(Boolean);
     const emailMatch = clean.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
-    const phoneMatch = clean.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3,4}[\s.-]?\d{3,4}/);
     const cityMatch = clean.match(/(?:domisili|lokasi|location|kota|city|alamat|address)[\s:.-]*([A-Za-z\u00C0-\u024F'. ,]{2,50})/i);
     const educationMatch = clean.match(/(?:pendidikan terakhir|last education|pendidikan|education|degree|jurusan|major|\u5B66\u5386|\u6559\u80B2)[\s:.-]*([A-Za-z\u00C0-\u024F0-9/,&(). -]{3,90})/i)
       || clean.match(/((?:S1|S2|S3|D3|D4|Bachelor|Master|Diploma|Sarjana|Magister|B\.?Sc|M\.?Sc|B\.?A|M\.?A|Ph\.?D)[A-Za-z\u00C0-\u024F0-9/,&(). -]{0,80})/i);
     const yearMatch = clean.match(/(\d{1,2})\+?\s*(?:tahun|years?|yrs?|thn|\u5E74)/i);
     const skillsMatch = clean.match(/(?:skill|skills|keahlian|kemampuan|tools?|kompetensi)[\s:.-]*([A-Za-z0-9,+#/(). -]{3,140})/i);
-    const expLabel = raw.match(/(?:pengalaman terakhir|posisi terakhir|last experience|latest position|current position|most recent role|position applied|jabatan terakhir|jabatan|posisi|pekerjaan terakhir|\u6700\u8FD1\u5DE5\u4F5C|\u6700\u8FD1\u804C\u4F4D|\u804C\u4F4D)[\s:.-]*([^\n\r]{3,90})/i);
-    const expLine = !expLabel ? raw.match(/([A-Za-z\u00C0-\u024F/&(). -]{3,60}(?:Engineer|Developer|Designer|Manager|Analyst|Specialist|Officer|Staff|Lead|Intern|Consultant|Supervisor|Administrator|Coordinator|Recruiter|HR|Marketing|Sales|Accountant|Teacher|Nurse|Doctor|Programmer|Architect|Product|Operations|Finance)[A-Za-z\u00C0-\u024F/&(). -]{0,40})/i) : null;
 
-    const isBadName = (v) => {
-      const n = this.normalizeText(v);
-      if (!n || n.length < 3 || n.length > 60) return true;
-      if (/@/.test(n) || /\d{4,}/.test(n)) return true;
-      if (/^(curriculum vitae|resume|cv|daftar riwayat hidup|profil|profile|personal data|data pribadi|informasi kontak|contact information|ringkasan|summary|objective|pendidikan|education|pengalaman|experience|skill|keahlian)$/i.test(n)) return true;
-      if (/^(nama lengkap|full name|nama|name|email|phone|telepon|hp|wa|whatsapp|alamat|address|domisili|linkedin|github|portfolio)$/i.test(n.replace(/[:.-]/g,'').trim())) return true;
-      if (!/[A-Za-z\u00C0-\u024F]/.test(n)) return true;
+    const cleanNameValue = (value) => {
+      let v = String(value || '').replace(/^\s*(?:nama lengkap|full name|nama|name)\s*[:.-]\s*/i, '');
+      v = v.replace(/^[\s:.-]+/, '').replace(/[\s:.,;-]+$/, '');
+      return this.normalizeText(v);
+    };
+    const titleCaseName = (value) => this.normalizeText(value).split(/\s+/).map((word) => word.split('-').map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : part)).join('-')).join(' ');
+    const isBadName = (value, labeled = false) => {
+      const n = cleanNameValue(value);
+      if (!n || n.length > 60) return true;
+      if (/[@/\\]|https?:|www\.|linkedin|github|portfolio|\d/.test(n)) return true;
       const words = n.split(/\s+/).filter(Boolean);
-      if (words.length < 2 || words.length > 5) return true;
+      if (words.length > 5 || (!labeled && words.length < 2)) return true;
+      if (/^(?:curriculum vitae|resume|cv|daftar riwayat hidup|data pribadi|personal data|informasi kontak|contact information|ringkasan|summary|profile|profil|about|objective|tujuan|pendidikan|education|pengalaman|experience|work experience|employment|riwayat pekerjaan|skill|keahlian|kemampuan|contact|kontak)$/i.test(n)) return true;
+      if (/^(?:email|e-mail|phone|telepon|telp|hp|wa|whatsapp|alamat|address|domisili|lokasi|location|kota|city|linkedin|github|portfolio|nama lengkap|full name|nama|name)$/i.test(n.replace(/[:.-]/g, '').trim())) return true;
+      if (!/[A-Za-z\u00C0-\u024F]/.test(n)) return true;
+      if (/[!?;]/.test(n)) return true;
       return false;
     };
     let name = '';
-    const labeledName = clean.match(/(?:nama lengkap|full name|name|nama)\s*[:.-]\s*([A-Za-z\u00C0-\u024F'. ]{3,60})/i);
-    if (labeledName && !isBadName(labeledName[1])) name = this.normalizeText(labeledName[1]);
+    const labeledName = clean.match(/(?:^|[^A-Za-z\u00C0-\u024F])(?:nama lengkap|full name|nama|name)\s*[:.-]\s*([A-Za-z\u00C0-\u024F' .-]{1,60})(?=\s|$|[,;|])/i);
+    if (labeledName && !isBadName(labeledName[1], true)) name = titleCaseName(labeledName[1]);
     if (!name) {
-      for (const line of lines.slice(0, 12)) {
-        const candidate = line.replace(/^(nama lengkap|full name|name|nama)\s*[:.-]\s*/i, '').trim();
-        if (!isBadName(candidate) && !/[:]/.test(candidate) && !/\b(jalan|street|jl\.?|rt|rw|kota|city)\b/i.test(candidate)) { name = candidate; break; }
+      for (const line of lines.slice(0, 14)) {
+        const candidate = cleanNameValue(line);
+        if (!isBadName(candidate)) { name = titleCaseName(candidate); break; }
+      }
+    }
+    if (!name) {
+      const tokens = clean.split(/\s+/).slice(0, 24);
+      const skipNameToken = /^(?:cv|resume|curriculum|vitae|profil|profile|ringkasan|summary|about|objective|tujuan)$/i;
+      const stopNameToken = /^(?:email|e-mail|phone|telepon|telp|hp|wa|whatsapp|alamat|address|domisili|lokasi|location|kota|city)$/i;
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (skipNameToken.test(tokens[i].replace(/[.,;:|-]+$/, ''))) continue;
+        const chunk = [];
+        for (let j = i; j < Math.min(tokens.length, i + 5); j += 1) {
+          const token = tokens[j];
+          if (/[:@]|https?:|www\.|linkedin|github|portfolio|\d/.test(token)) break;
+          if (stopNameToken.test(token.replace(/[.,;:|-]+$/, ''))) break;
+          chunk.push(token.replace(/[.,;]+$/, ''));
+        }
+        const candidate = chunk.join(' ');
+        if (!isBadName(candidate)) { name = titleCaseName(candidate); break; }
       }
     }
 
-    const lastExperience = this.normalizeText((expLabel && expLabel[1]) || (expLine && expLine[1]) || '');
+    let phone = '';
+    const phoneRegex = /(?:^|[^0-9])((?:\+62|62|0)(?:[\s().-]*\d){8,13})(?!\d)/g;
+    let phoneMatch;
+    while ((phoneMatch = phoneRegex.exec(clean)) !== null) {
+      const digits = phoneMatch[1].replace(/\D/g, '');
+      if (digits.length < 9 || digits.length > 14) continue;
+      if (!/^(?:0|62)\d{8,12}$/.test(digits)) continue;
+      const normalized = digits.startsWith('62') ? `0${digits.slice(2)}` : digits;
+      if (normalized.length < 9 || normalized.length > 14) continue;
+      phone = normalized;
+      break;
+    }
+
+    const sectionText = (value) => this.normalizeText(value).replace(/^[#*\s]+/, '');
+    const isExperienceHeader = (value) => /^(?:work\s+experience|employment(?:\s+history)?|work\s+history|pengalaman(?:\s+kerja)?|riwayat\s+pekerjaan|experience)\b/i.test(sectionText(value));
+    const isSummaryHeader = (value) => /^(?:summary|profile|profil|about|tentang\s+saya|ringkasan|objective|tujuan)\b/i.test(sectionText(value));
+    const isExperienceStopHeader = (value) => /^(?:education|pendidikan|skills?|keahlian|kemampuan|contact|kontak|informasi kontak|contact information|projects?|proyek|certifications?|sertifikasi|awards?|penghargaan)\b/i.test(sectionText(value));
+    const stripExperienceLabel = (value) => this.normalizeText(this.normalizeText(value).replace(/^(?:work\s+experience|employment(?:\s+history)?|work\s+history|pengalaman(?:\s+kerja)?|riwayat\s+pekerjaan|experience|pengalaman terakhir|posisi terakhir|jabatan terakhir|last experience|latest position|current position|most recent role|position applied|pekerjaan terakhir|posisi|jabatan|position)\s*[:.-]\s*/i, ''));
+    const trimExperience = (value) => {
+      const normalized = this.normalizeText(value);
+      if (normalized.length <= 240) return normalized;
+      return this.normalizeText(normalized.slice(0, 240).replace(/\s+\S*$/, ''));
+    };
+    const isYearOnly = (value) => /^(?:(?:19|20)\d{2})(?:\s*[-–—]\s*(?:(?:19|20)\d{2}|present|now|sekarang))?$/.test(this.normalizeText(value));
+
+    let lastExperience = '';
+    const expHeaderIdx = lines.findIndex((line) => isExperienceHeader(line));
+    if (expHeaderIdx >= 0) {
+      const headerLine = this.normalizeText(lines[expHeaderIdx]);
+      const inline = stripExperienceLabel(headerLine);
+      if (inline && inline !== headerLine) lastExperience = trimExperience(inline);
+      if (!lastExperience) {
+        for (let i = expHeaderIdx + 1; i < lines.length; i += 1) {
+          const line = lines[i];
+          if (isExperienceHeader(line)) continue;
+          if (isSummaryHeader(line) || isExperienceStopHeader(line)) break;
+          const value = stripExperienceLabel(line);
+          if (!value || isYearOnly(value)) continue;
+          if (/^(?:responsible for|bertanggung jawab|berpengalaman|memiliki pengalaman|dengan pengalaman|skilled in|expertise in)/i.test(value)) continue;
+          if (/[A-Za-z\u00C0-\u024F]/.test(value) && value.length >= 3) { lastExperience = trimExperience(value); break; }
+        }
+      }
+    }
+    if (!lastExperience) {
+      const flatExp = clean.match(/(?:work\s+experience|employment(?:\s+history)?|work\s+history|pengalaman(?:\s+kerja)?|riwayat\s+pekerjaan|experience)\s*[:.-]?\s*([A-Za-z\u00C0-\u024F0-9/&()., -]{3,240}?)(?=\s+(?:education|pendidikan|skills?|keahlian|kemampuan|summary|profile|profil|ringkasan|about|contact|kontak|informasi kontak|contact information|projects?|proyek)\b|$)/i);
+      if (flatExp && !isYearOnly(flatExp[1])) lastExperience = trimExperience(flatExp[1]);
+    }
+    if (!lastExperience) {
+      const flatLabel = clean.match(/(?:^|[^A-Za-z\u00C0-\u024F])(?:pengalaman terakhir|posisi terakhir|jabatan terakhir|last experience|latest position|current position|most recent role|position applied|pekerjaan terakhir|posisi|jabatan|position)\s*[:.-]\s*([A-Za-z\u00C0-\u024F0-9/&()., -]{3,180})(?=\s|$|[|,;])/i);
+      if (flatLabel && !isYearOnly(flatLabel[1])) lastExperience = trimExperience(flatLabel[1]);
+    }
+
     return {
       name,
       email: emailMatch ? emailMatch[0] : '',
-      phone: phoneMatch ? this.normalizeText(phoneMatch[0]) : '',
+      phone,
       domicile: cityMatch ? this.normalizeText(cityMatch[1]) : '',
       education: educationMatch ? this.normalizeText(educationMatch[1]) : '',
       years: yearMatch ? Number(yearMatch[1]) : 0,
