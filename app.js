@@ -4590,9 +4590,10 @@ async function googleApiFetch(url, options = {}, interactive = false) {
   return ct.includes('application/json') ? res.json() : res.text();
 }
 
-async function ensureHrDriveFolder() {
+async function ensureHrDriveFolder(options = {}) {
+  const interactive = options.interactive === true;
   if (!hasGoogleAccount()) return null;
-  await ensureGoogleAccessToken(false).catch(() => ensureGoogleAccessToken(true));
+  try { await ensureGoogleAccessToken(interactive); } catch (_) { return null; }
   if (state.hrDriveFolderId) {
     try {
       const f = await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(state.hrDriveFolderId)}?fields=id,name,mimeType,trashed,webViewLink`, { method: 'GET' });
@@ -4617,10 +4618,12 @@ async function ensureHrDriveFolder() {
 
 async function uploadFileToHrDriveFolder(file, options = {}) {
   if (!file || !hasGoogleAccount()) return null;
-  const folderId = options.folderId || await ensureHrDriveFolder();
-  await ensureGoogleAccessToken(false).catch(() => ensureGoogleAccessToken(true));
+  try { await ensureGoogleAccessToken(false); } catch (_) { return null; }
+  let folderId = options.folderId || null;
+  try { folderId = folderId || await ensureHrDriveFolder({ interactive: false }); } catch (_) { return null; }
+  if (!folderId) return null;
   const boundary = 'iziform_' + Math.random().toString(36).slice(2);
-  const metadata = { name: file.name || 'upload', parents: folderId ? [folderId] : undefined };
+  const metadata = { name: file.name || 'upload', parents: [folderId] };
   const body = new Blob([
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`,
     `--${boundary}\r\nContent-Type: ${file.type || 'application/octet-stream'}\r\n\r\n`,
@@ -4629,9 +4632,9 @@ async function uploadFileToHrDriveFolder(file, options = {}) {
   ], { type: `multipart/related; boundary=${boundary}` });
   const res = await googleApiFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink,webContentLink', {
     method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body
-  });
-  try { await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(res.id)}/permissions`, { method:'POST', headers:{'Content-Type':'application/json; charset=utf-8'}, body: JSON.stringify({ role:'reader', type:'anyone' }) }); } catch (_) {}
-  const info = await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(res.id)}?fields=id,name,webViewLink,webContentLink`, { method:'GET' });
+  }, false);
+  try { await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(res.id)}/permissions`, { method:'POST', headers:{'Content-Type':'application/json; charset=utf-8'}, body: JSON.stringify({ role:'reader', type:'anyone' }) }, false); } catch (_) {}
+  const info = await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(res.id)}?fields=id,name,webViewLink,webContentLink`, { method:'GET' }, false);
   return { id: info.id, name: info.name || file.name, url: info.webViewLink || info.webContentLink || `https://drive.google.com/file/d/${info.id}/view` };
 }
 
@@ -5503,18 +5506,27 @@ async function handleFileInput(qId, file) {
   if (qId === 'recruit_cv') state.cvParse = null;
   try { renderCurrentQuestion(); } catch (e) { console.warn('renderCurrentQuestion before CV parse failed', e); }
 
+  if (qId !== 'recruit_cv') {
+    if (hasGoogleAccount()) {
+      uploadFileToHrDriveFolder(file).then((uploaded) => {
+        if (uploaded && uploaded.url) {
+          const cur = state.userResponses[qId];
+          if (cur && typeof cur === 'object') { cur.url = uploaded.url; cur.driveFileId = uploaded.id || ''; cur.driveName = uploaded.name || file.name; state.userResponses[qId] = cur; }
+        }
+      }).catch((err) => console.warn('Drive upload skipped', err));
+    }
+    return;
+  }
+
+  // CV flow: parse + modal first, Drive upload in background (no blocking OAuth popup)
   if (hasGoogleAccount()) {
-    try {
-      const uploaded = await uploadFileToHrDriveFolder(file);
+    uploadFileToHrDriveFolder(file).then((uploaded) => {
       if (uploaded && uploaded.url) {
         const cur = state.userResponses[qId];
         if (cur && typeof cur === 'object') { cur.url = uploaded.url; cur.driveFileId = uploaded.id || ''; cur.driveName = uploaded.name || file.name; state.userResponses[qId] = cur; }
-        try { renderCurrentQuestion(); } catch (_) {}
       }
-    } catch (err) { console.warn('Drive upload skipped', err); }
+    }).catch((err) => console.warn('Drive upload skipped', err));
   }
-
-  if (qId !== 'recruit_cv') return;
 
   const canAutofill = typeof hasHrCapability === 'function' ? hasHrCapability('pro') : false;
   const req = typeof currentHrRequirement === 'function' ? currentHrRequirement() : {};
