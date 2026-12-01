@@ -1479,49 +1479,72 @@ const CvParser = {
     const yearMatch = clean.match(/(\d{1,2})\+?\s*(?:tahun|years?|yrs?|thn|\u5E74)/i);
     const skillsMatch = clean.match(/(?:skill|skills|keahlian|kemampuan|tools?|kompetensi)[\s:.-]*([A-Za-z0-9,+#/(). -]{3,140})/i);
 
+    const stripNameDecorations = (value) => String(value || '').replace(/[*_`~#]+/g, '').replace(/^\s*>\s*/, '').trim();
     const cleanNameValue = (value) => {
-      let v = String(value || '').replace(/^\s*(?:nama lengkap|full name|nama|name)\s*[:.-]\s*/i, '');
+      let v = stripNameDecorations(value).replace(/^\s*(?:nama lengkap|full name|nama|name)\s*[:.-]\s*/i, '');
       v = v.replace(/^[\s:.-]+/, '').replace(/[\s:.,;-]+$/, '');
       return this.normalizeText(v);
     };
     const titleCaseName = (value) => this.normalizeText(value).split(/\s+/).map((word) => word.split('-').map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : part)).join('-')).join(' ');
+    const nonNameWordRe = /\b(?:highly|analytical|oriented|results[- ]?oriented|experienced|professional|summary|profile|profil|curriculum|vitae|resume|cv|objective|tujuan|skills?|keahlian|kemampuan|contact|kontak|engineer|developer|designer|manager|analyst|specialist|officer|staff|lead|intern|consultant|supervisor|administrator|coordinator|recruiter|hr|hrd|marketing|sales|accountant|teacher|nurse|doctor|programmer|architect|product|operations|finance|director|executive|assistant|clerk|senior|junior|freshman|fresh graduate|freshgrad|admin|info|support|team|career|careers|recruitment|noreply)\b/i;
     const isBadName = (value, labeled = false) => {
+      const rawValue = stripNameDecorations(value);
+      if (/[-–—]\s*$/.test(rawValue)) return true;
       const n = cleanNameValue(value);
       if (!n || n.length > 60) return true;
       if (/[@/\\]|https?:|www\.|linkedin|github|portfolio|\d/.test(n)) return true;
       const words = n.split(/\s+/).filter(Boolean);
-      if (words.length > 5 || (!labeled && words.length < 2)) return true;
+      if (words.length > 4 || (!labeled && words.length < 2)) return true;
+      if (nonNameWordRe.test(n)) return true;
       if (/^(?:curriculum vitae|resume|cv|daftar riwayat hidup|data pribadi|personal data|informasi kontak|contact information|ringkasan|summary|profile|profil|about|objective|tujuan|pendidikan|education|pengalaman|experience|work experience|employment|riwayat pekerjaan|skill|keahlian|kemampuan|contact|kontak)$/i.test(n)) return true;
       if (/^(?:email|e-mail|phone|telepon|telp|hp|wa|whatsapp|alamat|address|domisili|lokasi|location|kota|city|linkedin|github|portfolio|nama lengkap|full name|nama|name)$/i.test(n.replace(/[:.-]/g, '').trim())) return true;
       if (!/[A-Za-z\u00C0-\u024F]/.test(n)) return true;
       if (/[!?;]/.test(n)) return true;
       return false;
     };
+    const emailLocal = emailMatch ? String(emailMatch[0]).split('@')[0].toLowerCase() : '';
+    const emailNameTokens = emailLocal.split(/[^a-z\u00C0-\u024F]+/).filter((token) => token.length >= 2 && !nonNameWordRe.test(token));
+    const matchesEmailName = (value) => {
+      if (!emailNameTokens.length) return true;
+      const words = cleanNameValue(value).toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) return false;
+      return words.some((word) => emailNameTokens.some((token) => word === token || word.includes(token) || token.includes(word)));
+    };
     let name = '';
     const labeledName = clean.match(/(?:^|[^A-Za-z\u00C0-\u024F])(?:nama lengkap|full name|nama|name)\s*[:.-]\s*([A-Za-z\u00C0-\u024F' .-]{1,60})(?=\s|$|[,;|])/i);
     if (labeledName && !isBadName(labeledName[1], true)) name = titleCaseName(labeledName[1]);
     if (!name) {
+      const candidates = [];
       for (const line of lines.slice(0, 14)) {
         const candidate = cleanNameValue(line);
-        if (!isBadName(candidate)) { name = titleCaseName(candidate); break; }
+        if (!isBadName(candidate)) candidates.push(candidate);
       }
+      const chosen = candidates.find((candidate) => matchesEmailName(candidate)) || candidates[0];
+      if (chosen) name = titleCaseName(chosen);
     }
     if (!name) {
       const tokens = clean.split(/\s+/).slice(0, 24);
       const skipNameToken = /^(?:cv|resume|curriculum|vitae|profil|profile|ringkasan|summary|about|objective|tujuan)$/i;
       const stopNameToken = /^(?:email|e-mail|phone|telepon|telp|hp|wa|whatsapp|alamat|address|domisili|lokasi|location|kota|city)$/i;
       for (let i = 0; i < tokens.length; i += 1) {
-        if (skipNameToken.test(tokens[i].replace(/[.,;:|-]+$/, ''))) continue;
+        const firstToken = tokens[i].replace(/[.,;:|-]+$/, '');
+        if (skipNameToken.test(firstToken) || nonNameWordRe.test(firstToken)) continue;
         const chunk = [];
-        for (let j = i; j < Math.min(tokens.length, i + 5); j += 1) {
+        for (let j = i; j < Math.min(tokens.length, i + 4); j += 1) {
           const token = tokens[j];
+          if (/[-–—]$/.test(token)) break;
           if (/[:@]|https?:|www\.|linkedin|github|portfolio|\d/.test(token)) break;
-          if (stopNameToken.test(token.replace(/[.,;:|-]+$/, ''))) break;
+          const cleanedToken = token.replace(/[.,;:|-]+$/, '');
+          if (stopNameToken.test(cleanedToken) || nonNameWordRe.test(cleanedToken)) break;
           chunk.push(token.replace(/[.,;]+$/, ''));
         }
         const candidate = chunk.join(' ');
-        if (!isBadName(candidate)) { name = titleCaseName(candidate); break; }
+        if (!isBadName(candidate) && matchesEmailName(candidate)) { name = titleCaseName(candidate); break; }
       }
+    }
+    if (!name && emailNameTokens.length >= 1 && emailNameTokens.length <= 4) {
+      const emailCandidate = titleCaseName(emailNameTokens.join(' '));
+      if (!isBadName(emailCandidate, true)) name = emailCandidate;
     }
 
     let phone = '';
@@ -1548,32 +1571,56 @@ const CvParser = {
       return this.normalizeText(normalized.slice(0, 240).replace(/\s+\S*$/, ''));
     };
     const isYearOnly = (value) => /^(?:(?:19|20)\d{2})(?:\s*[-–—]\s*(?:(?:19|20)\d{2}|present|now|sekarang))?$/.test(this.normalizeText(value));
+    const isDurationOnly = (value) => /^\d{1,2}\+?\s*(?:tahun|years?|yrs?|thn|\u5E74)(?:\s+(?:of\s+)?(?:pengalaman|experience|work experience|pengalaman kerja))?$/i.test(this.normalizeText(value));
+    const isDurationPhrase = (value) => /\d{1,2}\+?\s*(?:tahun|years?|yrs?|thn|\u5E74)|\b(?:19|20)\d{2}\s*[-–—]\s*(?:(?:19|20)\d{2}|present|now|sekarang)\b/i.test(this.normalizeText(value));
+    const roleWordRe = /\b(?:engineer|developer|designer|manager|analyst|specialist|officer|staff|lead|intern|consultant|supervisor|administrator|coordinator|recruiter|hr|hrd|marketing|sales|accountant|teacher|nurse|doctor|programmer|architect|product|operations|finance|director|executive|assistant|clerk|frontend|backend|fullstack|ui|ux|data|software|business|development)\b/i;
+    const hasRole = (value) => roleWordRe.test(this.normalizeText(value));
+    const withDuration = (role, duration) => {
+      const r = this.normalizeText(role);
+      const d = this.normalizeText(duration);
+      if (!r) return d;
+      if (!d || !isDurationPhrase(d) || isDurationPhrase(r)) return r;
+      return `${r} — ${d}`;
+    };
 
     let lastExperience = '';
     const expHeaderIdx = lines.findIndex((line) => isExperienceHeader(line));
     if (expHeaderIdx >= 0) {
+      let roleCandidate = '';
+      let plainCandidate = '';
+      let durationFallback = '';
+      const considerExperienceLine = (value) => {
+        const candidate = trimExperience(stripExperienceLabel(value));
+        if (!candidate) return;
+        if (isYearOnly(candidate) || isDurationOnly(candidate)) {
+          if (!durationFallback) durationFallback = candidate;
+          return;
+        }
+        if (/^(?:responsible for|bertanggung jawab|berpengalaman|memiliki pengalaman|dengan pengalaman|skilled in|expertise in)/i.test(candidate)) return;
+        if (!/[A-Za-z\u00C0-\u024F]/.test(candidate) || candidate.length < 3) return;
+        if (hasRole(candidate)) { if (!roleCandidate) roleCandidate = candidate; return; }
+        if (!plainCandidate) plainCandidate = candidate;
+      };
       const headerLine = this.normalizeText(lines[expHeaderIdx]);
       const inline = stripExperienceLabel(headerLine);
-      if (inline && inline !== headerLine) lastExperience = trimExperience(inline);
-      if (!lastExperience) {
-        for (let i = expHeaderIdx + 1; i < lines.length; i += 1) {
-          const line = lines[i];
-          if (isExperienceHeader(line)) continue;
-          if (isSummaryHeader(line) || isExperienceStopHeader(line)) break;
-          const value = stripExperienceLabel(line);
-          if (!value || isYearOnly(value)) continue;
-          if (/^(?:responsible for|bertanggung jawab|berpengalaman|memiliki pengalaman|dengan pengalaman|skilled in|expertise in)/i.test(value)) continue;
-          if (/[A-Za-z\u00C0-\u024F]/.test(value) && value.length >= 3) { lastExperience = trimExperience(value); break; }
-        }
+      if (inline && inline !== headerLine) considerExperienceLine(inline);
+      for (let i = expHeaderIdx + 1; i < lines.length; i += 1) {
+        const line = lines[i];
+        if (isExperienceHeader(line)) continue;
+        if (isSummaryHeader(line) || isExperienceStopHeader(line)) break;
+        considerExperienceLine(line);
       }
+      lastExperience = roleCandidate ? withDuration(roleCandidate, durationFallback)
+        : plainCandidate ? withDuration(plainCandidate, durationFallback)
+          : durationFallback;
     }
     if (!lastExperience) {
       const flatExp = clean.match(/(?:work\s+experience|employment(?:\s+history)?|work\s+history|pengalaman(?:\s+kerja)?|riwayat\s+pekerjaan|experience)\s*[:.-]?\s*([A-Za-z\u00C0-\u024F0-9/&()., -]{3,240}?)(?=\s+(?:education|pendidikan|skills?|keahlian|kemampuan|summary|profile|profil|ringkasan|about|contact|kontak|informasi kontak|contact information|projects?|proyek)\b|$)/i);
-      if (flatExp && !isYearOnly(flatExp[1])) lastExperience = trimExperience(flatExp[1]);
+      if (flatExp) lastExperience = trimExperience(flatExp[1]);
     }
     if (!lastExperience) {
       const flatLabel = clean.match(/(?:^|[^A-Za-z\u00C0-\u024F])(?:pengalaman terakhir|posisi terakhir|jabatan terakhir|last experience|latest position|current position|most recent role|position applied|pekerjaan terakhir|posisi|jabatan|position)\s*[:.-]\s*([A-Za-z\u00C0-\u024F0-9/&()., -]{3,180})(?=\s|$|[|,;])/i);
-      if (flatLabel && !isYearOnly(flatLabel[1])) lastExperience = trimExperience(flatLabel[1]);
+      if (flatLabel) lastExperience = trimExperience(flatLabel[1]);
     }
 
     return {
