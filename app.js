@@ -61,6 +61,7 @@ function resetSheetSettingsStorage() {
   state.googleEmail = '';
   state.gformUrl = '';
   state.webhookUrl = '';
+  state.hrDriveFolderId = '';
   state.hrDriveFolderUrl = '';
   state.hrSheetTested = false;
   state.hrSheetTestNote = '';
@@ -1469,13 +1470,17 @@ const CvParser = {
   },
   parseProfile(text) {
     const clean = this.normalizeText(text);
+    const raw = String(text || '').replace(/\r/g, '');
     const nameMatch = clean.match(/(?:nama lengkap|full name|nama|name)[\s:.-]*([A-Za-z\u00C0-\u024F'. ]{3,60})/i);
     const emailMatch = clean.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
     const phoneMatch = clean.match(/(?:\+?62|0)[\d\s().-]{8,18}/);
     const cityMatch = clean.match(/(?:domisili|lokasi|location|kota|city)[\s:.-]*([A-Za-z\u00C0-\u024F'. ]{2,40})/i);
-    const educationMatch = clean.match(/(?:pendidikan|education|degree|jurusan|major|\u5b66\u5386)[\s:.-]*([A-Za-z\u00C0-\u024F0-9/,&(). -]{3,80})/i);
-    const yearMatch = clean.match(/(\d{1,2})\+?\s*(?:tahun|years?|yrs?|thn|\u5e74)/i);
+    const educationMatch = clean.match(/(?:pendidikan terakhir|last education|pendidikan|education|degree|jurusan|major|\u5B66\u5386)[\s:.-]*([A-Za-z\u00C0-\u024F0-9/,&(). -]{3,80})/i);
+    const yearMatch = clean.match(/(\d{1,2})\+?\s*(?:tahun|years?|yrs?|thn|\u5E74)/i);
     const skillsMatch = clean.match(/(?:skill|skills|keahlian|kemampuan|tools?)[\s:.-]*([A-Za-z0-9,+#/(). -]{3,120})/i);
+    const expLabel = raw.match(/(?:pengalaman terakhir|posisi terakhir|last experience|latest position|current position|position|jabatan|posisi|pekerjaan terakhir|\u6700\u8FD1\u5DE5\u4F5C|\u804C\u4F4D)[\s:.-]*([^\n\r]{3,90})/i);
+    const expLine = !expLabel ? raw.match(/([A-Za-z\u00C0-\u024F/&(). -]{3,60}(?:Engineer|Developer|Designer|Manager|Analyst|Specialist|Officer|Staff|Lead|Intern|Consultant|Supervisor|Administrator|Coordinator|Recruiter|HR|Marketing|Sales|Accountant|Teacher|Nurse|Doctor)[A-Za-z\u00C0-\u024F/&(). -]{0,40})/i) : null;
+    const lastExperience = this.normalizeText((expLabel && expLabel[1]) || (expLine && expLine[1]) || '');
     return {
       name: nameMatch ? this.normalizeText(nameMatch[1]) : '',
       email: emailMatch ? emailMatch[0] : '',
@@ -1483,7 +1488,8 @@ const CvParser = {
       domicile: cityMatch ? this.normalizeText(cityMatch[1]) : '',
       education: educationMatch ? this.normalizeText(educationMatch[1]) : '',
       years: yearMatch ? Number(yearMatch[1]) : 0,
-      skillsText: skillsMatch ? this.normalizeText(skillsMatch[1]) : ''
+      skillsText: skillsMatch ? this.normalizeText(skillsMatch[1]) : '',
+      lastExperience
     };
   }
 };
@@ -1545,25 +1551,39 @@ function computeCandidateMatch(text, requirement = currentHrRequirement()) {
   return { matched: result.matched, missing: result.missing, score: result.score, level: result.statusLabel, status: result.status, role: requirement.position, match: result };
 }
 
+function autoFillFromParsedCv(parsedText, options = {}) {
+  return applyCvAutofill(parsedText, { ...options, auto: options.auto !== false, onlyEmpty: options.onlyEmpty !== false });
+}
+
 function applyCvAutofill(text, options = {}) {
   if (!hasHrCapability('pro')) { showToast(t('toast.cvAutofillLocked')); return { applied: false, filled: [] }; }
   const profile = CvParser.parseProfile(text);
   const match = HrMatcher.evaluate(text, currentHrRequirement());
   const filled = [];
+  const onlyEmpty = options.onlyEmpty === true || options.auto === true;
   const setValue = (id, value) => {
     const clean = CvParser.normalizeText(value);
     if (!clean) return;
-    const existing = CvParser.normalizeText(state.userResponses[id]);
+    const existingRaw = state.userResponses[id];
+    const existing = CvParser.normalizeText(typeof existingRaw === 'object' && existingRaw ? (existingRaw.url || existingRaw.name || '') : existingRaw);
+    if (onlyEmpty && existing) return;
     if (existing && existing === clean) return;
     state.userResponses[id] = clean;
     filled.push(id);
+    const el = document.getElementById(id) || document.querySelector(`[data-question-id="${id}"] input, [data-question-id="${id}"] textarea, [data-question-id="${id}"] select`);
+    if (el) {
+      if (el.value !== clean) el.value = clean;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   };
   setValue('recruit_name', profile.name);
   setValue('recruit_email', profile.email);
   setValue('recruit_wa', profile.phone);
   setValue('recruit_domisili', profile.domicile);
   setValue('recruit_education', profile.education);
-  if (profile.years) setValue('recruit_experience', `${profile.years}+ ${t('cv.yearsUnit')}`);
+  const experienceText = profile.lastExperience || (profile.years ? `${profile.years}+ ${t('cv.yearsUnit')}` : '');
+  setValue('recruit_experience', experienceText);
   if (match.matched.length) setValue('recruit_skills', match.matched.join(', '));
   else if (profile.skillsText) setValue('recruit_skills', profile.skillsText);
   const previous = state.cvParse && typeof state.cvParse === 'object' ? state.cvParse : {};
@@ -4418,6 +4438,51 @@ async function googleApiFetch(url, options = {}, interactive = false) {
   return ct.includes('application/json') ? res.json() : res.text();
 }
 
+async function ensureHrDriveFolder() {
+  if (!hasGoogleAccount()) return null;
+  await ensureGoogleAccessToken(false).catch(() => ensureGoogleAccessToken(true));
+  if (state.hrDriveFolderId) {
+    try {
+      const f = await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(state.hrDriveFolderId)}?fields=id,name,mimeType,trashed,webViewLink`, { method: 'GET' });
+      if (f && f.id && !f.trashed) { state.hrDriveFolderUrl = f.webViewLink || state.hrDriveFolderUrl || `https://drive.google.com/drive/folders/${f.id}`; persistSheetSettingsToStorage(); return f.id; }
+    } catch (e) { if (e && e.status !== 404) throw e; }
+    state.hrDriveFolderId = ''; state.hrDriveFolderUrl = '';
+  }
+  const q = "mimeType='application/vnd.google-apps.folder' and name='iziForm' and trashed=false and 'root' in parents";
+  const search = await googleApiFetch(`${GOOGLE_DRIVE_API}?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&pageSize=1`, { method: 'GET' });
+  let folder = search && search.files && search.files[0];
+  if (!folder) {
+    folder = await googleApiFetch(GOOGLE_DRIVE_API, {
+      method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ name: 'iziForm', mimeType: 'application/vnd.google-apps.folder' })
+    });
+  }
+  state.hrDriveFolderId = folder.id;
+  state.hrDriveFolderUrl = folder.webViewLink || `https://drive.google.com/drive/folders/${folder.id}`;
+  persistSheetSettingsToStorage();
+  return folder.id;
+}
+
+async function uploadFileToHrDriveFolder(file, options = {}) {
+  if (!file || !hasGoogleAccount()) return null;
+  const folderId = options.folderId || await ensureHrDriveFolder();
+  await ensureGoogleAccessToken(false).catch(() => ensureGoogleAccessToken(true));
+  const boundary = 'iziform_' + Math.random().toString(36).slice(2);
+  const metadata = { name: file.name || 'upload', parents: folderId ? [folderId] : undefined };
+  const body = new Blob([
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`,
+    `--${boundary}\r\nContent-Type: ${file.type || 'application/octet-stream'}\r\n\r\n`,
+    file,
+    `\r\n--${boundary}--`
+  ], { type: `multipart/related; boundary=${boundary}` });
+  const res = await googleApiFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink,webContentLink', {
+    method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body
+  });
+  try { await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(res.id)}/permissions`, { method:'POST', headers:{'Content-Type':'application/json; charset=utf-8'}, body: JSON.stringify({ role:'reader', type:'anyone' }) }); } catch (_) {}
+  const info = await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(res.id)}?fields=id,name,webViewLink,webContentLink`, { method:'GET' });
+  return { id: info.id, name: info.name || file.name, url: info.webViewLink || info.webContentLink || `https://drive.google.com/file/d/${info.id}/view` };
+}
+
 function getHrSheetTabDefinitions() {
   const tabs = buildHrSheetTabsPayload([], { outputLanguage: getHrSheetOutputLanguage() });
   return tabs.map((tab, index) => {
@@ -4435,6 +4500,7 @@ async function provisionGoogleSheet(options = {}) {
   }
   try {
     await ensureGoogleAccessToken(true);
+    const folderId = await ensureHrDriveFolder();
     const title = getHrProvisionedSheetTitle();
     const tabs = getHrSheetTabDefinitions();
     let sheetId = state.hrSheetId || '';
@@ -4458,16 +4524,30 @@ async function provisionGoogleSheet(options = {}) {
       }
     }
     if (!sheetId) {
-      const created = await googleApiFetch(GOOGLE_SHEETS_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({
-          properties: { title },
-          sheets: tabs.map((tab, index) => ({ properties: { sheetId: index, title: tab.name } }))
-        })
-      });
-      sheetId = created.spreadsheetId;
+      const createBody = { properties: { title }, sheets: tabs.map((tab, index) => ({ properties: { sheetId: index, title: tab.name } })) };
+      let created;
+      if (folderId) {
+        created = await googleApiFetch(`${GOOGLE_DRIVE_API}?fields=id,name,webViewLink,mimeType`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({ name: title, mimeType: 'application/vnd.google-apps.spreadsheet', parents: [folderId] })
+        });
+        created.spreadsheetId = created.id;
+        created.spreadsheetUrl = created.webViewLink || `https://docs.google.com/spreadsheets/d/${created.id}/edit`;
+      } else {
+        created = await googleApiFetch(GOOGLE_SHEETS_API, {
+          method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(createBody)
+        });
+      }
+      sheetId = created.spreadsheetId || created.id;
       sheetUrl = created.spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${sheetId}/edit`;
+    } else if (folderId) {
+      try {
+        const meta = await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(sheetId)}?fields=id,parents`, { method:'GET' });
+        const parents = Array.isArray(meta.parents) ? meta.parents : [];
+        if (!parents.includes(folderId)) {
+          await googleApiFetch(`${GOOGLE_DRIVE_API}/${encodeURIComponent(sheetId)}?addParents=${encodeURIComponent(folderId)}&removeParents=${encodeURIComponent(parents.join(','))}&fields=id,parents`, { method:'PATCH', headers:{'Content-Type':'application/json; charset=utf-8'}, body: JSON.stringify({}) });
+        }
+      } catch (_) {}
     }
     await ensureHrSheetTabsAndHeaders(sheetId, tabs);
     state.hrSheetId = sheetId;
@@ -5313,9 +5393,20 @@ function handleCvDrop(event) {
 async function handleFileInput(qId, file) {
   if (!file) return;
   clearAdvanceTimer();
-  state.userResponses[qId] = { kind: 'upload', name: file.name, size: file.size, type: file.type, url: '' };
+  state.userResponses[qId] = { kind: 'upload', name: file.name, size: file.size, type: file.type, url: '', driveFileId: '' };
   if (qId === 'recruit_cv') state.cvParse = null;
   renderCurrentQuestion();
+
+  if (hasGoogleAccount()) {
+    try {
+      const uploaded = await uploadFileToHrDriveFolder(file);
+      if (uploaded && uploaded.url) {
+        const cur = state.userResponses[qId];
+        if (cur && typeof cur === 'object') { cur.url = uploaded.url; cur.driveFileId = uploaded.id || ''; cur.driveName = uploaded.name || file.name; state.userResponses[qId] = cur; }
+        renderCurrentQuestion();
+      }
+    } catch (err) { console.warn('Drive upload skipped', err); }
+  }
 
   if (qId !== 'recruit_cv') return;
   if (!hasHrCapability('pro')) {
@@ -5327,8 +5418,8 @@ async function handleFileInput(qId, file) {
   try {
     const result = await CvParser.extractText(file);
     if (result.readable && result.text) {
-      applyCvAutofill(result.text, { fileName: file.name });
-      showToast(t('toast.pdfAutofilled'));
+      const out = applyCvAutofill(result.text, { fileName: file.name, auto: true });
+      showToast(out && out.filled && out.filled.length ? t('toast.cvAutofilledCheck') : t('toast.pdfAutofilled'));
     } else {
       state.cvParse = {
         text: '', filled: [], matched: [], missing: [], score: 0,
