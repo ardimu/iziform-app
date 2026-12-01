@@ -3473,6 +3473,7 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
 @media (max-width:640px){ .cv-extract-row{ grid-template-columns:1fr; } .cv-extract-badge{ justify-self:start; } .cv-parse-file{ flex-direction:column; } .cv-parse-file span{ text-align:left; } }
 
 /* CV parse modal visibility hardening */
-#cv-parse-modal.modal-overlay:not(.hidden) { display: flex !important; z-index: 1200; pointer-events: auto; }
-#cv-parse-modal .cv-parse-modal-card { z-index: 1201; }
+#cv-parse-modal { z-index: 1200 !important; }
+#cv-parse-modal.modal-overlay:not(.hidden) { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+#cv-parse-modal .cv-parse-modal-card { z-index: 1201; width: min(720px, calc(100vw - 2rem)); }
 body.modal-open { overflow: hidden; }

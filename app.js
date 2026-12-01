@@ -1650,12 +1650,37 @@ function buildCvExtractSummaryHtml(cvParse) {
   return { extractHtml, missingExtract, missingExtractText, extractRows };
 }
 
+function ensureCvParseModalElement() {
+  let modal = document.getElementById('cv-parse-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'cv-parse-modal';
+    modal.className = 'modal-overlay hidden';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="modal-card cv-parse-modal-card" role="dialog" aria-modal="true" aria-labelledby="cv-parse-modal-title">
+        <button type="button" class="modal-close" onclick="closeCvParseModal()" aria-label="Close">&#10005;</button>
+        <span class="modal-eyebrow" data-i18n="cv.modalEyebrow"></span>
+        <h3 class="modal-title" id="cv-parse-modal-title" data-i18n="cv.modalTitle"></h3>
+        <p class="modal-description" id="cv-parse-modal-desc"></p>
+        <div id="cv-parse-modal-summary" class="cv-parse-modal-summary"></div>
+        <div class="modal-actions-row cv-parse-modal-actions">
+          <button type="button" class="modal-secondary" onclick="closeCvParseModal()" data-i18n="common.close">Tutup</button>
+          <button type="button" class="modal-primary" id="cv-parse-apply-btn" onclick="applyCvParseModal()" data-i18n="cv.modalApply">Terapkan &amp; Lanjutkan</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+  if (modal.parentElement !== document.body) document.body.appendChild(modal);
+  return modal;
+}
+
 function openCvParseModal(cvParse, options = {}) {
-  const modal = document.getElementById('cv-parse-modal');
-  const summary = document.getElementById('cv-parse-modal-summary');
-  const desc = document.getElementById('cv-parse-modal-desc');
-  const applyBtn = document.getElementById('cv-parse-apply-btn');
-  if (!modal || !summary) { showToast(t('toast.pdfError')); return; }
+  const modal = ensureCvParseModalElement();
+  const summary = modal.querySelector('#cv-parse-modal-summary');
+  const desc = modal.querySelector('#cv-parse-modal-desc');
+  const applyBtn = modal.querySelector('#cv-parse-apply-btn');
+  if (!modal || !summary) { console.warn('CV modal missing'); showToast(t('toast.pdfError')); return; }
   const cv = cvParse && typeof cvParse === 'object' ? cvParse : (state.cvParse || {});
   const canAutofill = options.canAutofill !== false;
   state.pendingCvParse = { ...cv, options: { ...options, canAutofill } };
@@ -1680,10 +1705,10 @@ function openCvParseModal(cvParse, options = {}) {
   }
   modal.classList.remove('hidden');
   modal.removeAttribute('hidden');
-  modal.style.setProperty('display', 'flex', 'important');
   modal.setAttribute('aria-hidden', 'false');
+  modal.style.cssText = 'display:flex !important; visibility:visible !important; opacity:1 !important; z-index:1200 !important; pointer-events:auto !important;';
   document.body.classList.add('modal-open');
-  const focusTarget = (readable && canAutofill) ? applyBtn : modal.querySelector('.modal-close');
+  const focusTarget = (readable && canAutofill && !loading) ? applyBtn : modal.querySelector('.modal-close');
   if (focusTarget && focusTarget.focus) setTimeout(() => { try { focusTarget.focus({ preventScroll: true }); } catch (_) {} }, 30);
 }
 
@@ -1692,7 +1717,7 @@ function closeCvParseModal() {
   if (!modal) return;
   modal.classList.add('hidden');
   modal.setAttribute('hidden', '');
-  modal.style.setProperty('display', 'none', 'important');
+  modal.style.cssText = 'display:none !important;';
   modal.setAttribute('aria-hidden', 'true');
   state.pendingCvParse = null;
   if (!document.querySelector('.modal-overlay:not(.hidden)')) document.body.classList.remove('modal-open');
