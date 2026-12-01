@@ -3471,3 +3471,8 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
 .cv-extract-badge.is-missing { color:#b45309; background:rgba(255,237,213,.9); }
 .cv-parse-modal-actions { justify-content:flex-end; gap:10px; }
 @media (max-width:640px){ .cv-extract-row{ grid-template-columns:1fr; } .cv-extract-badge{ justify-self:start; } .cv-parse-file{ flex-direction:column; } .cv-parse-file span{ text-align:left; } }
+
+/* CV parse modal visibility hardening */
+#cv-parse-modal.modal-overlay:not(.hidden) { display: flex !important; z-index: 1200; pointer-events: auto; }
+#cv-parse-modal .cv-parse-modal-card { z-index: 1201; }
+body.modal-open { overflow: hidden; }

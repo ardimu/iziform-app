@@ -1661,36 +1661,41 @@ function openCvParseModal(cvParse, options = {}) {
   state.pendingCvParse = { ...cv, options: { ...options, canAutofill } };
   const { extractHtml, missingExtract, missingExtractText } = buildCvExtractSummaryHtml(cv);
   const readable = cv.readable !== false && Boolean(CvParser.normalizeText(cv.text || ''));
+  const loading = options.loading === true;
   const fileName = escapeHtml(cv.fileName || t('cv.unknownFile'));
-  if (desc) desc.textContent = readable ? t('cv.modalDesc') : t('cv.modalDescUnreadable');
-  const lockNote = (!canAutofill && readable) ? `<p class="cv-extract-note is-warn">${escapeHtml(t('cv.modalLockedNote'))}</p>` : '';
+  if (desc) desc.textContent = loading ? t('cv.modalDescLoading') : (readable ? t('cv.modalDesc') : t('cv.modalDescUnreadable'));
+  const lockNote = (!canAutofill && readable && !loading) ? `<p class="cv-extract-note is-warn">${escapeHtml(t('cv.modalLockedNote'))}</p>` : '';
   summary.innerHTML = `
     <div class="cv-parse-file"><b>${escapeHtml(t('cv.modalFile'))}</b><span>${fileName}</span></div>
     <div class="cv-extract-card cv-extract-card-modal">
-      <div class="cv-extract-head"><b>${escapeHtml(t('cv.extractTitle'))}</b><span>${escapeHtml(t('cv.extractHint'))}</span></div>
+      <div class="cv-extract-head"><b>${escapeHtml(t('cv.extractTitle'))}</b><span>${escapeHtml(loading ? t('cv.modalLoadingBadge') : t('cv.extractHint'))}</span></div>
       <div class="cv-extract-grid">${extractHtml}</div>
-      <p class="cv-extract-note ${missingExtract.length ? 'is-warn' : 'is-ok'}">${escapeHtml(readable ? (missingExtract.length ? t('cv.extractMissingManual', { fields: missingExtractText }) : t('cv.extractAllOk')) : t('cv.modalUnreadableNote'))}</p>
+      <p class="cv-extract-note ${loading ? 'is-warn' : (missingExtract.length ? 'is-warn' : 'is-ok')}">${escapeHtml(loading ? t('cv.modalLoadingNote') : (readable ? (missingExtract.length ? t('cv.extractMissingManual', { fields: missingExtractText }) : t('cv.extractAllOk')) : t('cv.modalUnreadableNote')))}</p>
       ${lockNote}
     </div>`;
   if (applyBtn) {
-    const disabled = !readable || !canAutofill;
+    const disabled = loading || !readable || !canAutofill;
     applyBtn.disabled = disabled;
-    applyBtn.textContent = !readable ? t('cv.modalCloseOnly') : (!canAutofill ? t('cv.modalApplyLocked') : t('cv.modalApply'));
+    applyBtn.textContent = loading ? t('cv.modalLoadingBtn') : (!readable ? t('cv.modalCloseOnly') : (!canAutofill ? t('cv.modalApplyLocked') : t('cv.modalApply')));
   }
   modal.classList.remove('hidden');
-  modal.style.display = 'flex';
+  modal.removeAttribute('hidden');
+  modal.style.setProperty('display', 'flex', 'important');
   modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
   const focusTarget = (readable && canAutofill) ? applyBtn : modal.querySelector('.modal-close');
-  if (focusTarget && focusTarget.focus) focusTarget.focus({ preventScroll: true });
+  if (focusTarget && focusTarget.focus) setTimeout(() => { try { focusTarget.focus({ preventScroll: true }); } catch (_) {} }, 30);
 }
 
 function closeCvParseModal() {
   const modal = document.getElementById('cv-parse-modal');
   if (!modal) return;
   modal.classList.add('hidden');
-  modal.style.display = 'none';
+  modal.setAttribute('hidden', '');
+  modal.style.setProperty('display', 'none', 'important');
   modal.setAttribute('aria-hidden', 'true');
   state.pendingCvParse = null;
+  if (!document.querySelector('.modal-overlay:not(.hidden)')) document.body.classList.remove('modal-open');
 }
 
 function applyCvParseModal() {
@@ -1699,6 +1704,10 @@ function applyCvParseModal() {
   if (pending.options && pending.options.canAutofill === false) { showToast(t('toast.cvAutofillLocked')); return; }
   const out = autoFillFromParsedCv(pending.text, { fileName: pending.fileName || '', auto: true, onlyEmpty: true });
   closeCvParseModal();
+  if (state.view === 'form' && state.activePresetKey === 'recruit') {
+    renderCurrentQuestion();
+    renderCandidatePortal();
+  }
   if (out && out.missingExtract && out.missingExtract.length) showToast(t('toast.cvAutofilledPartial'));
   else showToast(out && out.filled && out.filled.length ? t('toast.cvAutofilledCheck') : t('toast.pdfAutofilled'));
 }
@@ -5474,6 +5483,15 @@ async function handleFileInput(qId, file) {
 
   if (qId !== 'recruit_cv') return;
   const canAutofill = hasHrCapability('pro');
+  state.cvParse = {
+    text: '', filled: [], matched: [], missing: [], score: 0,
+    level: t('cv.statusLow'), status: 'low', role: currentHrRequirement().position || '',
+    requirement: currentHrRequirement(), profile: {}, fileName: file.name, readable: false,
+    match: HrMatcher.evaluate('', currentHrRequirement()),
+    extracted: { name:'', email:'', phone:'', education:'', experience:'' },
+    detected: [], missingExtract: ['name','email','phone','education','experience'], reason: 'loading'
+  };
+  openCvParseModal(state.cvParse, { fileName: file.name, canAutofill, loading: true });
   showToast(t('toast.pdfReading'));
   try {
     const result = await CvParser.extractText(file);
