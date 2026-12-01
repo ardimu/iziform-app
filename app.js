@@ -1706,7 +1706,11 @@ function openCvParseModal(cvParse, options = {}) {
   modal.classList.remove('hidden');
   modal.removeAttribute('hidden');
   modal.setAttribute('aria-hidden', 'false');
-  modal.style.cssText = 'display:flex !important; visibility:visible !important; opacity:1 !important; z-index:1200 !important; pointer-events:auto !important;';
+  modal.style.setProperty('display', 'flex', 'important');
+  modal.style.setProperty('visibility', 'visible', 'important');
+  modal.style.setProperty('opacity', '1', 'important');
+  modal.style.setProperty('z-index', '1200', 'important');
+  modal.style.setProperty('pointer-events', 'auto', 'important');
   document.body.classList.add('modal-open');
   const focusTarget = (readable && canAutofill && !loading) ? applyBtn : modal.querySelector('.modal-close');
   if (focusTarget && focusTarget.focus) setTimeout(() => { try { focusTarget.focus({ preventScroll: true }); } catch (_) {} }, 30);
@@ -1717,7 +1721,11 @@ function closeCvParseModal() {
   if (!modal) return;
   modal.classList.add('hidden');
   modal.setAttribute('hidden', '');
-  modal.style.cssText = 'display:none !important;';
+  modal.style.setProperty('display', 'none', 'important');
+  modal.style.removeProperty('visibility');
+  modal.style.removeProperty('opacity');
+  modal.style.removeProperty('z-index');
+  modal.style.removeProperty('pointer-events');
   modal.setAttribute('aria-hidden', 'true');
   state.pendingCvParse = null;
   if (!document.querySelector('.modal-overlay:not(.hidden)')) document.body.classList.remove('modal-open');
@@ -5565,7 +5573,7 @@ async function handleFileInput(qId, file) {
   } catch (err) {
     console.error('CV upload flow failed', err);
     state.cvParse = { ...baseCv, reason: 'error', readable: false };
-    try { openCvParseModal(state.cvParse, { fileName: file.name, canAutofill }); } catch (e) { console.error('openCvParseModal error failed', e); }
+    try { openCvParseModal(state.cvParse, { fileName: file.name, canAutofill }); } catch (e) { console.error('openCvParseModal error failed', e); alert((typeof t==='function'?t('toast.pdfError'):'Failed to read CV') + ' (modal blocked)'); }
     try { showToast(t('toast.pdfError')); } catch (_) {}
   }
 }
