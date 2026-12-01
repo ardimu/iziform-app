@@ -4509,24 +4509,58 @@ async function ensureHrSheetTabsAndHeaders(sheetId, tabs) {
   }
 }
 
+function getHrSheetAppendMessage(err, fallback) {
+  if (!err) return fallback;
+  if (err.status === 401 || err.status === 403) return t('sync.sendAuthHint');
+  if (err.status === 404) return t('hr.sheetNotFound');
+  return err.detail || err.message || fallback;
+}
+
 async function appendRecruitmentRowsToGoogleSheet(payload) {
   if (!state.hrSheetId) {
     const id = await provisionGoogleSheet({ silent: true });
     if (!id) throw new Error('sheet_not_ready');
   }
-  const tabs = Array.isArray(payload.sheetTabs) && payload.sheetTabs.length ? payload.sheetTabs : getHrSheetTabDefinitions();
-  await ensureHrSheetTabsAndHeaders(state.hrSheetId, tabs);
-  for (const tab of tabs) {
-    const rows = Array.isArray(tab.rows) && tab.rows.length ? tab.rows : [];
-    if (!rows.length) continue;
-    const range = encodeURIComponent(`'${String(tab.name).replace(/'/g, "''")}'!A:A`);
-    await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(state.hrSheetId)}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify({ values: rows })
-    });
+  const appendOnce = async () => {
+    const tabs = Array.isArray(payload.sheetTabs) && payload.sheetTabs.length ? payload.sheetTabs : getHrSheetTabDefinitions();
+    await ensureHrSheetTabsAndHeaders(state.hrSheetId, tabs);
+    let totalUpdates = 0;
+    for (const tab of tabs) {
+      const rows = Array.isArray(tab.rows) && tab.rows.length ? tab.rows : [];
+      if (!rows.length) continue;
+      const range = encodeURIComponent(`'${String(tab.name).replace(/'/g, "''")}'!A:A`);
+      const res = await googleApiFetch(`${GOOGLE_SHEETS_API}/${encodeURIComponent(state.hrSheetId)}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ values: rows })
+      });
+      const updates = Number((res && res.updates && (res.updates.updatedRows || res.updates.updatedCells)) || 0);
+      if (!res || !res.updates || updates < 1) {
+        const err = new Error('sheet_append_no_update');
+        err.detail = JSON.stringify(res && res.updates ? res.updates : res || {}).slice(0, 300);
+        throw err;
+      }
+      totalUpdates += updates;
+    }
+    if (totalUpdates < 1) throw new Error('sheet_append_no_update');
+    return { ok: true, simulated: false, message: t('hr.sheetAppendOk') };
+  };
+  try {
+    return await appendOnce();
+  } catch (err) {
+    if (err && (err.status === 401 || err.status === 403)) {
+      clearGoogleAccessToken();
+      await ensureGoogleAccessToken(true);
+      return await appendOnce();
+    }
+    if (err && err.status === 404) {
+      state.hrSheetId = ''; state.hrSheetUrl = ''; state.hrSheetProvisionedAt = '';
+      const id = await provisionGoogleSheet({ silent: true });
+      if (id) return await appendOnce();
+      const e = new Error('sheet_not_found'); e.status = 404; e.detail = t('hr.sheetNotFound'); throw e;
+    }
+    throw err;
   }
-  return { ok: true, simulated: false, message: t('hr.sheetAppendOk') };
 }
 
 function encodeHrSharePayload(payload) {
@@ -5751,24 +5785,28 @@ async function triggerFormSubmissionSuccess() {
 
   let result = { ok: false, simulated: true, message: t('sync.sendSimulated') };
   try {
-    if (state.activePresetKey === 'recruit' && hasGoogleAccount()) {
-      try { await ensureHrSheetProvisioned({ silent: true }); } catch (_) {}
-    }
     const payload = buildSubmissionPayload();
-    result = await sendToGoogleSheet(payload, state.webhookUrl);
-    if ((!result.ok || result.simulated) && state.activePresetKey === 'recruit' && hasGoogleAccount()) {
+    if (state.activePresetKey === 'recruit' && hasGoogleAccount()) {
+      try { await ensureGoogleAccessToken(false); } catch (_) { await ensureGoogleAccessToken(true); }
+      try { await ensureHrSheetProvisioned({ silent: true }); } catch (_) {}
       try {
-        await ensureGoogleAccessToken(true);
         result = await appendRecruitmentRowsToGoogleSheet(buildSubmissionPayload());
       } catch (err) {
-        const authMsg = (err && (err.status === 401 || err.status === 403)) ? ` ${t('sync.sendAuthHint')}` : '';
-        const detail = err && err.detail ? ` ${err.detail}` : '';
-        result = { ok: false, simulated: false, status: err && err.status, message: (err && err.status ? t('sync.sendHttpError', { status: err.status }) : t('sync.sendUnreachable')) + authMsg + detail };
+        console.error('HR direct sheet append failed', err);
+        const msg = getHrSheetAppendMessage(err, t('sync.sendUnreachable'));
+        if (state.webhookUrl && String(state.webhookUrl).trim()) {
+          const wb = await sendToGoogleSheetWebhook(buildSubmissionPayload(), state.webhookUrl);
+          result = wb.ok ? wb : { ok: false, simulated: false, status: err && err.status, message: msg };
+        } else {
+          result = { ok: false, simulated: false, status: err && err.status, message: msg };
+        }
       }
+    } else {
+      result = await sendToGoogleSheet(payload, state.webhookUrl);
     }
   } catch (err) {
-    const detail = err && err.message ? ` ${err.message}` : '';
-    result = { ok: false, simulated: false, message: t('sync.sendUnreachable') + detail };
+    console.error('Form submission failed', err);
+    result = { ok: false, simulated: false, message: getHrSheetAppendMessage(err, t('sync.sendUnreachable')) };
   }
   const statusLabel = result.ok ? t('success.sent') : result.simulated ? t('success.simulated') : t('success.failed');
   renderSummary(statusLabel);
