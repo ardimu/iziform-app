@@ -5490,7 +5490,7 @@ function selectRating(qId, value) {
 
 async function handleFileInput(qId, file) {
   if (!file) return;
-  clearAdvanceTimer();
+  try { clearAdvanceTimer(); } catch (_) {}
   try { state.userResponses[qId] = { kind: 'upload', name: file.name, size: file.size, type: file.type, url: '', driveFileId: '' }; } catch (_) {}
   if (qId === 'recruit_cv') state.cvParse = null;
   try { renderCurrentQuestion(); } catch (e) { console.warn('renderCurrentQuestion before CV parse failed', e); }
@@ -5507,63 +5507,65 @@ async function handleFileInput(qId, file) {
   }
 
   if (qId !== 'recruit_cv') return;
+
   const canAutofill = typeof hasHrCapability === 'function' ? hasHrCapability('pro') : false;
+  const req = typeof currentHrRequirement === 'function' ? currentHrRequirement() : {};
   const baseCv = {
     text: '', filled: [], matched: [], missing: [], score: 0,
-    level: typeof t === 'function' ? t('cv.statusLow') : 'Low', status: 'low', role: (typeof currentHrRequirement === 'function' ? currentHrRequirement().position : '') || '',
-    requirement: typeof currentHrRequirement === 'function' ? currentHrRequirement() : {},
-    profile: {}, fileName: file.name, readable: false,
-    match: typeof HrMatcher !== 'undefined' && HrMatcher.evaluate ? HrMatcher.evaluate('', typeof currentHrRequirement === 'function' ? currentHrRequirement() : {}) : {},
+    level: typeof t === 'function' ? t('cv.statusLow') : 'Low', status: 'low', role: req.position || '',
+    requirement: req, profile: {}, fileName: file.name, readable: false,
+    match: { matched: [], missing: [], score: 0, status: 'low', statusLabel: typeof t === 'function' ? t('cv.statusLow') : 'Low' },
     extracted: { name:'', email:'', phone:'', education:'', experience:'' },
     detected: [], missingExtract: ['name','email','phone','education','experience'], reason: 'loading'
   };
-  state.cvParse = baseCv;
-  try { openCvParseModal(state.cvParse, { fileName: file.name, canAutofill, loading: true }); } catch (e) { console.warn('openCvParseModal loading failed', e); }
-  try { showToast(t('toast.pdfReading')); } catch (_) {}
 
   try {
-    const result = typeof CvParser !== 'undefined' && CvParser.extractText ? await CvParser.extractText(file) : { text: '', readable: false, reason: 'unreadable' };
+    state.cvParse = { ...baseCv };
+    try { openCvParseModal(state.cvParse, { fileName: file.name, canAutofill, loading: true }); } catch (e) { console.error('openCvParseModal loading failed', e); }
+    try { showToast(t('toast.pdfReading')); } catch (_) {}
+
+    let result = { text: '', readable: false, reason: 'unreadable' };
+    try {
+      if (typeof CvParser !== 'undefined' && CvParser && typeof CvParser.extractText === 'function') result = await CvParser.extractText(file);
+    } catch (e) { console.warn('CvParser.extractText failed', e); result = { text: '', readable: false, reason: 'error' }; }
+
     if (result && result.readable && result.text) {
-      const profile = CvParser.parseProfile(result.text);
-      const req = typeof currentHrRequirement === 'function' ? currentHrRequirement() : {};
-      const match = HrMatcher.evaluate(result.text, req);
+      let profile = {};
+      try { profile = CvParser.parseProfile(result.text) || {}; } catch (e) { console.warn('parseProfile failed', e); }
+      let match = baseCv.match;
+      try { match = HrMatcher.evaluate(result.text, req); } catch (e) { console.warn('HrMatcher.evaluate failed', e); }
       const extracted = {
         name: profile.name || '',
         email: profile.email || '',
         phone: profile.phone || '',
         education: profile.education || '',
-        experience: profile.lastExperience || (profile.years ? `${profile.years}+ ${t('cv.yearsUnit')}` : '')
+        experience: profile.lastExperience || (profile.years ? `${profile.years}+ ${typeof t==='function'?t('cv.yearsUnit'):'years'}` : '')
       };
       const keys = ['name','email','phone','education','experience'];
-      const detected = keys.filter((k) => CvParser.normalizeText(extracted[k]));
-      const missingExtract = keys.filter((k) => !CvParser.normalizeText(extracted[k]));
+      const detected = keys.filter((k) => String(extracted[k] || '').trim());
+      const missingExtract = keys.filter((k) => !String(extracted[k] || '').trim());
       state.cvParse = {
-        text: CvParser.normalizeText(result.text), filled: [], matched: match.matched || [], missing: match.missing || [],
-        score: match.score || 0, level: match.statusLabel || baseCv.level, status: match.status || 'low', role: req.position || '',
+        text: String(result.text || '').replace(/\s+/g, ' ').trim(), filled: [], matched: match.matched || [], missing: match.missing || [],
+        score: Number(match.score) || 0, level: match.statusLabel || baseCv.level, status: match.status || 'low', role: req.position || '',
         requirement: req, profile, match, fileName: file.name, readable: true,
         extracted, detected, missingExtract
       };
-      try { state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, req); } catch (_) {}
+      try { if (typeof HrCandidateAnalyzer !== 'undefined' && HrCandidateAnalyzer.build) state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, req); } catch (_) {}
       try { renderCvMatchPanel(); } catch (_) {}
       try { renderCandidatePortal(); } catch (_) {}
-      openCvParseModal(state.cvParse, { fileName: file.name, canAutofill });
+      try { openCvParseModal(state.cvParse, { fileName: file.name, canAutofill }); } catch (e) { console.error('openCvParseModal readable failed', e); }
     } else {
-      state.cvParse = {
-        ...baseCv, reason: (result && result.reason) || 'unreadable', readable: false
-      };
-      try { state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, baseCv.requirement); } catch (_) {}
+      state.cvParse = { ...baseCv, reason: (result && result.reason) || 'unreadable', readable: false };
+      try { if (typeof HrCandidateAnalyzer !== 'undefined' && HrCandidateAnalyzer.build) state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, req); } catch (_) {}
       try { renderCvMatchPanel(); } catch (_) {}
       try { renderCandidatePortal(); } catch (_) {}
-      openCvParseModal(state.cvParse, { fileName: file.name, canAutofill });
+      try { openCvParseModal(state.cvParse, { fileName: file.name, canAutofill }); } catch (e) { console.error('openCvParseModal unreadable failed', e); }
       try { showToast(result && result.reason === 'doc_unsupported' ? t('toast.cvDocUnsupported') : t('toast.pdfUnreadable')); } catch (_) {}
     }
   } catch (err) {
-    console.warn('CV parse failed', err);
+    console.error('CV upload flow failed', err);
     state.cvParse = { ...baseCv, reason: 'error', readable: false };
-    try { state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, baseCv.requirement); } catch (_) {}
-    try { renderCvMatchPanel(); } catch (_) {}
-    try { renderCandidatePortal(); } catch (_) {}
-    try { openCvParseModal(state.cvParse, { fileName: file.name, canAutofill }); } catch (e) { console.error('openCvParseModal failed', e); alert(t('toast.pdfError')); }
+    try { openCvParseModal(state.cvParse, { fileName: file.name, canAutofill }); } catch (e) { console.error('openCvParseModal error failed', e); }
     try { showToast(t('toast.pdfError')); } catch (_) {}
   }
 }
