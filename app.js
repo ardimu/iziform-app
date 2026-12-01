@@ -1471,18 +1471,41 @@ const CvParser = {
   parseProfile(text) {
     const clean = this.normalizeText(text);
     const raw = String(text || '').replace(/\r/g, '');
-    const nameMatch = clean.match(/(?:nama lengkap|full name|nama|name)[\s:.-]*([A-Za-z\u00C0-\u024F'. ]{3,60})/i);
+    const lines = raw.split(/\n+/).map((l) => this.normalizeText(l)).filter(Boolean);
     const emailMatch = clean.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
-    const phoneMatch = clean.match(/(?:\+?62|0)[\d\s().-]{8,18}/);
-    const cityMatch = clean.match(/(?:domisili|lokasi|location|kota|city)[\s:.-]*([A-Za-z\u00C0-\u024F'. ]{2,40})/i);
-    const educationMatch = clean.match(/(?:pendidikan terakhir|last education|pendidikan|education|degree|jurusan|major|\u5B66\u5386)[\s:.-]*([A-Za-z\u00C0-\u024F0-9/,&(). -]{3,80})/i);
+    const phoneMatch = clean.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3,4}[\s.-]?\d{3,4}/);
+    const cityMatch = clean.match(/(?:domisili|lokasi|location|kota|city|alamat|address)[\s:.-]*([A-Za-z\u00C0-\u024F'. ,]{2,50})/i);
+    const educationMatch = clean.match(/(?:pendidikan terakhir|last education|pendidikan|education|degree|jurusan|major|\u5B66\u5386|\u6559\u80B2)[\s:.-]*([A-Za-z\u00C0-\u024F0-9/,&(). -]{3,90})/i)
+      || clean.match(/((?:S1|S2|S3|D3|D4|Bachelor|Master|Diploma|Sarjana|Magister|B\.?Sc|M\.?Sc|B\.?A|M\.?A|Ph\.?D)[A-Za-z\u00C0-\u024F0-9/,&(). -]{0,80})/i);
     const yearMatch = clean.match(/(\d{1,2})\+?\s*(?:tahun|years?|yrs?|thn|\u5E74)/i);
-    const skillsMatch = clean.match(/(?:skill|skills|keahlian|kemampuan|tools?)[\s:.-]*([A-Za-z0-9,+#/(). -]{3,120})/i);
-    const expLabel = raw.match(/(?:pengalaman terakhir|posisi terakhir|last experience|latest position|current position|position|jabatan|posisi|pekerjaan terakhir|\u6700\u8FD1\u5DE5\u4F5C|\u804C\u4F4D)[\s:.-]*([^\n\r]{3,90})/i);
-    const expLine = !expLabel ? raw.match(/([A-Za-z\u00C0-\u024F/&(). -]{3,60}(?:Engineer|Developer|Designer|Manager|Analyst|Specialist|Officer|Staff|Lead|Intern|Consultant|Supervisor|Administrator|Coordinator|Recruiter|HR|Marketing|Sales|Accountant|Teacher|Nurse|Doctor)[A-Za-z\u00C0-\u024F/&(). -]{0,40})/i) : null;
+    const skillsMatch = clean.match(/(?:skill|skills|keahlian|kemampuan|tools?|kompetensi)[\s:.-]*([A-Za-z0-9,+#/(). -]{3,140})/i);
+    const expLabel = raw.match(/(?:pengalaman terakhir|posisi terakhir|last experience|latest position|current position|most recent role|position applied|jabatan terakhir|jabatan|posisi|pekerjaan terakhir|\u6700\u8FD1\u5DE5\u4F5C|\u6700\u8FD1\u804C\u4F4D|\u804C\u4F4D)[\s:.-]*([^\n\r]{3,90})/i);
+    const expLine = !expLabel ? raw.match(/([A-Za-z\u00C0-\u024F/&(). -]{3,60}(?:Engineer|Developer|Designer|Manager|Analyst|Specialist|Officer|Staff|Lead|Intern|Consultant|Supervisor|Administrator|Coordinator|Recruiter|HR|Marketing|Sales|Accountant|Teacher|Nurse|Doctor|Programmer|Architect|Product|Operations|Finance)[A-Za-z\u00C0-\u024F/&(). -]{0,40})/i) : null;
+
+    const isBadName = (v) => {
+      const n = this.normalizeText(v);
+      if (!n || n.length < 3 || n.length > 60) return true;
+      if (/@/.test(n) || /\d{4,}/.test(n)) return true;
+      if (/^(curriculum vitae|resume|cv|daftar riwayat hidup|profil|profile|personal data|data pribadi|informasi kontak|contact information|ringkasan|summary|objective|pendidikan|education|pengalaman|experience|skill|keahlian)$/i.test(n)) return true;
+      if (/^(nama lengkap|full name|nama|name|email|phone|telepon|hp|wa|whatsapp|alamat|address|domisili|linkedin|github|portfolio)$/i.test(n.replace(/[:.-]/g,'').trim())) return true;
+      if (!/[A-Za-z\u00C0-\u024F]/.test(n)) return true;
+      const words = n.split(/\s+/).filter(Boolean);
+      if (words.length < 2 || words.length > 5) return true;
+      return false;
+    };
+    let name = '';
+    const labeledName = clean.match(/(?:nama lengkap|full name|name|nama)\s*[:.-]\s*([A-Za-z\u00C0-\u024F'. ]{3,60})/i);
+    if (labeledName && !isBadName(labeledName[1])) name = this.normalizeText(labeledName[1]);
+    if (!name) {
+      for (const line of lines.slice(0, 12)) {
+        const candidate = line.replace(/^(nama lengkap|full name|name|nama)\s*[:.-]\s*/i, '').trim();
+        if (!isBadName(candidate) && !/[:]/.test(candidate) && !/\b(jalan|street|jl\.?|rt|rw|kota|city)\b/i.test(candidate)) { name = candidate; break; }
+      }
+    }
+
     const lastExperience = this.normalizeText((expLabel && expLabel[1]) || (expLine && expLine[1]) || '');
     return {
-      name: nameMatch ? this.normalizeText(nameMatch[1]) : '',
+      name,
       email: emailMatch ? emailMatch[0] : '',
       phone: phoneMatch ? this.normalizeText(phoneMatch[0]) : '',
       domicile: cityMatch ? this.normalizeText(cityMatch[1]) : '',
@@ -1587,14 +1610,24 @@ function applyCvAutofill(text, options = {}) {
   if (match.matched.length) setValue('recruit_skills', match.matched.join(', '));
   else if (profile.skillsText) setValue('recruit_skills', profile.skillsText);
   const previous = state.cvParse && typeof state.cvParse === 'object' ? state.cvParse : {};
+  const extracted = {
+    name: getHrAnswerValue('recruit_name') || profile.name || '',
+    email: getHrAnswerValue('recruit_email') || profile.email || '',
+    phone: getHrAnswerValue('recruit_wa') || profile.phone || '',
+    education: getHrAnswerValue('recruit_education') || profile.education || '',
+    experience: getHrAnswerValue('recruit_experience') || profile.lastExperience || (profile.years ? `${profile.years}+ ${t('cv.yearsUnit')}` : '')
+  };
+  const detected = ['name','email','phone','education','experience'].filter((k) => CvParser.normalizeText(extracted[k]));
+  const missingExtract = ['name','email','phone','education','experience'].filter((k) => !CvParser.normalizeText(extracted[k]));
   state.cvParse = {
     ...previous, text: CvParser.normalizeText(text), filled, matched: match.matched, missing: match.missing,
     score: match.score, level: match.statusLabel, status: match.status, role: currentHrRequirement().position || '',
-    requirement: currentHrRequirement(), profile, match, fileName: options.fileName || previous.fileName || '', readable: true
+    requirement: currentHrRequirement(), profile, match, fileName: options.fileName || previous.fileName || '', readable: true,
+    extracted, detected, missingExtract
   };
   state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, currentHrRequirement());
   renderCurrentQuestion();
-  return { applied: true, filled, match };
+  return { applied: true, filled, match, extracted, detected, missingExtract };
 }
 
 function renderCvMatchPanel() {
@@ -1612,10 +1645,30 @@ function renderCvMatchPanel() {
   const strengths = (analysis.strengths || []).slice(0, isBusiness ? 5 : 2);
   const notes = (analysis.notes || []).slice(0, isBusiness ? 5 : 2);
   const missing = match.missing.length ? match.missing.slice(0, isBusiness ? 8 : 4).join(', ') : t('cv.noneMissing');
+  const extracted = cv.extracted || {};
+  const missingExtract = Array.isArray(cv.missingExtract) ? cv.missingExtract : [];
+  const extractRows = [
+    ['name', t('label.name')],
+    ['email', t('label.email')],
+    ['phone', t('label.phone')],
+    ['education', t('label.education')],
+    ['experience', t('label.experience')]
+  ];
+  const extractHtml = extractRows.map(([k, label]) => {
+    const val = CvParser.normalizeText(extracted[k]);
+    const ok = Boolean(val);
+    return `<div class="cv-extract-row ${ok ? 'is-ok' : 'is-missing'}"><span class="cv-extract-label">${escapeHtml(label)}</span><span class="cv-extract-value">${escapeHtml(ok ? val : t('cv.extractNotDetected'))}</span></div>`;
+  }).join('');
+  const missingExtractText = missingExtract.length ? missingExtract.map((k) => extractRows.find(r => r[0] === k)?.[1] || k).join(', ') : '';
   panel.innerHTML = `
     <span class="cv-badge">${escapeHtml(t('cv.badge'))}</span>
     <strong class="cv-title">${escapeHtml(t('cv.title'))}</strong>
     <span class="cv-subtitle">${escapeHtml(t('cv.subtitle'))}</span>
+    <div class="cv-extract-card">
+      <div class="cv-extract-head"><b>${escapeHtml(t('cv.extractTitle'))}</b><span>${escapeHtml(t('cv.extractHint'))}</span></div>
+      <div class="cv-extract-grid">${extractHtml}</div>
+      <p class="cv-extract-note ${missingExtract.length ? 'is-warn' : 'is-ok'}">${escapeHtml(missingExtract.length ? t('cv.extractMissingManual', { fields: missingExtractText }) : t('cv.extractAllOk'))}</p>
+    </div>
     <div class="cv-score-row">
       ${isBusiness ? `<span class="cv-score">${escapeHtml(String(match.score))}%</span>` : `<span class="cv-score cv-score-status">${escapeHtml(match.statusLabel)}</span>`}
       <span class="cv-score-label">${isBusiness ? `${escapeHtml(t('cv.scoreLabel'))} \u00B7 ${escapeHtml(match.statusLabel)}` : escapeHtml(t('cv.scoreLabel'))}</span>
@@ -5418,8 +5471,9 @@ async function handleFileInput(qId, file) {
   try {
     const result = await CvParser.extractText(file);
     if (result.readable && result.text) {
-      const out = applyCvAutofill(result.text, { fileName: file.name, auto: true });
-      showToast(out && out.filled && out.filled.length ? t('toast.cvAutofilledCheck') : t('toast.pdfAutofilled'));
+      const out = autoFillFromParsedCv(result.text, { fileName: file.name, auto: true, onlyEmpty: true });
+      if (out && out.missingExtract && out.missingExtract.length) showToast(t('toast.cvAutofilledPartial'));
+      else showToast(out && out.filled && out.filled.length ? t('toast.cvAutofilledCheck') : t('toast.pdfAutofilled'));
     } else {
       state.cvParse = {
         text: '', filled: [], matched: [], missing: [], score: 0,
