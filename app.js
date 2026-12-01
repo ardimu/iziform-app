@@ -3371,10 +3371,7 @@ function renderHrFinishingSummary() {
     const googleReady = hasGoogleAccount();
     const portalUrl = googleReady ? data.portalUrl : '';
     const sheetUrl = (googleReady && state.hrSheetId && state.hrSheetUrl) ? state.hrSheetUrl : '';
-    const compactUrl = (url) => {
-      const s = String(url || '');
-      return s.length > 64 ? s.slice(0, 42) + '...' + s.slice(-16) : s;
-    };
+
     const linkActions = (url, copyKey, openLabelKey) => url ? `<div class="hr-finishing-link-actions"><button type="button" class="modal-secondary hr-finishing-copy-inline" onclick="copyTextToClipboard('${escapeHtml(url).replace(/'/g, "\\'")}', '${escapeHtml(t('toast.copied',{url})).replace(/'/g, "\\'")}')">${escapeHtml(t(copyKey))}</button><a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="modal-secondary hr-finishing-copy-inline">${escapeHtml(t(openLabelKey || 'hr.sheetOpen'))}</a></div>` : '';
     const lockedNotice = !googleReady ? `<div class="hr-finishing-storage-locked"><small>${escapeHtml(t('hr.portalLinkLocked'))}</small></div>` : '';
     storage.innerHTML = `
@@ -3456,6 +3453,16 @@ function openHrFinishingModal() {
   });
 }
 
+
+function compactUrl(url, maxLen = 72) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  const limit = Math.max(24, Number(maxLen) || 72);
+  if (s.length <= limit) return s;
+  const tail = Math.min(18, Math.floor(limit / 3));
+  const head = Math.max(10, limit - tail - 3);
+  return s.slice(0, head) + '...' + s.slice(-tail);
+}
 function closeHrFinishingModal() {
   const modal = document.getElementById('hr-finishing-modal');
   if (!modal || modal.classList.contains('hidden')) return;
