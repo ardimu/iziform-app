@@ -4124,8 +4124,6 @@ function renderCandidatePortal() {
   }
 
   const autofillEnabled = hasHrCapability('pro');
-  const cvDropHint = document.getElementById('candidate-cv-drop-hint');
-  if (cvDropHint) cvDropHint.textContent = autofillEnabled ? t('portal.cvDropHint') : t('portal.cvDropHintFree');
   const cvState = document.getElementById('candidate-cv-state');
   const cvMatch = document.getElementById('candidate-cv-match');
   const cvAutofillBadge = document.getElementById('candidate-cv-autofill-badge');
@@ -5454,52 +5452,6 @@ function selectRating(qId, value) {
     advanceTimer = null;
     nextStepQuestion();
   }, 320);
-}
-
-function openCandidateCvPicker() {
-  if (state.view !== 'form' || state.activePresetKey !== 'recruit') return;
-  const input = document.getElementById('candidate-cv-picker');
-  if (!input) return;
-  input.value = '';
-  input.click();
-}
-
-function handleCvPickerChange(event) {
-  const input = event && event.target;
-  const file = input && input.files ? input.files[0] : null;
-  if (!file) return;
-  jumpToQuestionById('recruit_cv');
-  handleFileInput('recruit_cv', file);
-}
-
-function handleCvDragOver(event) {
-  if (!event) return;
-  if (event.preventDefault) event.preventDefault();
-  const zone = document.getElementById('candidate-cv-dropzone');
-  if (zone) {
-    zone.classList.add('is-dragging');
-    setTextById('candidate-cv-drop-title', t('portal.cvDragActive'));
-  }
-}
-
-function handleCvDragLeave(event) {
-  if (!event) return;
-  if (event.preventDefault) event.preventDefault();
-  const zone = document.getElementById('candidate-cv-dropzone');
-  if (zone) {
-    zone.classList.remove('is-dragging');
-    setTextById('candidate-cv-drop-title', t('portal.cvDropTitle'));
-  }
-}
-
-function handleCvDrop(event) {
-  if (!event) return;
-  if (event.preventDefault) event.preventDefault();
-  handleCvDragLeave(event);
-  const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-  if (!file) return;
-  jumpToQuestionById('recruit_cv');
-  handleFileInput('recruit_cv', file);
 }
 
 async function handleFileInput(qId, file) {
