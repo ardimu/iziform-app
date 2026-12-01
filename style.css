@@ -3458,3 +3458,16 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
 .cv-extract-note.is-ok { color:#15803d; }
 .cv-extract-note.is-warn { color:#b45309; }
 @media (max-width:640px){ .cv-extract-row{ grid-template-columns:1fr; gap:2px; } .cv-extract-head{ flex-direction:column; align-items:flex-start; } }
+
+/* CV parse modal */
+.cv-parse-modal-card { max-width: 720px; }
+.cv-parse-modal-summary { margin: 12px 0 16px; }
+.cv-parse-file { display:flex; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; background: rgba(248,250,252,.9); border:1px solid rgba(148,163,184,.2); font-size:12px; margin-bottom:10px; }
+.cv-parse-file b { color:#475569; }
+.cv-parse-file span { color:#0f172a; text-align:right; word-break:break-word; }
+.cv-extract-row { grid-template-columns: minmax(110px,140px) 1fr auto; align-items:center; }
+.cv-extract-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+.cv-extract-badge.is-ok { color:#166534; background:rgba(220,252,231,.9); }
+.cv-extract-badge.is-missing { color:#b45309; background:rgba(255,237,213,.9); }
+.cv-parse-modal-actions { justify-content:flex-end; gap:10px; }
+@media (max-width:640px){ .cv-extract-row{ grid-template-columns:1fr; } .cv-extract-badge{ justify-self:start; } .cv-parse-file{ flex-direction:column; } .cv-parse-file span{ text-align:left; } }

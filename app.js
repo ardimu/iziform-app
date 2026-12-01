@@ -1630,6 +1630,72 @@ function applyCvAutofill(text, options = {}) {
   return { applied: true, filled, match, extracted, detected, missingExtract };
 }
 
+function buildCvExtractSummaryHtml(cvParse) {
+  const cv = cvParse && typeof cvParse === 'object' ? cvParse : {};
+  const extracted = cv.extracted || {};
+  const missingExtract = Array.isArray(cv.missingExtract) ? cv.missingExtract : [];
+  const extractRows = [
+    ['name', t('label.name')],
+    ['email', t('label.email')],
+    ['phone', t('label.phone')],
+    ['education', t('label.education')],
+    ['experience', t('label.experience')]
+  ];
+  const extractHtml = extractRows.map(([k, label]) => {
+    const val = CvParser.normalizeText(extracted[k]);
+    const ok = Boolean(val);
+    return `<div class="cv-extract-row ${ok ? 'is-ok' : 'is-missing'}"><span class="cv-extract-label">${escapeHtml(label)}</span><span class="cv-extract-value">${escapeHtml(ok ? val : t('cv.extractNotDetected'))}</span><span class="cv-extract-badge ${ok ? 'is-ok' : 'is-missing'}">${escapeHtml(ok ? t('cv.extractDetected') : t('cv.extractManual'))}</span></div>`;
+  }).join('');
+  const missingExtractText = missingExtract.length ? missingExtract.map((k) => extractRows.find(r => r[0] === k)?.[1] || k).join(', ') : '';
+  return { extractHtml, missingExtract, missingExtractText, extractRows };
+}
+
+function openCvParseModal(cvParse, options = {}) {
+  const modal = document.getElementById('cv-parse-modal');
+  const summary = document.getElementById('cv-parse-modal-summary');
+  const desc = document.getElementById('cv-parse-modal-desc');
+  const applyBtn = document.getElementById('cv-parse-apply-btn');
+  if (!modal || !summary) return;
+  const cv = cvParse && typeof cvParse === 'object' ? cvParse : (state.cvParse || {});
+  state.pendingCvParse = { ...cv, options: { ...options } };
+  const { extractHtml, missingExtract, missingExtractText } = buildCvExtractSummaryHtml(cv);
+  const readable = cv.readable !== false && Boolean(CvParser.normalizeText(cv.text || ''));
+  const fileName = escapeHtml(cv.fileName || t('cv.unknownFile'));
+  if (desc) desc.textContent = readable ? t('cv.modalDesc') : t('cv.modalDescUnreadable');
+  summary.innerHTML = `
+    <div class="cv-parse-file"><b>${escapeHtml(t('cv.modalFile'))}</b><span>${fileName}</span></div>
+    <div class="cv-extract-card cv-extract-card-modal">
+      <div class="cv-extract-head"><b>${escapeHtml(t('cv.extractTitle'))}</b><span>${escapeHtml(t('cv.extractHint'))}</span></div>
+      <div class="cv-extract-grid">${extractHtml}</div>
+      <p class="cv-extract-note ${missingExtract.length ? 'is-warn' : 'is-ok'}">${escapeHtml(readable ? (missingExtract.length ? t('cv.extractMissingManual', { fields: missingExtractText }) : t('cv.extractAllOk')) : t('cv.modalUnreadableNote'))}</p>
+    </div>`;
+  if (applyBtn) {
+    applyBtn.disabled = !readable;
+    applyBtn.textContent = readable ? t('cv.modalApply') : t('cv.modalCloseOnly');
+  }
+  modal.classList.remove('hidden');
+  modal.setAttribute('aria-hidden', 'false');
+  const focusTarget = readable ? applyBtn : modal.querySelector('.modal-close');
+  if (focusTarget && focusTarget.focus) focusTarget.focus({ preventScroll: true });
+}
+
+function closeCvParseModal() {
+  const modal = document.getElementById('cv-parse-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.setAttribute('aria-hidden', 'true');
+  state.pendingCvParse = null;
+}
+
+function applyCvParseModal() {
+  const pending = state.pendingCvParse;
+  if (!pending || !pending.text) { closeCvParseModal(); return; }
+  const out = autoFillFromParsedCv(pending.text, { fileName: pending.fileName || '', auto: true, onlyEmpty: true });
+  closeCvParseModal();
+  if (out && out.missingExtract && out.missingExtract.length) showToast(t('toast.cvAutofilledPartial'));
+  else showToast(out && out.filled && out.filled.length ? t('toast.cvAutofilledCheck') : t('toast.pdfAutofilled'));
+}
+
 function renderCvMatchPanel() {
   const panel = document.getElementById('cv-match-panel');
   if (!panel) return;
@@ -1645,21 +1711,7 @@ function renderCvMatchPanel() {
   const strengths = (analysis.strengths || []).slice(0, isBusiness ? 5 : 2);
   const notes = (analysis.notes || []).slice(0, isBusiness ? 5 : 2);
   const missing = match.missing.length ? match.missing.slice(0, isBusiness ? 8 : 4).join(', ') : t('cv.noneMissing');
-  const extracted = cv.extracted || {};
-  const missingExtract = Array.isArray(cv.missingExtract) ? cv.missingExtract : [];
-  const extractRows = [
-    ['name', t('label.name')],
-    ['email', t('label.email')],
-    ['phone', t('label.phone')],
-    ['education', t('label.education')],
-    ['experience', t('label.experience')]
-  ];
-  const extractHtml = extractRows.map(([k, label]) => {
-    const val = CvParser.normalizeText(extracted[k]);
-    const ok = Boolean(val);
-    return `<div class="cv-extract-row ${ok ? 'is-ok' : 'is-missing'}"><span class="cv-extract-label">${escapeHtml(label)}</span><span class="cv-extract-value">${escapeHtml(ok ? val : t('cv.extractNotDetected'))}</span></div>`;
-  }).join('');
-  const missingExtractText = missingExtract.length ? missingExtract.map((k) => extractRows.find(r => r[0] === k)?.[1] || k).join(', ') : '';
+  const { extractHtml, missingExtract, missingExtractText } = buildCvExtractSummaryHtml(cv);
   panel.innerHTML = `
     <span class="cv-badge">${escapeHtml(t('cv.badge'))}</span>
     <strong class="cv-title">${escapeHtml(t('cv.title'))}</strong>
@@ -5471,19 +5523,40 @@ async function handleFileInput(qId, file) {
   try {
     const result = await CvParser.extractText(file);
     if (result.readable && result.text) {
-      const out = autoFillFromParsedCv(result.text, { fileName: file.name, auto: true, onlyEmpty: true });
-      if (out && out.missingExtract && out.missingExtract.length) showToast(t('toast.cvAutofilledPartial'));
-      else showToast(out && out.filled && out.filled.length ? t('toast.cvAutofilledCheck') : t('toast.pdfAutofilled'));
+      const profile = CvParser.parseProfile(result.text);
+      const match = HrMatcher.evaluate(result.text, currentHrRequirement());
+      const extracted = {
+        name: profile.name || '',
+        email: profile.email || '',
+        phone: profile.phone || '',
+        education: profile.education || '',
+        experience: profile.lastExperience || (profile.years ? `${profile.years}+ ${t('cv.yearsUnit')}` : '')
+      };
+      const detected = ['name','email','phone','education','experience'].filter((k) => CvParser.normalizeText(extracted[k]));
+      const missingExtract = ['name','email','phone','education','experience'].filter((k) => !CvParser.normalizeText(extracted[k]));
+      state.cvParse = {
+        text: CvParser.normalizeText(result.text), filled: [], matched: match.matched, missing: match.missing,
+        score: match.score, level: match.statusLabel, status: match.status, role: currentHrRequirement().position || '',
+        requirement: currentHrRequirement(), profile, match, fileName: file.name, readable: true,
+        extracted, detected, missingExtract
+      };
+      state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, currentHrRequirement());
+      renderCvMatchPanel();
+      renderCandidatePortal();
+      openCvParseModal(state.cvParse, { fileName: file.name });
     } else {
       state.cvParse = {
         text: '', filled: [], matched: [], missing: [], score: 0,
         level: t('cv.statusLow'), status: 'low', role: currentHrRequirement().position || '',
         requirement: currentHrRequirement(), profile: {}, fileName: file.name, readable: false,
-        match: HrMatcher.evaluate('', currentHrRequirement())
+        match: HrMatcher.evaluate('', currentHrRequirement()),
+        extracted: { name:'', email:'', phone:'', education:'', experience:'' },
+        detected: [], missingExtract: ['name','email','phone','education','experience'], reason: result.reason || 'unreadable'
       };
       state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, currentHrRequirement());
       renderCvMatchPanel();
       renderCandidatePortal();
+      openCvParseModal(state.cvParse, { fileName: file.name });
       showToast(result.reason === 'doc_unsupported' ? t('toast.cvDocUnsupported') : t('toast.pdfUnreadable'));
     }
   } catch (_) {
@@ -5491,11 +5564,14 @@ async function handleFileInput(qId, file) {
       text: '', filled: [], matched: [], missing: [], score: 0,
       level: t('cv.statusLow'), status: 'low', role: currentHrRequirement().position || '',
       requirement: currentHrRequirement(), profile: {}, fileName: file.name, readable: false,
-      match: HrMatcher.evaluate('', currentHrRequirement())
+      match: HrMatcher.evaluate('', currentHrRequirement()),
+      extracted: { name:'', email:'', phone:'', education:'', experience:'' },
+      detected: [], missingExtract: ['name','email','phone','education','experience'], reason: 'error'
     };
     state.cvParse.analysis = HrCandidateAnalyzer.build(state.cvParse, currentHrRequirement());
     renderCvMatchPanel();
     renderCandidatePortal();
+    openCvParseModal(state.cvParse, { fileName: file.name });
     showToast(t('toast.pdfError'));
   }
 }
@@ -6016,6 +6092,7 @@ function setupKeyboardNavigation() {
       if (activeModal.id === 'paste-link-modal') { closePasteModal(); return; }
       if (activeModal.id === 'hr-template-preview-modal') { closeHrTemplatePreviewModal(); return; }
       if (activeModal.id === 'payment-qris-modal') { closeQrisModal(); return; }
+      if (activeModal.id === 'cv-parse-modal') { closeCvParseModal(); return; }
       const closeBtn = activeModal.querySelector('.modal-close, [data-hr-package-close], [data-hr-finishing-close]');
       if (closeBtn) closeBtn.click();
       return;
