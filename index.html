@@ -532,43 +532,6 @@
                     <span data-i18n="hr.description">Deskripsi singkat perusahaan</span>
                     <textarea id="hr-description-input" rows="2" oninput="updateHrCompanyField('description', this.value)"></textarea>
                   </label>
-                  <div class="hr-form-field hr-form-wide hr-identity-items-field">
-                    <span data-i18n="hr.identityItemsTitle">Item detail posisi / profil perusahaan</span>
-                    <div id="hr-company-identity-list" class="hr-identity-items-list"></div>
-                    <button type="button" onclick="addHrCompanyIdentityItem()" class="hr-identity-add" data-i18n="hr.identityItemAdd">Tambah item detail</button>
-                    <small class="hr-logo-hint" data-i18n="hr.identityItemsHint">Hanya item yang terisi yang tampil di portal kandidat dan bisa dihapus.</small>
-                  </div>
-                  <div class="hr-detail-cardbox-field hr-form-wide" id="hr-detail-cardbox-block">
-                    <div class="hr-ui-head">
-                      <div>
-                        <h4 class="hr-cardbox-section-title" data-i18n="hr.detailCardboxTitle">Cardbox baru — Detail Posisi &amp; Profil Perusahaan</h4>
-                        <p class="hr-block-desc" data-i18n="hr.detailCardboxDesc">Tambahkan cardbox showcase opsional di Portal Kandidat dan modal lamaran. Cardbox mengikuti urutan dan status tampil/sembunyi di daftar cardbox.</p>
-                      </div>
-                      <label class="hr-form-field hr-check-field hr-detail-cardbox-toggle">
-                        <span data-i18n="hr.detailCardboxEnabled">Aktifkan cardbox</span>
-                        <input type="checkbox" id="hr-detail-cardbox-enabled" onchange="setHrDetailCardboxEnabled(this.checked)">
-                      </label>
-                    </div>
-                    <div class="hr-form-grid">
-                      <label class="hr-form-field">
-                        <span data-i18n="hr.detailCardboxType">Jenis cardbox</span>
-                        <select id="hr-detail-cardbox-preset" onchange="updateHrDetailCardboxPreset(this.value)">
-                          <option value="custom" data-i18n="hr.detailCardboxTypeCustom">Cardbox kustom</option>
-                          <option value="location" data-i18n="hr.detailCardboxTypeLocation">Lokasi &amp; Tipe Kerja</option>
-                          <option value="salary" data-i18n="hr.detailCardboxTypeSalary">Gaji &amp; Benefit</option>
-                        </select>
-                      </label>
-                      <label class="hr-form-field">
-                        <span data-i18n="hr.detailCardboxHeading">Judul cardbox</span>
-                        <input type="text" id="hr-detail-cardbox-title" data-i18n-placeholder="hr.detailCardboxHeadingPlaceholder" placeholder="Contoh: Lokasi &amp; Tipe Kerja" oninput="updateHrDetailCardboxField('title', this.value)">
-                      </label>
-                      <label class="hr-form-field hr-form-wide">
-                        <span data-i18n="hr.detailCardboxContent">Deskripsi / isi cardbox</span>
-                        <textarea id="hr-detail-cardbox-content" rows="3" data-i18n-placeholder="hr.detailCardboxContentPlaceholder" placeholder="Tulis lokasi, tipe kerja, gaji, benefit, atau informasi lain yang ingin ditampilkan." oninput="updateHrDetailCardboxField('content', this.value)"></textarea>
-                      </label>
-                    </div>
-                    <small class="hr-logo-hint" data-i18n="hr.detailCardboxHint">Opsional. Cardbox hanya tampil jika diaktifkan dan judul atau isinya terisi. Konten mendukung baris baru tanpa memotong teks.</small>
-                  </div>
                   <div class="hr-form-field hr-form-wide">
                     <span data-i18n="hr.banner">Banner header</span>
                     <div class="hr-upload-dropzone" data-upload-target="banner" tabindex="0" role="button" aria-label="Unggah banner header">
@@ -721,10 +684,7 @@
               <div class="hr-block hr-cardbox-block">
                 <div class="hr-ui-head">
                   <h3 class="hr-block-title" data-i18n="hr.block.cardbox">7. Daftar Cardbox Isian Pelamar</h3>
-                  <div class="hr-cardbox-head-actions">
-                    <button type="button" onclick="addHrCustomField()" id="hr-add-cardbox-new" class="btn btn-primary hr-cardbox-add" data-i18n="hr.cardboxAddNew">+ Tambah Cardbox Baru</button>
-                    <button type="button" onclick="resetHrCardboxSettings()" id="hr-cardbox-reset" class="hr-cardbox-reset" data-i18n="hr.cardboxReset">Reset tampilan</button>
-                  </div>
+                  <button type="button" onclick="resetHrCardboxSettings()" id="hr-cardbox-reset" class="hr-cardbox-reset" data-i18n="hr.cardboxReset">Reset tampilan</button>
                 </div>
                 <p class="hr-block-desc" data-i18n="hr.cardboxDesc">Semua cardbox yang diisi pelamar di Portal Kandidat, lengkap dengan status tampil, wajib/opsional, sumber field, dan hubungannya dengan rekap Google Sheet HR.</p>
                 <p id="hr-capability-note" class="hr-capability-note"></p>
@@ -754,6 +714,9 @@
                     </label>
                   </div>
                   <small class="hr-field-hint" data-i18n="hr.coverLetterHint">Saat nonaktif, cardbox surat lamaran tidak tampil di Portal Kandidat dan tidak masuk rekap.</small>
+                </div>
+                <div class="hr-cardbox-add-row">
+                  <button type="button" onclick="addHrCustomField()" id="hr-add-cardbox-new" class="btn btn-primary hr-cardbox-add" data-i18n="hr.cardboxAddNew">+ Tambah Cardbox Baru</button>
                 </div>
               </div>
                 </div>
@@ -1096,16 +1059,6 @@
               <span><b data-i18n="hr.screening">Pertanyaan penyaring</b><i id="candidate-screening"></i></span>
             </div>
           </article>
-          <article class="career-content-section career-showcase-card career-card-detail-items hidden" id="career-detail-items-card">
-            <span class="section-eyebrow" data-i18n="hr.identityItemsTitle">Item detail posisi / profil perusahaan</span>
-            <h2 data-i18n="hr.identityItemsTitle">Item detail posisi / profil perusahaan</h2>
-            <div id="career-extra-detail-items" class="career-extra-detail-items"></div>
-          </article>
-          <article class="career-content-section career-showcase-card career-card-detail-cardbox hidden" id="career-detail-cardbox">
-            <span class="section-eyebrow" id="career-detail-cardbox-eyebrow"></span>
-            <h2 id="career-detail-cardbox-title"></h2>
-            <p id="career-detail-cardbox-content" class="career-detail-cardbox-content"></p>
-          </article>
           <article class="career-content-section career-showcase-card career-card-benefit" data-hr-benefit-wrap hidden>
             <span class="section-eyebrow" data-i18n="hr.benefit">Benefit / tunjangan</span>
             <h2 data-i18n="hr.benefit">Benefit / tunjangan</h2>
@@ -1240,11 +1193,6 @@
     <div class="modal-card applicant-modal-card">
       <button type="button" class="modal-close" onclick="closeApplicantModal()">&times;</button>
       <div id="applicant-modal-body">
-      <div id="applicant-detail-cardbox" class="applicant-detail-cardbox hidden">
-        <span class="applicant-detail-cardbox-eyebrow" id="applicant-detail-cardbox-eyebrow"></span>
-        <strong id="applicant-detail-cardbox-title"></strong>
-        <p id="applicant-detail-cardbox-content" class="career-detail-cardbox-content"></p>
-      </div>
       <div class="recruit-question-dock" id="applicant-question-dock">
         <div class="question-nav-row applicant-slide-nav">
           <button type="button" onclick="applicantModalPrevSlide()" id="applicant-question-btn-prev" class="dock-btn dock-btn-secondary cursor-not-allowed" disabled>

@@ -39,7 +39,7 @@ function loadHrBuilderSettingsFromStorage() {
     if (Array.isArray(parsed.customFields)) {
       state.hrPersistedCustomFields = parsed.customFields
         .slice(0, 30)
-        .filter((field) => field && typeof field.id === 'string' && field.id && typeof field.label === 'string' && field.label.trim())
+        .filter((field) => field && typeof field.id === 'string' && field.id && typeof field.label === 'string')
         .map((field) => ({
           id: field.id.slice(0, 120),
           label: field.label.slice(0, 300),
@@ -1208,7 +1208,7 @@ function getPreset(key) {
   if (key === 'recruit') {
     const requirement = state.hrRequirement || HR_TEMPLATES.tech[state.currentLanguage] || HR_TEMPLATES.tech.id;
     const fixedQuestions = getHrQuestionCopyForPlan();
-    const customQuestions = getHrCustomFieldsRaw().map((field, index) => ({
+    const customQuestions = getHrCustomFieldsRaw().filter((field) => field.label.trim()).map((field, index) => ({
       id: field.id,
       category: `${String(fixedQuestions.length + index + 1).padStart(2, '0')} \u2022 ${t('hr.additionalQuestions')}`,
       title: field.label,
@@ -3346,10 +3346,10 @@ function getHrCustomFieldsRaw() {
   const fields = currentHrRequirement().customFields;
   if (!Array.isArray(fields)) return [];
   return fields
-    .filter((field) => field && typeof field.label === 'string' && field.label.trim() && field.id)
+    .filter((field) => field && typeof field.id === 'string' && field.id && typeof field.label === 'string')
     .map((field) => ({
       id: String(field.id),
-      label: field.label.trim(),
+      label: field.label,
       type: field.type === 'textarea' ? 'textarea' : 'text',
       required: Boolean(field.required)
     }));
@@ -3451,16 +3451,6 @@ function getHrCardboxManifest() {
       customIndex: -1
     });
   }
-  const detailCardbox = getHrDetailCardboxDisplay();
-  fixed.push({
-    id: HR_DETAIL_CARDBOX_ID,
-    category: `01 \u2022 ${t('hr.detailCardboxTitle')}`,
-    title: detailCardbox.title,
-    source: 'detail',
-    required: false,
-    customIndex: -1,
-    special: 'detailCardbox'
-  });
   const custom = getHrCustomFieldsRaw().map((field, index) => ({
     id: field.id,
     category: `${String(fixed.length + index + 1).padStart(2, '0')} \u2022 ${t('hr.additionalQuestions')}`,
@@ -3567,7 +3557,7 @@ function onHrCardboxDragEnd(event) {
 }
 
 function getHrCustomFields() {
-  return getHrCustomFieldsRaw().filter((field) => isHrCardboxVisible(field.id));
+  return getHrCustomFieldsRaw().filter((field) => isHrCardboxVisible(field.id) && field.label.trim());
 }
 
 function renderHrCardboxOverview() {
@@ -3620,7 +3610,7 @@ function renderHrCardboxOverview() {
       : item.customIndex >= 0
         ? `
           <button type="button" class="hr-cardbox-mini" onclick="focusHrCustomItem(${item.customIndex})">${escapeHtml(t('hr.cardboxEdit'))}</button>
-          <button type="button" class="hr-cardbox-mini danger" onclick="removeHrCustomField(${item.customIndex})" aria-label="${escapeHtml(t('hr.cardboxDelete'))}" title="${escapeHtml(t('hr.cardboxDelete'))}"><span aria-hidden="true">&#10005;</span> ${escapeHtml(t('hr.cardboxDelete'))}</button>`
+          <button type="button" class="hr-cardbox-mini danger" onclick="removeHrCustomField(${item.customIndex})" aria-label="${escapeHtml(t('hr.cardboxDelete'))}" title="${escapeHtml(t('hr.cardboxDelete'))}"><span aria-hidden="true">&#128465;</span> ${escapeHtml(t('hr.cardboxDelete'))}</button>`
         : '';
     const safeId = escapeHtml(item.id);
     const moveUpDisabled = index === 0 ? ' disabled' : '';
@@ -4773,12 +4763,11 @@ function addHrCustomField() {
   if (!state.hrRequirement) return;
   if (!Array.isArray(state.hrRequirement.customFields)) state.hrRequirement.customFields = [];
   const orderedIds = getHrCardboxManifest().map((item) => item.id);
-  const nextNumber = orderedIds.length + 1;
   const index = state.hrRequirement.customFields.length + 1;
   const id = `hr_custom_${Date.now().toString(36)}_${index}`;
   state.hrRequirement.customFields.push({
     id,
-    label: `${t('hr.customFieldNew')} ${nextNumber}`,
+    label: '',
     type: 'text',
     required: false
   });
@@ -4789,6 +4778,7 @@ function addHrCustomField() {
   persistHrBuilderSettingsToStorage();
   renderHrCustomFieldEditor();
   refreshHrRequirementViews();
+  renderCandidatePortal();
   focusHrCustomItem(state.hrRequirement.customFields.length - 1);
 }
 
@@ -4800,6 +4790,7 @@ function updateHrCustomField(index, field, value) {
   state.hrTemplateKey = 'custom';
   persistHrBuilderSettingsToStorage();
   refreshHrRequirementViews();
+  renderCandidatePortal();
 }
 
 function removeHrCustomField(index) {
@@ -4815,6 +4806,7 @@ function removeHrCustomField(index) {
   persistHrBuilderSettingsToStorage();
   renderHrCustomFieldEditor();
   refreshHrRequirementViews();
+  renderCandidatePortal();
 }
 
 function renderHrTemplateButtons() {
@@ -6697,7 +6689,7 @@ function validateHrSharePayload(raw) {
   requirement.coverLetterEnabled = rawRequirement.coverLetterEnabled === true;
   requirement.coverLetterRequired = requirement.coverLetterEnabled && rawRequirement.coverLetterRequired === true;
   requirement.customFields = Array.isArray(rawRequirement.customFields)
-    ? rawRequirement.customFields.slice(0, 30).filter((field) => field && field.id && typeof field.label === 'string' && field.label.trim()).map((field) => ({
+    ? rawRequirement.customFields.slice(0, 30).filter((field) => field && field.id && typeof field.label === 'string').map((field) => ({
       id: safeHrShareString(field.id, 120),
       label: safeHrShareString(field.label, 300),
       type: field.type === 'textarea' ? 'textarea' : 'text',
