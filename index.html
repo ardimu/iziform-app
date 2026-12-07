@@ -532,6 +532,16 @@
                     <span data-i18n="hr.description">Deskripsi singkat perusahaan</span>
                     <textarea id="hr-description-input" rows="2" oninput="updateHrCompanyField('description', this.value)"></textarea>
                   </label>
+                  <div class="hr-form-field hr-form-wide hr-company-showcase-section">
+                    <div class="hr-ui-head">
+                      <h4 class="hr-cardbox-section-title" data-i18n="hr.companyShowcaseSectionTitle">Cardbox Informasi Tambahan Perusahaan</h4>
+                      <p class="hr-block-desc" data-i18n="hr.companyShowcaseSectionDesc">Tambahkan cardbox showcase informasi perusahaan yang akan ditampilkan di Portal Kandidat, di bawah bagian Tentang Perusahaan.</p>
+                    </div>
+                    <div id="hr-company-showcase-list" class="hr-company-showcase-list"></div>
+                    <div class="hr-cardbox-add-row">
+                      <button type="button" onclick="addHrCompanyShowcaseCard()" class="btn btn-primary hr-cardbox-add" data-i18n="hr.companyShowcaseAddNew">+ Tambah Cardbox Informasi</button>
+                    </div>
+                  </div>
                   <div class="hr-form-field hr-form-wide">
                     <span data-i18n="hr.banner">Banner header</span>
                     <div class="hr-upload-dropzone" data-upload-target="banner" tabindex="0" role="button" aria-label="Unggah banner header">
@@ -1012,6 +1022,7 @@
                 <span data-i18n="portal.aboutCompany">Tentang Perusahaan</span>
                 <p id="showcase-description"></p>
               </div>
+              <div id="career-company-showcase-cards" class="career-company-showcase-cards hidden"></div>
             </div>
           </div>
         </section>

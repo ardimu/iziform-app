@@ -47,6 +47,17 @@ function loadHrBuilderSettingsFromStorage() {
           required: field.required === true
         }));
     }
+    if (Array.isArray(parsed.companyShowcaseCards)) {
+      state.hrCompanyShowcaseCards = parsed.companyShowcaseCards
+        .slice(0, 20)
+        .filter((card) => card && typeof card.id === 'string' && card.id)
+        .map((card) => ({
+          id: String(card.id).slice(0, 120),
+          title: typeof card.title === 'string' ? card.title.slice(0, 200) : '',
+          content: typeof card.content === 'string' ? card.content.slice(0, 3000) : '',
+          visible: card.visible !== false
+        }));
+    }
   } catch (_) {}
 }
 
@@ -71,9 +82,15 @@ function persistHrBuilderSettingsToStorage() {
         title: typeof detailCardbox.title === 'string' ? detailCardbox.title : '',
         content: typeof detailCardbox.content === 'string' ? detailCardbox.content : ''
       },
-      customFields: getHrCustomFieldsRaw()
+      customFields: getHrCustomFieldsRaw(),
+      companyShowcaseCards: getHrCompanyShowcaseCards().map((card) => ({
+        id: card.id,
+        title: card.title,
+        content: card.content,
+        visible: card.visible
+      }))
     };
-    const hasValue = payload.cardboxOrder.length > 0 || Object.keys(payload.cardboxSettings).length > 0 || payload.customFields.length > 0 || payload.detailCardbox.title || payload.detailCardbox.content || payload.detailCardbox.preset !== 'custom';
+    const hasValue = payload.cardboxOrder.length > 0 || Object.keys(payload.cardboxSettings).length > 0 || payload.customFields.length > 0 || payload.detailCardbox.title || payload.detailCardbox.content || payload.detailCardbox.preset !== 'custom' || payload.companyShowcaseCards.length > 0;
     if (hasValue) localStorage.setItem(HR_BUILDER_STORAGE_KEY, JSON.stringify(payload));
     else localStorage.removeItem(HR_BUILDER_STORAGE_KEY);
   } catch (_) {}
@@ -187,6 +204,7 @@ const state = {
   hrCompanyName: 'PT Digital Nusantara Indonesia',
   hrCompanyProfile: { industry: 'Teknologi & Digital', description: 'Perusahaan digital yang membangun produk kerja modern untuk tim Indonesia.', website: 'https://iziform.app' },
   hrCompanyIdentityItems: [],
+  hrCompanyShowcaseCards: [],
   hrCompanyLogo: '',
   hrCompanyBanner: '',
   hrUiTemplate: 'clean01',
@@ -4112,6 +4130,41 @@ function removeHrCompanyIdentityItem(index) {
   renderCompanyIdentity();
 }
 
+function getHrCompanyShowcaseCards() {
+  return Array.isArray(state.hrCompanyShowcaseCards) ? state.hrCompanyShowcaseCards : [];
+}
+
+function getFilledHrCompanyShowcaseCards() {
+  return getHrCompanyShowcaseCards().filter((card) => card && String(card.title || '').trim());
+}
+
+function addHrCompanyShowcaseCard() {
+  const cards = getHrCompanyShowcaseCards();
+  cards.push({ id: 'showcase_' + Date.now(), title: '', content: '', visible: true });
+  state.hrTemplateKey = 'custom';
+  renderHrCompanyShowcaseEditor();
+  renderHrCompanyShowcaseCards();
+}
+
+function updateHrCompanyShowcaseCard(index, field, value) {
+  const cards = getHrCompanyShowcaseCards();
+  if (!cards[index] || !['title', 'content', 'visible'].includes(field)) return;
+  if (field === 'visible') cards[index][field] = Boolean(value);
+  else cards[index][field] = String(value || '');
+  state.hrTemplateKey = 'custom';
+  renderHrCompanyShowcaseEditor();
+  renderHrCompanyShowcaseCards();
+}
+
+function removeHrCompanyShowcaseCard(index) {
+  const cards = getHrCompanyShowcaseCards();
+  if (!cards[index]) return;
+  cards.splice(index, 1);
+  state.hrTemplateKey = 'custom';
+  renderHrCompanyShowcaseEditor();
+  renderHrCompanyShowcaseCards();
+}
+
 function setHrCompanyBanner(value) {
   state.hrCompanyBanner = String(value || '');
   renderHrBannerPreview();
@@ -4563,6 +4616,7 @@ function renderCompanyIdentity() {
   const banner = document.getElementById('career-company-banner');
   if (banner) setBannerBackground(banner, state.hrCompanyBanner);
   renderHrDetailCardbox();
+  renderHrCompanyShowcaseCards();
   updateCandidatePortalOffsets();
 }
 
@@ -5648,6 +5702,49 @@ function renderHrPricing() {
   renderHrPackageStatus();
 }
 
+function renderHrCompanyShowcaseEditor() {
+  const list = document.getElementById('hr-company-showcase-list');
+  if (!list) return;
+  const cards = getHrCompanyShowcaseCards();
+  if (!cards.length) {
+    list.innerHTML = `<p class="hr-company-showcase-empty">${escapeHtml(t('hr.companyShowcaseEmpty'))}</p>`;
+    return;
+  }
+  list.innerHTML = cards.map((card, index) => `
+    <div class="hr-company-showcase-row">
+      <label class="hr-form-field">
+        <span data-i18n="hr.companyShowcaseTitle">Judul Cardbox</span>
+        <input type="text" value="${escapeHtml(card.title)}" oninput="updateHrCompanyShowcaseCard(${index}, 'title', this.value)" placeholder="${escapeHtml(t('hr.companyShowcaseTitlePlaceholder'))}">
+      </label>
+      <label class="hr-form-field hr-form-wide">
+        <span data-i18n="hr.companyShowcaseContent">Isi / Deskripsi Cardbox</span>
+        <textarea rows="2" oninput="updateHrCompanyShowcaseCard(${index}, 'content', this.value)" placeholder="${escapeHtml(t('hr.companyShowcaseContentPlaceholder'))}">${escapeHtml(card.content)}</textarea>
+      </label>
+      <label class="hr-form-field hr-check-field">
+        <span data-i18n="hr.companyShowcaseVisible">Tampilkan di Portal</span>
+        <input type="checkbox"${card.visible === false ? '' : ' checked'} onchange="updateHrCompanyShowcaseCard(${index}, 'visible', this.checked)">
+      </label>
+      <button type="button" class="hr-company-showcase-remove" onclick="removeHrCompanyShowcaseCard(${index})" aria-label="${escapeHtml(t('hr.companyShowcaseRemove'))}"><span aria-hidden="true">&times;</span> <span data-i18n="hr.companyShowcaseRemove">Hapus</span></button>
+    </div>`).join('');
+  applyTranslations();
+}
+
+function renderHrCompanyShowcaseCards() {
+  const container = document.getElementById('career-company-showcase-cards');
+  if (!container) return;
+  const cards = getFilledHrCompanyShowcaseCards().filter((card) => card.visible !== false);
+  if (!cards.length) {
+    container.classList.add('hidden');
+    return;
+  }
+  container.classList.remove('hidden');
+  container.innerHTML = cards.map((card) => `
+    <article class="career-showcase-card career-showcase-custom-card">
+      <h3 class="career-showcase-card-title">${escapeHtml(card.title)}</h3>
+      <div class="career-showcase-card-content">${escapeHtml(card.content).replace(/\n/g, '<br>')}</div>
+    </article>`).join('');
+}
+
 function renderHrBuilder() {
   const r = currentHrRequirement();
   const fields = [
@@ -5689,6 +5786,7 @@ function renderHrBuilder() {
   renderHrLogoPreview();
   renderHrBannerPreview();
   renderHrCompanyIdentityEditor();
+  renderHrCompanyShowcaseEditor();
   renderHrDetailCardboxEditor();
   renderHrTemplateButtons();
   renderHrUiTemplateGallery();
@@ -6607,6 +6705,12 @@ function createHrSharePayload() {
       label: safeHrShareString(item.label, 180),
       value: safeHrShareString(item.value, 600)
     })),
+    companyShowcaseCards: getFilledHrCompanyShowcaseCards().map((card) => ({
+      id: safeHrShareString(card.id, 120),
+      title: safeHrShareString(card.title, 200),
+      content: safeHrShareString(card.content, 3000),
+      visible: card.visible === true
+    })),
     detailCardbox: {
       preset: getHrDetailCardbox().preset,
       title: safeHrShareString(getHrDetailCardbox().title, 300),
@@ -6817,6 +6921,7 @@ function applyHrSharedConfigFromUrl() {
   state.hrCompanyBanner = config.companyBanner || state.hrCompanyBanner;
   state.hrCompanyProfile = { ...config.profile };
   state.hrCompanyIdentityItems = config.identityItems;
+  state.hrCompanyShowcaseCards = config.companyShowcaseCards || [];
   state.hrDetailCardbox = { ...config.detailCardbox };
   state.hrCardboxSettings = config.cardbox;
   state.hrCardboxOrder = Array.isArray(config.cardboxOrder) ? config.cardboxOrder.slice() : [];

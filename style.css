@@ -2914,6 +2914,18 @@ body[data-preset="recruit"] #form-view .recruit-apply-column::-webkit-scrollbar-
 }
 .hr-cardbox-mini:hover { border-color: var(--accent-color); color: var(--accent-color); }
 .hr-cardbox-mini.danger:hover { border-color: #dc2626; color: #dc2626; }
+.hr-company-showcase-section { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-subtle); }
+.hr-company-showcase-list { display: grid; gap: 0.65rem; margin-top: 0.85rem; }
+.hr-company-showcase-empty { padding: 0.8rem 0.9rem; border: 1px dashed var(--border-subtle); border-radius: 0.9rem; font-size: 0.625rem; color: var(--text-faint); }
+.hr-company-showcase-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto auto; gap: 0.6rem; align-items: end; padding: 0.7rem; border: 1px solid var(--border-subtle); border-radius: 0.9rem; background: var(--surface-soft); }
+.hr-company-showcase-row textarea { min-height: 2.5rem; resize: vertical; }
+.hr-company-showcase-remove { padding: 0.4rem 0.6rem; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--surface-raised); color: var(--text-faint); font-family: inherit; font-size: 0.5625rem; font-weight: 900; cursor: pointer; }
+.hr-company-showcase-remove:hover { border-color: var(--accent-color); color: var(--accent-color); }
+.career-company-showcase-cards { display: grid; gap: 0.85rem; margin-top: 1rem; }
+.career-showcase-custom-card { padding: 1.1rem 1.25rem; border-radius: 1.25rem; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-soft); }
+.career-showcase-custom-card .career-showcase-card-title { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 800; color: var(--text-headline); letter-spacing: -0.01em; }
+.career-showcase-custom-card .career-showcase-card-content { margin: 0; font-size: 0.875rem; line-height: 1.7; color: var(--text-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.career-showcase-custom-card { height: auto; padding: 1.1rem 1.25rem; }
 .hr-custom-field-row.is-focused { border-color: var(--accent-color); box-shadow: 0 0 0 3px var(--accent-ring); }
 .cover-letter-upload {
   padding: 0.9rem; border: 1px dashed var(--accent-ring); border-radius: 0.9rem;
