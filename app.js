@@ -4773,11 +4773,12 @@ function addHrCustomField() {
   if (!state.hrRequirement) return;
   if (!Array.isArray(state.hrRequirement.customFields)) state.hrRequirement.customFields = [];
   const orderedIds = getHrCardboxManifest().map((item) => item.id);
+  const nextNumber = orderedIds.length + 1;
   const index = state.hrRequirement.customFields.length + 1;
   const id = `hr_custom_${Date.now().toString(36)}_${index}`;
   state.hrRequirement.customFields.push({
     id,
-    label: `${t('hr.customFieldNew')} ${index}`,
+    label: `${t('hr.customFieldNew')} ${nextNumber}`,
     type: 'text',
     required: false
   });
