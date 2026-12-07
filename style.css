@@ -2845,6 +2845,9 @@ body[data-preset="recruit"] #form-view .recruit-apply-column::-webkit-scrollbar-
 .hr-custom-field-remove:hover { border-color: var(--accent-color); color: var(--accent-color); }
 .hr-benefit-block { margin-top: 0.25rem; }
 .hr-cardbox-block { margin-top: 0.25rem; }
+.hr-cardbox-block > .hr-ui-head { align-items: center; }
+.hr-cardbox-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.hr-cardbox-add { padding: 0.4rem 0.85rem; font-size: 0.625rem; }
 .hr-cardbox-reset { padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--surface-raised); color: var(--text-faint); font-family: inherit; font-size: 0.5625rem; font-weight: 900; cursor: pointer; transition: all 0.2s ease; }
 .hr-cardbox-reset:hover { border-color: var(--accent-color); color: var(--accent-color); }
 .hr-cardbox-summary { display: flex; flex-wrap: wrap; gap: 0.4rem; }

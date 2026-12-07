@@ -721,7 +721,10 @@
               <div class="hr-block hr-cardbox-block">
                 <div class="hr-ui-head">
                   <h3 class="hr-block-title" data-i18n="hr.block.cardbox">7. Daftar Cardbox Isian Pelamar</h3>
-                  <button type="button" onclick="resetHrCardboxSettings()" id="hr-cardbox-reset" class="hr-cardbox-reset" data-i18n="hr.cardboxReset">Reset tampilan</button>
+                  <div class="hr-cardbox-head-actions">
+                    <button type="button" onclick="addHrCustomField()" id="hr-add-cardbox-new" class="btn btn-primary hr-cardbox-add" data-i18n="hr.cardboxAddNew">+ Tambah Cardbox Baru</button>
+                    <button type="button" onclick="resetHrCardboxSettings()" id="hr-cardbox-reset" class="hr-cardbox-reset" data-i18n="hr.cardboxReset">Reset tampilan</button>
+                  </div>
                 </div>
                 <p class="hr-block-desc" data-i18n="hr.cardboxDesc">Semua cardbox yang diisi pelamar di Portal Kandidat, lengkap dengan status tampil, wajib/opsional, sumber field, dan hubungannya dengan rekap Google Sheet HR.</p>
                 <p id="hr-capability-note" class="hr-capability-note"></p>
@@ -734,7 +737,6 @@
                       <h4 class="hr-cardbox-section-title" data-i18n="hr.cardboxItemsTitle">Item tambahan buatan HR</h4>
                       <p class="hr-block-desc" data-i18n="hr.customFieldsDesc">Tambah field di luar standar; tampil otomatis di Portal Kandidat dan rekap Sheet HR.</p>
                     </div>
-                    <button type="button" onclick="addHrCustomField()" id="hr-add-custom-field" class="btn btn-secondary" data-i18n="hr.cardboxAddItem">Tambah item</button>
                   </div>
                   <div id="hr-custom-fields-list" class="hr-custom-fields-list"></div>
                 </div>

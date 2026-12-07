@@ -36,7 +36,28 @@ function loadHrBuilderSettingsFromStorage() {
         content: typeof parsed.detailCardbox.content === 'string' ? parsed.detailCardbox.content.slice(0, 3000) : ''
       };
     }
+    if (Array.isArray(parsed.customFields)) {
+      state.hrPersistedCustomFields = parsed.customFields
+        .slice(0, 30)
+        .filter((field) => field && typeof field.id === 'string' && field.id && typeof field.label === 'string' && field.label.trim())
+        .map((field) => ({
+          id: field.id.slice(0, 120),
+          label: field.label.slice(0, 300),
+          type: field.type === 'textarea' ? 'textarea' : 'text',
+          required: field.required === true
+        }));
+    }
   } catch (_) {}
+}
+
+function applyPersistedHrCustomFields() {
+  const fields = Array.isArray(state.hrPersistedCustomFields) ? state.hrPersistedCustomFields : null;
+  state.hrPersistedCustomFields = null;
+  if (!fields || !fields.length || !state.hrRequirement) return;
+  state.hrRequirement.customFields = fields.map((field) => ({ ...field }));
+  state.hrTemplateKey = 'custom';
+  renderHrTemplateButtons();
+  renderHrCustomFieldEditor();
 }
 
 function persistHrBuilderSettingsToStorage() {
@@ -49,9 +70,10 @@ function persistHrBuilderSettingsToStorage() {
         preset: HR_DETAIL_CARDBOX_PRESETS.includes(detailCardbox.preset) ? detailCardbox.preset : 'custom',
         title: typeof detailCardbox.title === 'string' ? detailCardbox.title : '',
         content: typeof detailCardbox.content === 'string' ? detailCardbox.content : ''
-      }
+      },
+      customFields: getHrCustomFieldsRaw()
     };
-    const hasValue = payload.cardboxOrder.length > 0 || Object.keys(payload.cardboxSettings).length > 0 || payload.detailCardbox.title || payload.detailCardbox.content || payload.detailCardbox.preset !== 'custom';
+    const hasValue = payload.cardboxOrder.length > 0 || Object.keys(payload.cardboxSettings).length > 0 || payload.customFields.length > 0 || payload.detailCardbox.title || payload.detailCardbox.content || payload.detailCardbox.preset !== 'custom';
     if (hasValue) localStorage.setItem(HR_BUILDER_STORAGE_KEY, JSON.stringify(payload));
     else localStorage.removeItem(HR_BUILDER_STORAGE_KEY);
   } catch (_) {}
@@ -160,6 +182,7 @@ const state = {
   hrCardboxSettings: {},
   hrCardboxOrder: [],
   hrDetailCardbox: { preset: 'custom', title: '', content: '' },
+  hrPersistedCustomFields: null,
   hrActiveSide: 'a',
   hrCompanyName: 'PT Digital Nusantara Indonesia',
   hrCompanyProfile: { industry: 'Teknologi & Digital', description: 'Perusahaan digital yang membangun produk kerja modern untuk tim Indonesia.', website: 'https://iziform.app' },
@@ -3057,6 +3080,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadHrBuilderSettingsFromStorage();
   state.paymentMethod = defaultPaymentMethodForLanguage(state.currentLanguage);
   applyHrTemplate(state.hrTemplateKey, true);
+  applyPersistedHrCustomFields();
   renderHrCardboxOverview();
   applyTranslations();
   updateDisplayTrigger();
@@ -3596,7 +3620,7 @@ function renderHrCardboxOverview() {
       : item.customIndex >= 0
         ? `
           <button type="button" class="hr-cardbox-mini" onclick="focusHrCustomItem(${item.customIndex})">${escapeHtml(t('hr.cardboxEdit'))}</button>
-          <button type="button" class="hr-cardbox-mini danger" onclick="removeHrCustomField(${item.customIndex})">${escapeHtml(t('hr.cardboxDelete'))}</button>`
+          <button type="button" class="hr-cardbox-mini danger" onclick="removeHrCustomField(${item.customIndex})" aria-label="${escapeHtml(t('hr.cardboxDelete'))}" title="${escapeHtml(t('hr.cardboxDelete'))}"><span aria-hidden="true">&#10005;</span> ${escapeHtml(t('hr.cardboxDelete'))}</button>`
         : '';
     const safeId = escapeHtml(item.id);
     const moveUpDisabled = index === 0 ? ' disabled' : '';
@@ -3688,11 +3712,11 @@ function setHrCardboxRequired(id, required) {
     return;
   }
   const item = getHrCardboxManifest().find((entry) => entry.id === id);
-  if (!item || item.customIndex < 0) {
+  if (!item || item.source !== 'custom') {
     if (!state.hrCardboxSettings[id]) state.hrCardboxSettings[id] = {};
     state.hrCardboxSettings[id].required = Boolean(required);
   } else if (state.hrRequirement && Array.isArray(state.hrRequirement.customFields)) {
-    const field = state.hrRequirement.customFields[item.customIndex];
+    const field = state.hrRequirement.customFields.find((entry) => entry && entry.id === id);
     if (field) field.required = Boolean(required);
     renderHrCustomFieldEditor();
   }
@@ -4735,9 +4759,20 @@ function focusHrCustomItem(index) {
   setTimeout(() => row.classList.remove('is-focused'), 1600);
 }
 
+function resolveHrCustomFieldIndex(index) {
+  const fields = state.hrRequirement && Array.isArray(state.hrRequirement.customFields) ? state.hrRequirement.customFields : [];
+  const target = getHrCustomFieldsRaw()[index];
+  if (target) {
+    const found = fields.findIndex((field) => field && field.id === target.id);
+    if (found >= 0) return found;
+  }
+  return index;
+}
+
 function addHrCustomField() {
   if (!state.hrRequirement) return;
   if (!Array.isArray(state.hrRequirement.customFields)) state.hrRequirement.customFields = [];
+  const orderedIds = getHrCardboxManifest().map((item) => item.id);
   const index = state.hrRequirement.customFields.length + 1;
   const id = `hr_custom_${Date.now().toString(36)}_${index}`;
   state.hrRequirement.customFields.push({
@@ -4746,26 +4781,37 @@ function addHrCustomField() {
     type: 'text',
     required: false
   });
+  state.hrCardboxSettings[id] = { visible: true, required: false };
+  state.hrCardboxOrder = [...orderedIds, id];
   state.hrTemplateKey = 'custom';
   state.userResponses[id] = '';
+  persistHrBuilderSettingsToStorage();
   renderHrCustomFieldEditor();
   refreshHrRequirementViews();
+  focusHrCustomItem(state.hrRequirement.customFields.length - 1);
 }
 
 function updateHrCustomField(index, field, value) {
   if (!state.hrRequirement || !Array.isArray(state.hrRequirement.customFields)) return;
-  const target = state.hrRequirement.customFields[index];
+  const target = state.hrRequirement.customFields[resolveHrCustomFieldIndex(index)];
   if (!target || !(field in target)) return;
   target[field] = value;
   state.hrTemplateKey = 'custom';
+  persistHrBuilderSettingsToStorage();
   refreshHrRequirementViews();
 }
 
 function removeHrCustomField(index) {
   if (!state.hrRequirement || !Array.isArray(state.hrRequirement.customFields)) return;
-  const [removed] = state.hrRequirement.customFields.splice(index, 1);
-  if (removed && removed.id) delete state.userResponses[removed.id];
+  const fields = state.hrRequirement.customFields;
+  const [removed] = fields.splice(resolveHrCustomFieldIndex(index), 1);
+  if (removed && removed.id) {
+    delete state.userResponses[removed.id];
+    delete state.hrCardboxSettings[removed.id];
+    state.hrCardboxOrder = getHrCardboxOrder().filter((id) => id !== removed.id);
+  }
   state.hrTemplateKey = 'custom';
+  persistHrBuilderSettingsToStorage();
   renderHrCustomFieldEditor();
   refreshHrRequirementViews();
 }
