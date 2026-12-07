@@ -472,9 +472,9 @@
             <h2 data-i18n="hr.builderTitle">Membuat Pelamar merasa <span class="theme-accent-text">Nyaman, Profesional dan lebih Terpercaya</span></h2>
             <p data-i18n="hr.builderDesc">Atur detail lowongan dan batas requirement. Portal Kandidat otomatis merefleksikan field, badge, dan pertanyaan penyaring.</p>
           </div>
-          <div class="recruit-side-switcher" role="tablist" aria-label="Recruitment sides">
-            <button type="button" onclick="setHrActiveSide('a')" id="hr-side-a-btn" class="recruit-side-btn active" role="tab" aria-selected="true"><span data-i18n="hr.sideA">Portal HR</span></button>
-            <button type="button" onclick="setHrActiveSide('b')" id="hr-side-b-btn" class="recruit-side-btn" role="tab" aria-selected="false"><span data-i18n="hr.sideB">Portal Kandidat</span></button>
+          <div class="recruit-side-switcher" role="group" aria-label="Recruitment sides">
+            <button type="button" onclick="setHrActiveSide('a')" id="hr-side-a-btn" class="recruit-side-btn active"><span data-i18n="hr.sideA">Portal HR</span></button>
+            <button type="button" onclick="openHrApplicantLink()" id="hr-side-b-btn" class="recruit-side-btn" data-i18n="hr.sideB">Portal Kandidat</button>
           </div>
           <div id="hr-setup-readiness" class="hr-setup-readiness" data-state="draft"></div>
           <div class="hr-builder-grid">
@@ -513,6 +513,10 @@
                       <label for="hr-logo-input" class="hr-logo-choose" data-i18n="common.chooseFile">Choose File</label>
                       <button type="button" onclick="clearHrLogo()" id="hr-logo-clear" class="hr-logo-clear hidden" data-i18n="hr.logoClear">Hapus Logo</button>
                       <small id="hr-logo-error" class="hr-upload-error hidden"></small>
+                      <span class="hr-upload-loading" aria-hidden="true">
+                        <span class="hr-upload-spinner"></span>
+                        <span data-i18n="hr.uploadProcessing">Memproses gambar...</span>
+                      </span>
                     </div>
                     <small class="hr-logo-hint" data-i18n="hr.logoHint">Kosongkan untuk memakai inisial otomatis.</small>
                   </div>
@@ -546,6 +550,10 @@
                       <label for="hr-banner-input" class="hr-logo-choose" data-i18n="common.chooseFile">Choose File</label>
                       <button type="button" onclick="clearHrBanner()" id="hr-banner-clear" class="hr-logo-clear hidden" data-i18n="hr.bannerClear">Hapus Banner</button>
                       <small id="hr-banner-error" class="hr-upload-error hidden"></small>
+                      <span class="hr-upload-loading" aria-hidden="true">
+                        <span class="hr-upload-spinner"></span>
+                        <span data-i18n="hr.uploadProcessing">Memproses gambar...</span>
+                      </span>
                     </div>
                     <small class="hr-logo-hint" data-i18n="hr.bannerHint">Kosongkan untuk memakai gradasi otomatis.</small>
                   </div>
@@ -984,7 +992,7 @@
           <span id="candidate-company-location"></span>
           <span class="verified-badge candidate-company-verified"><span data-i18n="form.verified">Terverifikasi</span></span>
         </span>
-        <button type="button" onclick="jumpToCandidateStep(0)" id="sticky-apply-btn" class="sticky-apply-btn" data-i18n="portal.applyNow">Lamar Sekarang</button>
+        <button type="button" onclick="openApplicantFromPortal()" id="sticky-apply-btn" class="sticky-apply-btn" data-i18n="portal.applyNow">Lamar Sekarang</button>
       </div>
 
       <div id="recruit-portal-layout" class="recruit-portal-layout">
@@ -1001,15 +1009,12 @@
               <h1 id="showcase-company-name"></h1>
               <div class="career-hero-meta">
                 <span class="verified-badge"><span data-i18n="form.verified">Terverifikasi</span></span>
-                <span id="showcase-industry"></span>
+                <span id="showcase-industry" class="career-hero-industry"></span>
               </div>
+              <h2 id="showcase-position-title" class="career-hero-position"></h2>
               <div class="career-profile-note">
-                <span data-i18n="portal.companyProfile">Profil Perusahaan</span>
+                <span data-i18n="portal.aboutCompany">Tentang Perusahaan</span>
                 <p id="showcase-description"></p>
-              </div>
-              <div class="career-hero-actions">
-                <button type="button" onclick="jumpToCandidateStep(0)" class="btn btn-primary" data-i18n="portal.applyNow">Lamar Sekarang</button>
-                <span id="showcase-website"></span>
               </div>
             </div>
           </div>
@@ -1069,11 +1074,34 @@
             <p class="career-benefit-line"><span data-hr-benefit-value></span></p>
           </article>
         </section>
+
+        <section class="career-apply-steps" aria-labelledby="career-apply-steps-title">
+          <div class="career-apply-steps-head">
+            <h2 id="career-apply-steps-title" data-i18n="portal.applyStepsEyebrow">Cara Melamar</h2>
+            <p data-i18n="portal.applyStepsHint">Lamaran dikirim lewat formulir singkat di halaman ini, tanpa perlu membuat akun.</p>
+          </div>
+          <ol class="career-apply-steps-list">
+            <li>
+              <span class="career-apply-step-no">1</span>
+              <div><strong data-i18n="portal.applyStep1">Siapkan CV PDF</strong><span data-i18n="portal.applyStep1Desc">Data utama akan terisi otomatis dari CV Anda.</span></div>
+            </li>
+            <li>
+              <span class="career-apply-step-no">2</span>
+              <div><strong data-i18n="portal.applyStep2">Klik “Lamar Sekarang”</strong><span data-i18n="portal.applyStep2Desc">Formulir terbuka dalam jendela di halaman ini.</span></div>
+            </li>
+            <li>
+              <span class="career-apply-step-no">3</span>
+              <div><strong data-i18n="portal.applyStep3">Periksa &amp; kirim</strong><span data-i18n="portal.applyStep3Desc">Tinjau ringkasan lamaran sebelum mengirim.</span></div>
+            </li>
+          </ol>
+          <button type="button" onclick="openApplicantFromPortal()" class="btn btn-primary career-hero-cta" data-i18n="portal.applyNow">Lamar Sekarang</button>
+        </section>
         </div>
 
         <div class="recruit-apply-column">
           <div class="recruit-form-stack">
-          <section id="candidate-portal" class="candidate-portal hidden">
+
+        <section id="candidate-portal" class="candidate-portal hidden">
           <div class="candidate-portal-head">
             <div>
               <span class="section-eyebrow" data-i18n="portal.applicationPanel">Formulir Lamaran</span>
@@ -1131,9 +1159,8 @@
           </div>
         </div>
       </section>
-          </div>
 
-          <div class="recruit-question-dock">
+        <div class="recruit-question-dock">
       <section class="open-question-card animate-question-in" id="active-question-card">
         <div class="question-topline">
           <span class="question-category" id="q-category-tag">01 • IDENTITAS</span>
@@ -1163,11 +1190,55 @@
           <span>&rarr;</span>
         </button>
       </div>
+        </div>
           </div>
+
+
         </div>
       </div>
     </div>
   </main>
+  <div id="applicant-modal" class="modal-overlay hidden">
+    <div class="modal-card applicant-modal-card">
+      <button type="button" class="modal-close" onclick="closeApplicantModal()">&times;</button>
+      <div id="applicant-modal-body">
+      <div class="recruit-question-dock" id="applicant-question-dock">
+        <div class="question-nav-row applicant-slide-nav">
+          <button type="button" onclick="applicantModalPrevSlide()" id="applicant-question-btn-prev" class="dock-btn dock-btn-secondary cursor-not-allowed" disabled>
+            <span>&uarr;</span> <span data-i18n="form.previous">Sebelumnya</span>
+          </button>
+          <span id="applicant-slide-counter" class="slide-counter"></span>
+          <button type="button" onclick="applicantModalNextSlide()" id="applicant-question-btn-next" class="dock-btn dock-btn-primary">
+            <span id="applicant-question-next-label">Slide Berikutnya</span> <span>&rarr;</span>
+          </button>
+          <button type="button" onclick="openApplicantReviewModal()" id="applicant-question-btn-finish" class="dock-btn dock-btn-primary dock-btn-finish hidden">
+            <span data-i18n="form.reviewButton">Tinjau Lamaran</span> <span>&rarr;</span>
+          </button>
+        </div>
+        <div class="applicant-slide-head">
+          <span class="question-category" id="applicant-q-category-tag"></span>
+          <span class="slide-indicator" id="applicant-slide-indicator">Slide 1 of 1</span>
+        </div>
+        <div id="applicant-slide-container" class="applicant-slide-container"></div>
+        <div id="applicant-cv-match-panel" class="cv-match-panel hidden"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div id="applicant-review-modal" class="modal-overlay hidden">
+    <div class="modal-card applicant-review-card">
+      <button type="button" class="modal-close" onclick="closeApplicantReviewModal()">&times;</button>
+      <span class="modal-eyebrow" data-i18n="form.reviewTitle">Tinjau Lamaran Sebelum Dikirim</span>
+      <h3 class="modal-title" data-i18n="form.reviewTitle">Tinjau Lamaran Sebelum Dikirim</h3>
+      <p class="modal-description" data-i18n="form.reviewDesc">Periksa kembali semua data, jawaban, dan berkas CV sebelum lamaran diserahkan.</p>
+      <div id="applicant-review-body" class="applicant-review-body"></div>
+      <div class="modal-actions-row applicant-review-actions">
+        <button type="button" class="modal-secondary" onclick="reopenApplicantModal()" data-i18n="form.backToEdit">Kembali Mengedit</button>
+        <button type="button" class="modal-primary" onclick="submitApplicantReview()" data-i18n="form.sendApplication">Kirim Lamaran</button>
+      </div>
+    </div>
+  </div>
 
   <footer class="app-footer">
     <div class="container-shell footer-inner footer-inner-simple">
@@ -1240,7 +1311,7 @@
       <p class="modal-description" id="cv-parse-modal-desc" data-i18n="cv.modalDesc">Berikut ringkasan data yang terdeteksi dari CV. Data yang kosong bisa dilengkapi manual.</p>
       <div id="cv-parse-modal-summary" class="cv-parse-modal-summary"></div>
       <div class="modal-actions-row cv-parse-modal-actions">
-        <button type="button" class="modal-secondary" onclick="closeCvParseModal()" data-i18n="common.close">Tutup</button>
+        <button type="button" class="modal-secondary" onclick="saveAndContinueCvParse()">Simpan &amp; Lanjutkan</button>
         <button type="button" class="modal-primary" id="cv-parse-apply-btn" onclick="applyCvParseModal()" data-i18n="cv.modalApply">Terapkan &amp; Lanjutkan</button>
       </div>
     </div>

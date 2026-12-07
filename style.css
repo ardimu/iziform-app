@@ -1087,8 +1087,12 @@ body.theme-silicon .hr-form-field select, body.theme-terracotta .hr-form-field s
 body.theme-midnight .hr-form-field select, body.theme-cyber .hr-form-field select { color-scheme: dark; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); }
 .hr-form-wide { grid-column: 1 / -1; }
 .hr-logo-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
-.hr-logo-preview { width: 2.75rem; height: 2.75rem; border-radius: 0.85rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--accent-soft); border: 1px solid var(--accent-ring); color: var(--accent-color); font-size: 0.8125rem; font-weight: 900; }
+.hr-logo-preview { width: 2.75rem; height: 2.75rem; border-radius: 0.85rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--accent-soft); border: 1px solid var(--accent-ring); color: var(--accent-color); font-size: 0.8125rem; font-weight: 900; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; }
 .hr-logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.candidate-company-logo, .career-company-logo, .company-logo-avatar { text-transform: uppercase; line-height: 1; letter-spacing: 0.02em; }
+.candidate-company-logo.has-logo, .career-company-logo.has-logo, .company-logo-avatar.has-logo, .hr-logo-preview.has-logo,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-company-logo.has-logo,
+body.applicant-full-template .career-company-logo.has-logo { padding: 0; }
 .hr-logo-native { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .hr-logo-choose { display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem 0.75rem; border-radius: 999px; border: 1px solid var(--accent-ring); background: var(--accent-soft); color: var(--accent-color); font-family: inherit; font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.02em; cursor: pointer; transition: all 0.2s ease; }
 .hr-logo-choose:hover { border-color: var(--accent-color); background: var(--accent-color); color: var(--accent-contrast, #ffffff); }
@@ -1102,6 +1106,15 @@ body.theme-midnight .hr-form-field select, body.theme-cyber .hr-form-field selec
 .hr-upload-copy b { font-size: 0.625rem; font-weight: 900; color: var(--text-body); }
 .hr-upload-copy small { font-size: 0.5625rem; line-height: 1.4; color: var(--text-faint); }
 .hr-upload-error { flex: 1 1 100%; font-size: 0.5625rem; font-weight: 900; line-height: 1.4; color: #dc2626; }
+.hr-upload-loading { display: none; align-items: center; gap: 0.5rem; flex: 1 1 10rem; min-width: 0; font-size: 0.625rem; font-weight: 900; color: var(--accent-color); }
+.hr-upload-dropzone.is-loading .hr-upload-loading { display: inline-flex; }
+.hr-upload-dropzone.is-loading .hr-upload-copy,
+.hr-upload-dropzone.is-loading .hr-logo-choose,
+.hr-upload-dropzone.is-loading .hr-logo-clear { opacity: 0.45; pointer-events: none; }
+.hr-upload-dropzone.is-loading { cursor: progress; }
+.hr-upload-spinner { width: 1rem; height: 1rem; flex-shrink: 0; border-radius: 999px; border: 2px solid var(--accent-ring); border-top-color: var(--accent-color); animation: hrUploadSpin 0.7s linear infinite; }
+@keyframes hrUploadSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hr-upload-spinner { animation-duration: 1.6s; } }
 .hr-identity-items-list { display: flex; flex-direction: column; gap: 0.6rem; }
 .hr-identity-items-empty { padding: 0.65rem 0.8rem; border-radius: 0.85rem; background: var(--surface-soft); color: var(--text-faint); font-size: 0.625rem; }
 .hr-identity-item-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 0.6rem; align-items: end; padding: 0.7rem; border: 1px solid var(--border-subtle); border-radius: 0.9rem; background: var(--surface-soft); }
@@ -1266,15 +1279,16 @@ body.theme-midnight .hr-form-field select, body.theme-cyber .hr-form-field selec
 .brand-cover-wrapper .iziform-banner-watermark { right:0.85rem; bottom:0.7rem; }
 .career-company-banner { position:relative; }
 .career-hero-body { position: relative; display: flex; gap: 1rem; padding: 0 1.25rem 1.25rem; margin-top: -2rem; }
-.career-company-logo { width: 4rem; height: 4rem; border-radius: 1.1rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--surface-raised); border: 1px solid var(--career-border); box-shadow: var(--shadow-soft); color: var(--accent-color); font-size: 1rem; font-weight: 900; }
+.career-company-logo { width: 4rem; height: 4rem; border-radius: 1.1rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0.4rem; background: var(--surface-raised); border: 1px solid var(--career-border); box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.28), 0 2px 6px -4px rgba(15, 23, 42, 0.14); color: var(--accent-color); font-size: 1rem; font-weight: 900; }
 .career-company-logo img { width: 100%; height: 100%; object-fit: cover; }
 .career-hero-copy { flex: 1 1 auto; min-width: 0; padding-top: 2.15rem; }
 .career-hero-copy h1 { margin-top: 0.35rem; font-size: 1.6rem; font-weight: 900; letter-spacing: -0.04em; color: var(--career-hero-ink); font-family: var(--career-font-heading); }
 .career-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.55rem; font-size: 0.625rem; font-weight: 800; color: var(--career-hero-muted); }
-.career-profile-note { margin-top: 0.75rem; padding: 0.75rem 0.9rem; border-radius: 1rem; border: 1px solid var(--career-border); background: color-mix(in srgb, var(--career-panel-bg) 68%, transparent); }
+.career-profile-note { margin-top: 0.75rem; padding: 0.85rem 1.1rem; border-radius: 1rem; border: 1px solid var(--career-border); background: color-mix(in srgb, var(--career-panel-bg) 68%, transparent); }
 .career-profile-note > span { display: block; font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--career-accent); }
-.career-profile-note p { margin-top: 0.35rem; max-width: 42rem; font-size: 0.75rem; line-height: 1.7; color: var(--career-hero-muted); }
+.career-profile-note p { margin-top: 0.35rem; max-width: none; font-size: 0.75rem; line-height: 1.7; color: var(--career-hero-muted); overflow-wrap: anywhere; }
 .career-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; font-size: 0.625rem; color: var(--career-hero-muted); }
+body.hr-preview-mode #form-view .career-hero-actions { display: none !important; }
 .career-showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .career-showcase-card { padding: 1.15rem; border-radius: 1.25rem; border: 1px solid var(--career-border); background: var(--career-card-bg); box-shadow: var(--shadow-soft); }
 .career-showcase-card h2 { margin-top: 0.45rem; font-size: 1.05rem; font-weight: 900; letter-spacing: -0.03em; color: var(--career-card-ink); font-family: var(--career-font-heading); }
@@ -1301,6 +1315,8 @@ body[data-preset="recruit"] .brand-identity-card { display: none; }
 .career-fact-row-job { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .career-fact-row-qualification { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .career-hero-copy h1, .career-showcase-card h2, .career-showcase-card p span, .career-fact-row i { overflow-wrap: anywhere; }
+.career-fact-row i.career-skill-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; overflow: visible; text-overflow: clip; }
+.career-skill-pill { display: inline-flex; align-items: center; padding: 0.16rem 0.5rem; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-ring); color: var(--accent-color); font-size: 0.625rem; font-weight: 800; line-height: 1.35; white-space: nowrap; }
 
 #form-view[data-hr-ui-template] {
   --bg: #f8fafc;
@@ -1657,6 +1673,55 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .candidate-p
 .candidate-autofill-badge { padding: 0.4rem 0.7rem; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-ring); color: var(--accent-color); font-size: 0.625rem; font-weight: 900; }
 .autofill-chip { display: inline-flex; align-items: center; margin-top: 0.45rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-ring); color: var(--accent-color); font-size: 0.5625rem; font-weight: 900; }
 
+.applicant-slide-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); }
+.slide-indicator { font-size: 0.6875rem; font-weight: 900; color: var(--text-muted); white-space: nowrap; }
+.applicant-slide-container { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; }
+.applicant-question-block { display: flex; flex-direction: column; gap: 0.4rem; }
+.applicant-question-block .question-headline { margin: 0; font-size: 1rem; font-weight: 900; letter-spacing: -0.02em; color: var(--text-headline); }
+.applicant-question-block .question-subtitle { margin: 0; font-size: 0.8125rem; color: var(--text-faint); }
+.applicant-q-body { margin-top: 0.5rem; }
+.applicant-slide-nav { margin-top: 0.25rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); }
+.slide-counter { font-size: 0.6875rem; font-weight: 900; color: var(--text-muted); white-space: nowrap; }
+.applicant-question-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.applicant-q-number { font-size: 0.6875rem; font-weight: 900; color: var(--accent-color); }
+.applicant-q-category { font-size: 0.625rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
+
+/* Applicant review (pre-submit) modal */
+.applicant-review-card { max-width: 960px; max-height: calc(100dvh - 2rem); overflow: hidden; display: flex; flex-direction: column; padding: 1.75rem 1.5rem 1.25rem; }
+.applicant-review-card .modal-close { float: none; position: static; margin: 0 0 0.75rem auto; z-index: 5; }
+.applicant-review-body { flex: 1; overflow: auto; padding: 0; }
+.applicant-review-list { display: flex; flex-direction: column; gap: 1.1rem; width: 100%; padding: 1.5rem 0 0.75rem; }
+.applicant-review-item { display: flex; flex-direction: column; gap: 0.55rem; width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 1rem; padding: 1.15rem 1.35rem; }
+.applicant-review-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.applicant-review-item-label { font-size: 1rem; font-weight: 900; line-height: 1.4; color: var(--text-headline); flex: 1 1 auto; min-width: 0; }
+.applicant-review-item-tag { font-size: 0.7rem; font-weight: 900; line-height: 1.3; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border-subtle); color: var(--text-faint); white-space: nowrap; flex: 0 0 auto; }
+.applicant-review-item-sub { font-size: 0.8rem; line-height: 1.5; color: var(--text-muted); margin: 0; }
+.applicant-review-item-value { font-size: 0.95rem; line-height: 1.6; color: var(--text-body); word-break: break-word; overflow-wrap: anywhere; }
+.applicant-review-file { color: var(--accent-color); text-decoration: underline; cursor: pointer; }
+.applicant-review-file:hover { color: var(--accent-color); opacity: 0.9; }
+.applicant-review-empty { font-size: 0.9rem; line-height: 1.5; color: var(--text-muted); font-style: italic; }
+.applicant-review-actions { display: flex; gap: 0.75rem; justify-content: flex-end; padding: 0.75rem 0 0.25rem; border-top: 1px solid var(--border-subtle); background: var(--bg-input); }
+@media (max-width: 640px) {
+  .applicant-review-card { max-width: calc(100vw - 1rem); border-radius: 1rem; }
+  .applicant-review-actions { flex-direction: column-reverse; gap: 0.5rem; }
+  .applicant-review-actions button { width: 100%; justify-content: center; }
+}
+
+/* CV upload progress + success popup (all packages) */
+.cv-upload-progress { position: fixed; left: 50%; top: 1.25rem; transform: translateX(-50%); z-index: 1300; width: min(440px, calc(100vw - 2rem)); background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: 999px; box-shadow: 0 20px 50px -20px rgba(2, 6, 23, 0.6); padding: 0.55rem 0.9rem; display: flex; align-items: center; gap: 0.6rem; pointer-events: none; }
+.cv-upload-progress-file { flex: 1 1 auto; min-width: 0; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-upload-progress-bar { flex: 0 0 40%; height: 0.5rem; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+.cv-upload-progress-fill { height: 100%; width: 0%; background: var(--accent-color); border-radius: 999px; transition: width 0.12s linear; }
+.cv-upload-progress-label { flex: 0 0 auto; min-width: 3rem; text-align: right; font-size: 0.75rem; font-weight: 900; color: var(--text-headline); }
+.cv-upload-success { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1300; width: min(360px, calc(100vw - 2rem)); background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: 1rem; box-shadow: 0 20px 50px -20px rgba(2, 6, 23, 0.6); padding: 0.9rem 1rem; display: flex; align-items: flex-start; gap: 0.75rem; animation: cvUploadPop 0.25s ease; }
+.cv-upload-success-icon { flex: 0 0 auto; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--accent-color); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+.cv-upload-success-body { flex: 1 1 auto; min-width: 0; }
+.cv-upload-success-title { font-size: 0.85rem; font-weight: 900; color: var(--text-headline); }
+.cv-upload-success-file { font-size: 0.75rem; color: var(--text-muted); word-break: break-word; }
+.cv-upload-success-close { flex: 0 0 auto; background: none; border: none; cursor: pointer; color: var(--text-faint); font-size: 1.1rem; line-height: 1; padding: 0 0.25rem; }
+.cv-upload-success-close:hover { color: var(--text-headline); }
+@keyframes cvUploadPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
 .category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .category-card {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem;
@@ -1858,50 +1923,267 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .candidate-p
 .footer-links a:hover, .footer-links button:hover { color: var(--accent-color); }
 .footer-copy { font-size: 0.625rem; color: var(--text-faint); }
 
-.premium-shell { position: relative; z-index: 10; width: 100%; max-width: 1180px; margin: 0 auto; padding-top: 1rem; }
+.premium-shell { position: relative; z-index: 10; width: 100%; max-width: 1180px; margin: 0 auto; padding-top: 1rem; padding-left: clamp(1rem, 3vw, 1.5rem); padding-right: clamp(1rem, 3vw, 1.5rem); }
 .recruit-portal-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(20rem, 0.95fr); gap: 1.25rem; align-items: start; }
 .recruit-portal-layout > .career-portal-shell { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
 .recruit-apply-column { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .recruit-portal-layout .career-showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .recruit-portal-layout .career-card-qualification { grid-column: 1 / -1; }
 .recruit-portal-layout .candidate-portal, .recruit-portal-layout .brand-cover-wrapper, .recruit-portal-layout .brand-identity-card, .recruit-portal-layout .open-question-card { width: 100%; min-width: 0; }
-body[data-preset="recruit"] #form-view.premium-shell { max-width: 1520px; }
-body[data-preset="recruit"] #form-view[data-hr-ui-template] { padding: 0 clamp(1rem, 3vw, 2.5rem) 2rem; border-radius: 0; }
-body[data-preset="recruit"] #form-view .recruit-portal-layout { grid-template-columns: minmax(0, 1.9fr) minmax(21rem, 0.85fr); gap: clamp(1.5rem, 3vw, 3rem); }
-body[data-preset="recruit"] #form-view .recruit-portal-layout > .career-portal-shell { gap: 0; }
-body[data-preset="recruit"] #form-view .candidate-company-sticky:not(.hidden) + .recruit-portal-layout { padding-top: clamp(0.75rem, 1.5vw, 1.25rem); }
-body[data-preset="recruit"] #form-view .career-hero { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-body[data-preset="recruit"] #form-view .career-company-banner { height: clamp(9rem, 14vw, 13rem); border-radius: 1.25rem; }
-body[data-preset="recruit"] #form-view .career-hero-body { margin-top: -2.5rem; padding: 0 0 1.5rem; gap: 1.25rem; }
-body[data-preset="recruit"] #form-view .career-profile-note { margin-top: 1rem; padding: 0 0 0 1rem; border: 0; border-left: 2px solid var(--career-accent); border-radius: 0; background: transparent; }
-body[data-preset="recruit"] #form-view .career-profile-note p { max-width: 62rem; }
-body[data-preset="recruit"] #form-view .recruit-portal-layout .career-showcase-grid { display: flex; flex-direction: column; gap: 0; }
-body[data-preset="recruit"] #form-view .recruit-portal-layout .career-showcase-card { padding: 1.75rem 0; border: 0; border-top: 1px solid var(--career-border); border-radius: 0; background: transparent; box-shadow: none; }
-body[data-preset="recruit"] #form-view .recruit-portal-layout .career-showcase-card:first-child { padding-top: 0.5rem; border-top: 0; }
-body[data-preset="recruit"] #form-view .career-showcase-card h2 { font-size: 1.35rem; }
-body[data-preset="recruit"] #form-view .career-showcase-card p { max-width: 62rem; margin-top: 0.9rem; font-size: 0.8125rem; }
-body[data-preset="recruit"] #form-view .career-fact-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1.5rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--career-border) 65%, transparent); }
-body[data-preset="recruit"] #form-view .career-fact-row span { padding: 0.45rem 0; border: 0; border-radius: 0; background: transparent; }
-body[data-preset="recruit"] #form-view .career-fact-row i { font-size: 0.8125rem; }
-body[data-preset="recruit"] #form-view .recruit-apply-column { gap: 0; }
-body[data-preset="recruit"] #form-view .recruit-portal-layout .candidate-portal { padding: 0 0 0 clamp(1.5rem, 2.5vw, 2.5rem); border: 0; border-left: 1px solid var(--career-border); border-radius: 0; background: transparent; box-shadow: none; }
-body[data-preset="recruit"] #form-view .candidate-portal-head { flex-direction: column; gap: 0.85rem; }
-body[data-preset="recruit"] #form-view .candidate-progress-card { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
-body[data-preset="recruit"] #form-view .candidate-progress-card strong { font-size: 1.05rem; }
-body[data-preset="recruit"] #form-view .candidate-cv-card { padding: 1rem; border-radius: 1rem; background: color-mix(in srgb, var(--surface) 55%, transparent); }
-body[data-preset="recruit"] #form-view .recruit-portal-layout .open-question-card { margin-top: 1.75rem; padding: 1.75rem 0 0; border: 0; border-top: 1px solid var(--career-border); border-radius: 0; background: transparent; box-shadow: none; }
-body[data-preset="recruit"] #form-view .open-question-card::before { left: 0; right: 0; opacity: 0.4; }
-body[data-preset="recruit"] #form-view .candidate-company-sticky { width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
-body[data-preset="recruit"] #form-view[data-hr-ui-template="warm-editorial"] .career-showcase-card,
-body[data-preset="recruit"] #form-view[data-hr-ui-template="soft-executive"] .career-showcase-card,
-body[data-preset="recruit"] #form-view[data-hr-ui-template="ivory-champagne"] .career-showcase-card,
-body[data-preset="recruit"] #form-view[data-hr-ui-template="obsidian"] .career-showcase-card,
-body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-showcase-card { border-top-color: color-mix(in srgb, var(--career-accent) 46%, var(--career-border)); }
-body[data-preset="recruit"] #form-view[data-hr-ui-template="studio-frame"] .career-showcase-card,
-body[data-preset="recruit"] #form-view[data-hr-ui-template="nordic-cobalt"] .career-showcase-card { border-top-width: 2px; border-top-color: color-mix(in srgb, var(--career-accent) 52%, var(--career-border)); }
-body[data-preset="recruit"] #form-view[data-hr-ui-template="warm-editorial"] .candidate-portal,
-body[data-preset="recruit"] #form-view[data-hr-ui-template="soft-executive"] .candidate-portal,
-body[data-preset="recruit"] #form-view[data-hr-ui-template="ivory-champagne"] .candidate-portal { border-left-width: 2px; border-left-color: color-mix(in srgb, var(--career-accent) 58%, var(--career-border)); }
+/* Preview recruit non-publik: satu kolom penuh, tanpa kolom lamaran kosong di kanan */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .recruit-portal-layout { grid-template-columns: 1fr; gap: 0; }
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .recruit-apply-column { display: none; }
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .recruit-portal-layout > .career-portal-shell { gap: 0; }
+/* Border aksen per template untuk preview recruit non-publik (tidak menyentuh template pelamar publik) */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="warm-editorial"] .career-showcase-card,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="soft-executive"] .career-showcase-card,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="ivory-champagne"] .career-showcase-card,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="obsidian"] .career-showcase-card,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="veilo"] .career-showcase-card { border-top-color: color-mix(in srgb, var(--career-accent) 46%, var(--career-border)); }
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="studio-frame"] .career-showcase-card,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="nordic-cobalt"] .career-showcase-card { border-top-width: 2px; border-top-color: color-mix(in srgb, var(--career-accent) 52%, var(--career-border)); }
+
+/* ============ Preview recruit non-publik (demo/simulasi): UI/UX refinements ============ */
+
+/* --- Sticky apply bar (di bawah hero) — proporsi rapi --- */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-sticky {
+  position: sticky; top: 8.75rem; z-index: 38;
+  display: flex; align-items: center; gap: 0.85rem;
+  margin: 0.5rem 0 clamp(1.75rem, 3vw, 2.5rem);
+  padding: 0.65rem 1rem; border-radius: 1rem;
+  background-color: var(--career-shell-bg); border: 1px solid var(--career-border);
+  box-shadow: var(--shadow-soft); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  font-family: var(--career-font-body);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-logo {
+  width: 2.35rem; height: 2.35rem; border-radius: 0.75rem; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--accent-soft); border: 1px solid var(--accent-ring);
+  color: var(--accent-color); font-size: 0.6875rem; font-weight: 900;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-copy { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-label {
+  font-size: 0.5rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--career-hero-muted);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-copy strong {
+  font-size: 0.8125rem; font-weight: 900; letter-spacing: -0.02em;
+  color: var(--career-hero-ink); font-family: var(--career-font-heading);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-copy > span:last-child {
+  font-size: 0.625rem; color: var(--career-hero-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-meta {
+  display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-meta > span:first-child {
+  max-width: 10rem; font-size: 0.625rem; font-weight: 800; color: var(--career-hero-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-verified {
+  font-size: 0.5rem; padding: 0.2rem 0.5rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .sticky-apply-btn {
+  flex-shrink: 0; padding: 0.55rem 1.1rem; border-radius: 999px;
+  border: 1px solid var(--career-accent); background: var(--career-accent);
+  color: #ffffff; font-family: inherit; font-size: 0.7rem; font-weight: 900; cursor: pointer;
+}
+
+/* --- Hero: banner, logo, judul, deskripsi, tombol Lamar Sekarang --- */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero {
+  position: relative; overflow: hidden;
+  border-radius: 1.5rem; border: 1px solid var(--career-border);
+  background: var(--career-shell-bg); box-shadow: var(--shadow-soft);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-company-banner {
+  height: clamp(9rem, 14vw, 13rem); background: var(--career-banner);
+  background-size: cover; background-position: center; border-radius: 1.25rem;
+  position: relative;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-body {
+  position: relative; display: flex; gap: 1.5rem;
+  padding: 0 0 1.75rem; margin-top: -1.75rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-company-logo {
+  width: 4rem; height: 4rem; border-radius: 1.1rem; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  padding: 0.4rem; background: var(--surface-raised); border: 1px solid var(--career-border);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.28), 0 2px 6px -4px rgba(15, 23, 42, 0.14); color: var(--accent-color);
+  font-size: 1rem; font-weight: 900;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-copy {
+  flex: 1 1 auto; min-width: 0; padding-top: 2.5rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-copy .section-eyebrow {
+  display: inline-flex; width: fit-content; max-width: 100%;
+  padding: 0.35rem 0.8rem; font-size: 0.625rem; font-weight: 900;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--career-accent);
+  margin: 0 0 0.4rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-copy h1 {
+  margin: 0 0 0.5rem; font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 900; letter-spacing: -0.04em; line-height: 1.15;
+  color: var(--career-hero-ink); font-family: var(--career-font-heading);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+  margin-top: 0.75rem; font-size: 0.625rem; font-weight: 800;
+  color: var(--career-hero-muted);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-profile-note {
+  margin-top: 1.25rem; padding: 1rem 1.35rem; border-radius: 0;
+  border: 0; border-left: 3px solid var(--career-accent);
+  background: color-mix(in srgb, var(--career-panel-bg) 70%, transparent);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-profile-note > span {
+  display: block; font-size: 0.5625rem; font-weight: 900;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--career-accent);
+  margin-bottom: 0.4rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-profile-note p {
+  margin: 0; font-size: 0.8125rem; line-height: 1.75;
+  color: var(--career-hero-muted); max-width: none; overflow-wrap: anywhere;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+  margin-top: 1.25rem; font-size: 0.625rem; color: var(--career-hero-muted);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-actions .btn.btn-primary {
+  padding: 0.75rem 1.5rem; font-size: 0.75rem; font-weight: 900;
+  border-radius: 999px;
+}
+
+/* --- Kartu konten (facts, overview, requirement, qualification, detail, benefit) --- */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-content-flow {
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .recruit-portal-layout .career-showcase-card {
+  padding: 1.75rem; border: 1px solid var(--career-border);
+  border-radius: 1.25rem; background: var(--career-card-bg);
+  box-shadow: var(--shadow-soft);
+  display: flex; flex-direction: column; gap: 0.9rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .recruit-portal-layout .career-showcase-card:first-child {
+  padding-top: 1.5rem; border-top: 1px solid var(--career-border);
+}
+
+/* Judul section di setiap kartu — konsisten */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-card .section-eyebrow {
+  display: block; font-size: 0.625rem; font-weight: 900;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--career-accent);
+  margin: 0 0 0.35rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-card h2 {
+  font-size: 1.25rem; line-height: 1.2; font-weight: 900;
+  letter-spacing: -0.03em; color: var(--career-card-ink);
+  font-family: var(--career-font-heading); margin: 0 0 0.75rem;
+}
+
+/* Paragraf isi — tipografi nyaman dibaca, konsisten */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-card p {
+  font-size: 0.8125rem; line-height: 1.75; color: var(--career-card-muted);
+  margin: 0.75rem 0 0; max-width: none;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-card p b {
+  display: block; margin-bottom: 0.15rem; font-size: 0.625rem;
+  font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--career-card-muted);
+}
+
+/* Baris fakta / metadata — padding lega, label tidak mepet, nilai tidak terpotong */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row {
+  display: grid; gap: 0.75rem 1rem; margin-top: 1.25rem;
+  padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--career-border) 65%, transparent);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row span {
+  padding: 0.6rem 0.85rem; border: 1px solid var(--career-border);
+  border-radius: 0.8rem; background: color-mix(in srgb, var(--career-card-bg) 85%, transparent);
+  min-width: 0; display: flex; flex-direction: column;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row b {
+  display: block; margin-bottom: 0.15rem; font-size: 0.5625rem;
+  font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--career-card-muted);
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row i {
+  display: block; margin-top: 0.15rem; font-style: normal;
+  font-size: 0.75rem; font-weight: 700; color: var(--career-card-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Grid spesifik per baris fakta */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row-job { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row-qualification { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row:not(.career-fact-row-job):not(.career-fact-row-qualification) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Sembunyikan item nilai kosong agar tidak menyisakan kotak kosong janggal */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row span:has(i:empty) { display: none; }
+
+/* Detail items dan benefit kartu — tampil hanya jika ada konten */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-card.career-card-detail-items,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-card.career-card-benefit {
+  padding: 1.75rem; border: 1px solid var(--career-border);
+  border-radius: 1.25rem; background: var(--career-card-bg);
+  box-shadow: var(--shadow-soft); display: block;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-benefit-line {
+  margin: 0; font-size: 0.8125rem; line-height: 1.75;
+  color: var(--career-card-muted);
+}
+
+/* Group pemisah di dalam kartu facts */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-facts-group {
+  display: flex; flex-direction: column; gap: 0.75rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-facts-group + .career-facts-group {
+  padding-top: 0.9rem; border-top: 1px dashed var(--career-border);
+  margin-top: 0.75rem;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-facts-group h3 {
+  font-size: 0.6875rem; font-weight: 900; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--career-accent);
+  font-family: var(--career-font-heading); margin: 0;
+}
+
+/* --- Responsif: layar sempit / HP / zoom-out --- */
+@media (max-width: 640px) {
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-body {
+    margin-top: -1.25rem; padding: 0 0 1.25rem; gap: 1rem;
+  }
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero-copy { padding-top: 2rem; }
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-card { padding: 1.25rem; }
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row-job,
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row-qualification,
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row:not(.career-fact-row-job):not(.career-fact-row-qualification) {
+    grid-template-columns: 1fr;
+  }
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-fact-row span { padding: 0.5rem 0.7rem; }
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .candidate-company-sticky {
+    padding: 0.55rem 0.85rem; gap: 0.75rem;
+  }
+  body[data-preset="recruit"]:not(.applicant-full-template) #form-view .sticky-apply-btn {
+    padding: 0.5rem 0.95rem; font-size: 0.625rem;
+  }
+}
+
+/* Pastikan elemen-elemen portal tidak melebihi lebar container */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-portal-shell,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-hero,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-grid,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .career-showcase-card {
+  min-width: 0; max-width: 100%;
+}
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="warm-editorial"] .candidate-portal,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="soft-executive"] .candidate-portal,
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view[data-hr-ui-template="ivory-champagne"] .candidate-portal { border-left-width: 2px; border-left-color: color-mix(in srgb, var(--career-accent) 58%, var(--career-border)); }
+
+/* Sembunyikan blok formulir lamaran pada preview recruit non-publik; template pelamar publik tetap menampilkan */
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view #candidate-portal { display: none !important; }
+body[data-preset="recruit"]:not(.applicant-full-template) #form-view .recruit-question-dock { display: none !important; }
 .form-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .form-back-btn, .form-change-btn {
   padding: 0.55rem 0.9rem; border-radius: 0.85rem;
@@ -2142,8 +2424,12 @@ body[data-preset="recruit"] .hr-career-ribbon { display: flex; }
 .hr-template-preview-stage :is(.hr-template-stage-hero-copy i, .hr-template-stage-grid span, .hr-template-stage-grid i, .hr-template-stage-form span, .hr-template-stage-form i) { font-family: var(--preview-font-body, var(--font-jakarta)); }
 .hr-template-preview-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
 .hr-template-preview-actions .modal-primary, .hr-template-preview-actions .btn { flex: 1 1 10rem; }
+.applicant-modal-card { max-width: 900px; max-height: calc(100dvh - 2rem); overflow: hidden; display: flex; flex-direction: column; }
+.applicant-modal-card #applicant-modal-body { flex: 1; overflow: auto; padding: 0; }
+.applicant-modal-card .applicant-slide-nav { position: sticky; top: 0; z-index: 20; background: var(--surface-raised); border-radius: 0; border-bottom: 1px solid var(--border-subtle); box-shadow: 0 12px 24px -20px rgba(15, 23, 42, 0.45); backdrop-filter: none; -webkit-backdrop-filter: none; margin: 0 0 0.75rem; padding-right: 2.75rem; }
 @media (max-width: 640px) {
   .modal-card-wide { padding: 1.25rem; border-radius: 1.25rem; }
+  .applicant-modal-card { max-width: calc(100vw - 1rem); border-radius: 1rem; }
   .hr-template-stage-grid { grid-template-columns: 1fr; }
   .hr-template-stage-badge { display: none; }
 }
@@ -2565,8 +2851,39 @@ body[data-preset="recruit"] #form-view .recruit-apply-column::-webkit-scrollbar-
 .hr-cardbox-summary-pill-plan { background: var(--surface-raised); border-color: var(--border-subtle); color: var(--text-body); }
 .hr-capability-note { margin: 0.45rem 0 0.65rem; padding: 0.55rem 0.7rem; border-radius: 0.7rem; border: 1px solid var(--border-subtle); background: var(--surface-soft); color: var(--text-body); font-size: 0.625rem; line-height: 1.55; }
 .hr-cardbox-list { display: grid; gap: 0.55rem; margin-top: 0.8rem; }
-.hr-cardbox-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.15fr) auto; align-items: center; gap: 0.7rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border-subtle); border-radius: 0.95rem; background: var(--surface-raised); transition: opacity 0.2s ease, border-color 0.2s ease; }
+.hr-cardbox-row { display: grid; grid-template-columns: auto minmax(0, 1.6fr) minmax(0, 1.15fr) auto; align-items: center; gap: 0.7rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border-subtle); border-radius: 0.95rem; background: var(--surface-raised); transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
 .hr-cardbox-row.is-hidden { opacity: 0.68; border-style: dashed; }
+.hr-cardbox-row.is-dragging { opacity: 0.45; border-color: var(--accent-color); box-shadow: 0 0 0 3px var(--accent-ring); }
+.hr-cardbox-row.drop-before::before,
+.hr-cardbox-row.drop-after::after {
+  content: ''; position: absolute; left: 0.5rem; right: 0.5rem; height: 3px;
+  border-radius: 999px; background: var(--accent-color); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.hr-cardbox-row { position: relative; }
+.hr-cardbox-row.drop-before::before { top: -0.35rem; }
+.hr-cardbox-row.drop-after::after { bottom: -0.35rem; }
+.hr-cardbox-drag-handle {
+  flex: 0 0 auto; width: 1.1rem; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-faint); font-size: 0.8rem; line-height: 1; cursor: grab; user-select: none;
+  letter-spacing: -0.15em; transition: color 0.2s ease;
+}
+.hr-cardbox-drag-handle:hover { color: var(--accent-color); }
+.hr-cardbox-drag-handle:active { cursor: grabbing; }
+.hr-cardbox-order-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.4rem;
+  margin-right: 0.4rem; padding: 0.05rem 0.35rem; border-radius: 999px;
+  background: var(--accent-soft); border: 1px solid var(--accent-ring); color: var(--accent-color);
+  font-size: 0.5625rem; font-weight: 900; line-height: 1.4; vertical-align: middle;
+}
+.hr-cardbox-move-group { display: inline-flex; flex-direction: column; gap: 0.15rem; }
+.hr-cardbox-move-btn {
+  width: 1.35rem; height: 1.1rem; padding: 0; border-radius: 0.4rem;
+  border: 1px solid var(--border-subtle); background: var(--surface-soft); color: var(--text-faint);
+  font-family: inherit; font-size: 0.625rem; font-weight: 900; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease;
+}
+.hr-cardbox-move-btn:hover:not(:disabled) { border-color: var(--accent-color); color: var(--accent-color); background: var(--surface-raised); }
+.hr-cardbox-move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .hr-cardbox-main { display: flex; flex-direction: column; min-width: 0; gap: 0.2rem; }
 .hr-cardbox-main b { font-size: 0.6875rem; font-weight: 900; line-height: 1.4; color: var(--text-headline); overflow-wrap: anywhere; }
 .hr-cardbox-main small { font-size: 0.5625rem; line-height: 1.45; color: var(--text-faint); overflow-wrap: anywhere; }
@@ -2609,6 +2926,7 @@ body[data-preset="recruit"] #form-view .recruit-apply-column { padding-top: 0.75
 #form-view[data-hr-ui-tier="pro"] .career-hero-copy h1 { font-family: var(--career-font-heading); letter-spacing: -0.05em; }
 #form-view[data-hr-ui-tier="pro"] .career-showcase-card .section-eyebrow { color: var(--career-accent); }
 #form-view[data-hr-ui-tier="pro"] .career-showcase-card p span { font-family: var(--career-font-body); }
+#form-view[data-hr-ui-tier="pro"] .career-showcase-card { padding-top: 1.1rem; border-top: 2px solid color-mix(in srgb, var(--career-accent) 60%, var(--career-border)); }
 #form-view[data-hr-ui-tier="pro"] .open-question-card { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--career-accent) 30%, transparent), 0 20px 50px -28px rgba(15, 23, 42, 0.45); }
 #form-view[data-hr-ui-tier="business"] .career-company-banner { filter: saturate(0.92) contrast(1.06); }
 #form-view[data-hr-ui-tier="business"] .career-hero-copy h1 { text-transform: uppercase; letter-spacing: -0.055em; }
@@ -2620,8 +2938,10 @@ body[data-preset="recruit"] #form-view .recruit-apply-column { padding-top: 0.75
   .hr-custom-field-row .hr-check-field { align-self: stretch; }
   .hr-identity-item-row { grid-template-columns: 1fr; align-items: stretch; }
   .hr-custom-field-remove { justify-self: start; }
-  .hr-cardbox-row { grid-template-columns: 1fr; align-items: start; }
+  .hr-cardbox-row { grid-template-columns: auto 1fr; align-items: start; }
+  .hr-cardbox-tags, .hr-cardbox-controls { grid-column: 1 / -1; }
   .hr-cardbox-controls { flex-wrap: wrap; }
+  .hr-cardbox-drag-handle { margin-top: 0.15rem; }
   body[data-preset="recruit"] #form-view { --sticky-portal-top: 15rem; --portal-scroll-gap: 1.25rem; }
 }
 @media (max-width: 640px) {
@@ -2716,9 +3036,9 @@ body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .veilo-headl
 body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-hero-meta > span { padding: 0.3rem 0.6rem; border-radius: 999px; color: #111111; font-size: 0.5625rem; font-weight: 900; }
 body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-hero-meta > span:first-child { background: #dceaa0; }
 body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-hero-meta > span:nth-child(2) { background: #fbd5a0; }
-body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-profile-note { margin-top: 0.85rem; padding: 0.7rem 0.85rem; border: 1px solid rgba(17, 17, 17, 0.1); border-left: 3px solid #dceaa0; border-radius: 1rem; background: rgba(255, 255, 255, 0.72); }
+body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-profile-note { margin-top: 0.85rem; padding: 0.7rem 1rem; border: 1px solid rgba(17, 17, 17, 0.1); border-left: 3px solid #dceaa0; border-radius: 1rem; background: rgba(255, 255, 255, 0.72); }
 body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-profile-note > span { color: #111111; }
-body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-profile-note p { font-size: 0.75rem; line-height: 1.6; color: #5a5a5a; }
+body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-profile-note p { font-size: 0.75rem; line-height: 1.6; color: #5a5a5a; max-width: none; overflow-wrap: anywhere; }
 body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-hero-actions .btn-primary { padding: 0.6rem 1rem; border: 1px solid #111111; border-radius: 999px; background: #111111; color: #ffffff; font-weight: 800; letter-spacing: 0; text-transform: none; }
 body[data-preset="recruit"] #form-view[data-hr-ui-template="veilo"] .career-hero::before { content: 'VEILO'; position: absolute; top: 1rem; right: 1rem; z-index: 2; padding: 0.28rem 0.6rem; border-radius: 999px; background: #fbd5a0; color: #111111; font-family: var(--font-outfit); font-size: 0.55rem; font-weight: 900; letter-spacing: 0.14em; }
 
@@ -3175,6 +3495,12 @@ body.applicant-full-template #form-view.premium-shell { max-width: 100%; width: 
 body.applicant-full-template #form-view[data-hr-ui-template] { border-radius: 0; padding: 0; background: var(--bg, #f8fafc); min-height: 100vh; }
 body.applicant-full-template #recruit-portal-layout { gap: clamp(1rem, 2vw, 2rem); padding: clamp(0.75rem, 2vw, 1.5rem); }
 body.applicant-full-template .candidate-company-sticky { top: 0; }
+/* Single applicant pathway: the link shows the job showcase only; applying happens
+   through the 5-per-slide applicant modal opened by "Lamar Sekarang". */
+body.applicant-full-template #recruit-portal-layout { grid-template-columns: 1fr; }
+body.applicant-full-template #form-view .recruit-apply-column { display: none !important; }
+body.applicant-full-template #form-view #candidate-portal,
+body.applicant-full-template #form-view .recruit-question-dock { display: none !important; }
 body.applicant-full-template .app-header,
 body.applicant-full-template .app-subheader,
 body.applicant-full-template .brand-cover-wrapper,
@@ -3198,7 +3524,512 @@ body[data-app-mode="public_applicant"] .form-change-btn,
 body[data-app-mode="public_applicant"] .hr-back-to-portal,
 body[data-app-mode="public_applicant"] [data-hr-preview-only] { display: none !important; }
 
+/* Public applicant showcase polish (Link Pelamar) */
+body[data-preset="recruit"]:not(.applicant-full-template) .career-hero-position,
+body[data-preset="recruit"]:not(.applicant-full-template) .career-apply-steps { display: none !important; }
 
+body.applicant-full-template #form-view #recruit-portal-layout {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(0.5rem, 1.5vw, 1rem) clamp(1rem, 4vw, 2rem) clamp(2rem, 5vw, 3.5rem);
+}
+
+body.applicant-full-template #form-view .candidate-company-sticky {
+  top: 0;
+  width: min(1180px, calc(100% - clamp(1.5rem, 6vw, 4rem)));
+  margin: 0.85rem auto 0.25rem;
+  border-radius: 1rem;
+}
+
+/* Hero header */
+body.applicant-full-template .career-hero {
+  border-radius: 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--career-border) 78%, transparent);
+  padding: 0;
+  background: var(--career-card-bg);
+  box-shadow: 0 30px 70px -50px color-mix(in srgb, var(--career-hero-ink) 60%, transparent);
+}
+body.applicant-full-template .career-company-banner {
+  height: clamp(8rem, 18vw, 12rem);
+  border-radius: 1.75rem 1.75rem 0 0;
+  background-size: cover;
+  background-position: center;
+}
+body.applicant-full-template .career-hero-body {
+  margin-top: 0;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  align-items: flex-start;
+}
+body.applicant-full-template .career-company-logo {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 1.25rem;
+  padding: 0.45rem;
+  background: color-mix(in srgb, var(--career-accent) 14%, var(--career-card-bg));
+  border: 1px solid color-mix(in srgb, var(--career-accent) 32%, transparent);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.28), 0 2px 6px -4px rgba(15, 23, 42, 0.14);
+  color: var(--career-accent);
+  font-size: 1.15rem;
+}
+body.applicant-full-template .career-hero-copy {
+  padding-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+body.applicant-full-template .career-hero-copy .section-eyebrow {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.35rem 0.8rem;
+  color: var(--career-accent);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+}
+body.applicant-full-template .career-hero-copy h1 {
+  margin-top: 0;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--career-hero-muted);
+}
+body.applicant-full-template .career-hero-position {
+  display: block;
+  margin: 0.15rem 0 0;
+  font-family: var(--career-font-heading);
+  font-size: clamp(1.85rem, 4vw, 2.7rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--career-hero-ink);
+}
+body.applicant-full-template .career-hero-meta {
+  margin-top: 0.1rem;
+  gap: 0.45rem;
+  font-size: 0.625rem;
+}
+body.applicant-full-template .career-hero-meta .verified-badge {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.5625rem;
+}
+body.applicant-full-template .career-hero-industry {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--career-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--career-accent) 26%, transparent);
+  color: color-mix(in srgb, var(--career-accent) 82%, var(--career-hero-ink));
+  font-size: 0.5625rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+body.applicant-full-template .career-profile-note {
+  margin-top: 0.35rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--career-border) 68%, transparent);
+  background: color-mix(in srgb, var(--career-card-bg) 72%, transparent);
+}
+body.applicant-full-template .career-profile-note > span {
+  color: var(--career-accent);
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+}
+body.applicant-full-template .career-profile-note p {
+  max-width: none;
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body.applicant-full-template .career-hero-actions { margin-top: 0.9rem; }
+body.applicant-full-template .career-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  box-shadow: 0 18px 34px -18px color-mix(in srgb, var(--career-accent) 68%, transparent);
+}
+
+/* Balanced showcase grid */
+body.applicant-full-template .career-showcase-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+body.applicant-full-template .career-showcase-card {
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  border-radius: 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--career-border) 72%, transparent);
+  background: var(--career-card-bg);
+  box-shadow: 0 22px 50px -44px color-mix(in srgb, var(--career-hero-ink) 62%, transparent);
+}
+body.applicant-full-template .career-showcase-card h2 {
+  margin-top: 0;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  letter-spacing: -0.02em;
+}
+body.applicant-full-template .career-showcase-card .section-eyebrow { display: none; }
+body.applicant-full-template .career-card-overview h2 { display: none; }
+body.applicant-full-template .career-card-overview .section-eyebrow {
+  display: block;
+  font-family: var(--career-font-heading);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--career-card-ink);
+}
+body.applicant-full-template .career-showcase-card p {
+  margin-top: 0.65rem;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+body.applicant-full-template .career-showcase-card p b {
+  font-size: 0.625rem;
+  color: var(--career-accent);
+}
+body.applicant-full-template .career-card-facts,
+body.applicant-full-template .career-card-qualification,
+body.applicant-full-template .career-card-detail-items,
+body.applicant-full-template .career-card-benefit { grid-column: 1 / -1; }
+body.applicant-full-template .career-card-overview { grid-column: 1 / 2; }
+body.applicant-full-template .career-card-requirement { grid-column: 2 / 3; }
+
+/* Clean, borderless facts */
+body.applicant-full-template .career-facts-group h3 {
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  color: var(--career-accent);
+}
+body.applicant-full-template .career-fact-row,
+body.applicant-full-template .career-fact-row-job,
+body.applicant-full-template .career-fact-row-qualification {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.5rem;
+  margin-top: 0.7rem;
+}
+body.applicant-full-template .career-fact-row span {
+  padding: 0.7rem 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--career-border) 78%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+body.applicant-full-template .career-fact-row b {
+  font-size: 0.5625rem;
+  letter-spacing: 0.07em;
+  color: var(--career-hero-muted);
+}
+body.applicant-full-template .career-fact-row i {
+  margin-top: 0.28rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--career-card-ink);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+body.applicant-full-template .career-fact-row i.career-skill-tags { margin-top: 0.45rem; gap: 0.4rem; }
+body.applicant-full-template .career-skill-pill {
+  padding: 0.26rem 0.62rem;
+  font-size: 0.6875rem;
+  background: color-mix(in srgb, var(--career-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--career-accent) 26%, transparent);
+  color: color-mix(in srgb, var(--career-accent) 85%, var(--career-hero-ink));
+}
+
+/* How to apply */
+body.applicant-full-template .career-apply-steps {
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--career-border) 70%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--career-accent) 8%, var(--career-card-bg)), var(--career-card-bg));
+  display: grid;
+  gap: 1rem;
+}
+body.applicant-full-template .career-apply-steps-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+body.applicant-full-template .career-apply-steps-head .section-eyebrow { color: var(--career-accent); }
+body.applicant-full-template .career-apply-steps-head h2 {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  letter-spacing: -0.02em;
+  color: var(--career-hero-ink);
+}
+body.applicant-full-template .career-apply-steps-head p {
+  max-width: 48rem;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--career-hero-muted);
+}
+body.applicant-full-template .career-apply-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+body.applicant-full-template .career-apply-steps-list li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.85rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--career-card-bg) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--career-border) 65%, transparent);
+}
+body.applicant-full-template .career-apply-step-no {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--career-accent);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+body.applicant-full-template .career-apply-steps-list strong {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  color: var(--career-hero-ink);
+}
+body.applicant-full-template .career-apply-steps-list div > span {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.6875rem;
+  line-height: 1.55;
+  color: var(--career-hero-muted);
+}
+body.applicant-full-template .career-apply-steps > .career-hero-cta { justify-self: start; }
+
+@media (max-width: 860px) {
+  body.applicant-full-template .career-showcase-grid,
+  body.applicant-full-template .career-apply-steps-list { grid-template-columns: 1fr; }
+  body.applicant-full-template .career-card-facts,
+  body.applicant-full-template .career-card-overview,
+  body.applicant-full-template .career-card-requirement,
+  body.applicant-full-template .career-card-qualification,
+  body.applicant-full-template .career-card-detail-items,
+  body.applicant-full-template .career-card-benefit { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  body.applicant-full-template .career-hero-body { flex-direction: column; }
+  body.applicant-full-template .career-company-logo { width: 3.5rem; height: 3.5rem; border-radius: 1rem; }
+  body.applicant-full-template .career-hero-cta { width: 100%; }
+  body.applicant-full-template .career-apply-steps > .career-hero-cta { justify-self: stretch; }
+  body.applicant-full-template .career-company-banner { height: clamp(6rem, 25vw, 9rem); }
+}
+
+/* Public specificity guards (win over legacy recruit preview rules) */
+body.applicant-full-template #form-view .career-hero-body {
+  margin-top: 0;
+  padding: 0;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+}
+body.applicant-full-template #form-view .career-hero-copy { padding-top: 0; }
+body.applicant-full-template #form-view #showcase-company-name {
+  margin-top: 0;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--career-hero-muted);
+}
+body.applicant-full-template #form-view .career-hero .career-company-logo {
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid color-mix(in srgb, var(--career-accent) 32%, transparent);
+  border-radius: 1.25rem;
+}
+body.applicant-full-template #form-view .recruit-portal-layout .career-showcase-card,
+body.applicant-full-template #form-view .recruit-portal-layout .career-showcase-card:first-child {
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+}
+body.applicant-full-template #form-view .career-showcase-card .section-eyebrow { display: none; }
+body.applicant-full-template #form-view .career-card-overview h2 { display: none; }
+body.applicant-full-template #form-view .career-card-overview .section-eyebrow {
+  display: block;
+  font-family: var(--career-font-heading);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--career-card-ink);
+}
+body.applicant-full-template #form-view .career-showcase-card h2 {
+  margin-top: 0;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  letter-spacing: -0.02em;
+}
+body.applicant-full-template #form-view .career-showcase-card p {
+  margin-top: 0.65rem;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+body.applicant-full-template #form-view .career-card-facts .career-fact-row,
+body.applicant-full-template #form-view .career-card-facts .career-fact-row-job,
+body.applicant-full-template #form-view .career-card-facts .career-fact-row-qualification {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.7rem;
+  gap: 0.85rem 1.5rem;
+}
+body.applicant-full-template #form-view .career-fact-row span {
+  padding: 0.7rem 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--career-border) 78%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+body.applicant-full-template #form-view .career-fact-row b {
+  font-size: 0.5625rem;
+  letter-spacing: 0.07em;
+}
+body.applicant-full-template #form-view .career-fact-row i {
+  margin-top: 0.28rem;
+  font-size: 0.875rem;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+@media (max-width: 640px) {
+  body.applicant-full-template #form-view .career-card-facts .career-fact-row,
+  body.applicant-full-template #form-view .career-card-facts .career-fact-row-job,
+  body.applicant-full-template #form-view .career-card-facts .career-fact-row-qualification {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+}
+
+/* Pro tier in public applicant link (applicant-full-template): align layout with Free/Business */
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-showcase-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-showcase-card {
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  border-radius: 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--career-border) 72%, transparent);
+  background: var(--career-card-bg);
+  box-shadow: 0 22px 50px -44px color-mix(in srgb, var(--career-hero-ink) 62%, transparent);
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-showcase-card {
+  border-top: 2px solid color-mix(in srgb, var(--career-accent) 60%, var(--career-border));
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-showcase-card h2 {
+  margin-top: 0;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  letter-spacing: -0.02em;
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-showcase-card .section-eyebrow { display: none; }
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-overview h2 { display: none; }
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-overview .section-eyebrow {
+  display: block;
+  font-family: var(--career-font-heading);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--career-card-ink);
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-showcase-card p {
+  margin-top: 0.65rem;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-showcase-card p b {
+  font-size: 0.625rem;
+  color: var(--career-accent);
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-facts,
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-qualification,
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-detail-items,
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-benefit { grid-column: 1 / -1; }
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-overview { grid-column: 1 / 2; }
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-requirement { grid-column: 2 / 3; }
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-facts-group h3 {
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  color: var(--career-accent);
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-fact-row,
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-fact-row-job,
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-fact-row-qualification {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.5rem;
+  margin-top: 0.7rem;
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-fact-row span {
+  padding: 0.7rem 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--career-border) 78%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-fact-row b {
+  font-size: 0.5625rem;
+  letter-spacing: 0.07em;
+  color: var(--career-hero-muted);
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-fact-row i {
+  margin-top: 0.28rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--career-card-ink);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-fact-row i.career-skill-tags { margin-top: 0.45rem; gap: 0.4rem; }
+body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-skill-pill {
+  padding: 0.26rem 0.62rem;
+  font-size: 0.6875rem;
+  background: color-mix(in srgb, var(--career-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--career-accent) 26%, transparent);
+  color: color-mix(in srgb, var(--career-accent) 85%, var(--career-hero-ink));
+}
+@media (max-width: 860px) {
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-showcase-grid,
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-apply-steps-list { grid-template-columns: 1fr; }
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-facts,
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-overview,
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-requirement,
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-qualification,
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-detail-items,
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-benefit { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-hero-body { flex-direction: column; }
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-company-logo { width: 3.5rem; height: 3.5rem; border-radius: 1rem; }
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-hero-cta { width: 100%; }
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-apply-steps > .career-hero-cta { justify-self: stretch; }
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-facts .career-fact-row,
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-facts .career-fact-row-job,
+  body.applicant-full-template #form-view[data-hr-ui-tier="pro"] .career-card-facts .career-fact-row-qualification {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+}
 
 /* Google auto-provision Sheet */
 .hr-google-auth-card{display:grid;gap:0.75rem;padding:0.85rem 0.9rem;border:1px solid var(--border-subtle);border-radius:0.9rem;background:var(--surface-soft);margin:0}
@@ -3477,3 +4308,66 @@ input[type="text"], input[type="email"], input[type="url"], input[type="tel"], i
 #cv-parse-modal.modal-overlay:not(.hidden) { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
 #cv-parse-modal .cv-parse-modal-card { z-index: 1201; width: min(720px, calc(100vw - 2rem)); }
 body.modal-open { overflow: hidden; }
+
+/* ==========================================================================
+   Portal Kandidat hero — Logo tanpa cardbox + soft shadow langsung pada logo
+   ========================================================================== */
+.career-hero .career-company-logo,
+body[data-preset="recruit"] #form-view .career-hero .career-company-logo,
+body.applicant-full-template #form-view .career-hero .career-company-logo {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+.career-hero .career-company-logo img,
+body[data-preset="recruit"] #form-view .career-hero .career-company-logo img,
+body.applicant-full-template #form-view .career-hero .career-company-logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: inherit;
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.30), 0 2px 6px -4px rgba(15, 23, 42, 0.14);
+}
+.career-hero .career-company-logo:not(.has-logo),
+body[data-preset="recruit"] #form-view .career-hero .career-company-logo:not(.has-logo),
+body.applicant-full-template #form-view .career-hero .career-company-logo:not(.has-logo) {
+  background: color-mix(in srgb, var(--career-accent) 14%, var(--career-card-bg)) !important;
+  border-radius: inherit;
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.30), 0 2px 6px -4px rgba(15, 23, 42, 0.14) !important;
+  color: var(--career-accent);
+}
+
+/* Portal Kandidat hero — Rapikan cardbox "Tentang Perusahaan" */
+.career-hero .career-profile-note,
+body[data-preset="recruit"] #form-view .career-hero .career-profile-note,
+body.applicant-full-template #form-view .career-hero .career-profile-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1.15rem;
+  margin-top: 0.85rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.career-hero .career-profile-note > span,
+body[data-preset="recruit"] #form-view .career-hero .career-profile-note > span,
+body.applicant-full-template #form-view .career-hero .career-profile-note > span {
+  margin: 0;
+}
+.career-hero .career-profile-note p,
+body[data-preset="recruit"] #form-view .career-hero .career-profile-note p,
+body.applicant-full-template #form-view .career-hero .career-profile-note p {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  text-align: left;
+  overflow-wrap: anywhere;
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
